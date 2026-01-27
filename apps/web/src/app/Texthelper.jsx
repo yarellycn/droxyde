@@ -1,0 +1,17 @@
+import { Info } from 'lucide-react';
+import { TriangleAlert } from 'lucide-react';
+import { X } from 'lucide-react';
+
+export default function Texthelper({message, type}) {
+    return (
+        <>
+            {type.toLowerCase() == "info" ?
+                <p className='flex gap-1.5 items-center text-sm w-full text-gray-700'><Info size="16" /> {message}</p>
+            : type.toLowerCase() == "warning" ?
+                <p className='flex gap-1.5 items-center text-sm w-full text-orange-600'><TriangleAlert size="16" /> {message}</p>
+            : type.toLowerCase() == "error" &&
+                <p className='flex gap-1.5 items-center text-sm w-full text-red-700'><X size="18" /> {message}</p>
+            }
+        </>
+    )
+}
