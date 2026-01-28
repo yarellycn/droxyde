@@ -1,0 +1,1 @@
+CREATE USER droxyde_dev WITH PASSWORD 'Droxyde2026';
