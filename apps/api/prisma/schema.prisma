@@ -8,28 +8,27 @@ datasource db {
 }
 
 model User {
-  id           Int       @id @default(autoincrement()) @map("id_user")
-  username     String    @unique @map("username")
-  role         String    @map("role")
-  email        String    @unique @map("email")
-  telephone    Int?      @map("telephone")
-  passwordHash String    @map("password_hash")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  
-  ownedServers  Server[]        @relation("ServerOwner")
+  id           Int      @id @default(autoincrement()) @map("id_user")
+  username     String   @unique @map("username")
+  role         String   @map("role")
+  email        String   @unique @map("email")
+  telephone    Int?     @map("telephone")
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  ownedServers  Server[]       @relation("ServerOwner")
   serverMembers ServerMember[]
   messages      Message[]
 
   @@map("users")
 }
 
-
 model Server {
   id        Int      @id @default(autoincrement()) @map("id_server")
   name      String   @map("name")
   userId    Int      @map("id_user")
   createdAt DateTime @default(now()) @map("created_at")
-  
+
   owner    User           @relation("ServerOwner", fields: [userId], references: [id], onDelete: Cascade)
   members  ServerMember[]
   channels Channel[]
@@ -43,7 +42,7 @@ model ServerMember {
   userId   Int      @map("id_user")
   isAdmin  Boolean  @default(false) @map("is_admin")
   joinedAt DateTime @default(now()) @map("joined_at")
-  
+
   server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -57,7 +56,7 @@ model Channel {
   name      String   @map("name")
   type      String   @map("type")
   createdAt DateTime @default(now()) @map("created_at")
-  
+
   server   Server    @relation(fields: [serverId], references: [id], onDelete: Cascade)
   messages Message[]
 
@@ -70,7 +69,7 @@ model Message {
   userId    Int      @map("id_user")
   content   String   @map("content")
   createdAt DateTime @default(now()) @map("created_at")
-  
+
   channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
