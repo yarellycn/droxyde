@@ -16,6 +16,9 @@
     "dev": {
       "cache": false,
       "persistent": true
+    },
+    "db:start": {
+      "cache": false
     }
   }
 }
