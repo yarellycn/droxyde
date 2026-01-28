@@ -30,7 +30,7 @@ const SignUpForm = () => {
               <input placeholder="Rentre à nouveau ton mot de passe" className="w-full h-11 rounded-3xl pl-4 text-xl focus:outline-2 focus:outline-(--main-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
             </label>
           </div>
-          <Button />
+          <Button type="submit">S&apos;inscrire</Button>
           <p className="text-lg">
             Vous avez déjà un compte ?{" "}
             <a href="">Se connecter</a>
