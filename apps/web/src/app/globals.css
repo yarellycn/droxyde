@@ -1,10 +1,5 @@
 @import "tailwindcss";
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-}
-
 body, button, input {
   font-family: "Genos";
   font-size: 25px;
@@ -27,11 +22,11 @@ body, button, input {
   padding: 4vw;
 }
 
-h1 {
+/* h1 {
   color: white;
   text-align: center;
   font-size: 80px;
-}
+} */
 
 h2 {
   color: rgba(125, 108, 138);

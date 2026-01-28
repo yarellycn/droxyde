@@ -18,7 +18,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={genos.className}>
-      <body>
+      <body className="min-h-screen bg-[radial-gradient(circle_at_center,#241133_0%,#1A1022_100%)]">
         {children}
       </body>
     </html>

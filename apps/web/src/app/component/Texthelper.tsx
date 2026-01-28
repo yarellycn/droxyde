@@ -2,7 +2,7 @@ import { Info } from 'lucide-react';
 import { TriangleAlert } from 'lucide-react';
 import { X } from 'lucide-react';
 
-export default function Texthelper({message, type}) {
+export default function Texthelper({message, type}: {message: string, type: string}) {
     return (
         <>
             {type.toLowerCase() == "info" ?
