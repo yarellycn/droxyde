@@ -1,6 +1,5 @@
 generator client {
   provider = "prisma-client-js"
-  output   = "../src/generated/prisma"
 }
 
 datasource db {
@@ -13,6 +12,7 @@ model User {
   role         String    @map("role")
   email        String    @unique @map("email")
   telephone    Int?      @map("telephone")
+  avatar       String?   @map("avatar")
   passwordHash String    @map("password_hash")
   createdAt    DateTime  @default(now()) @map("created_at")
   
