@@ -1,41 +1,16 @@
 @import "tailwindcss";
 
+:root {
+  --background-light: rgba(36, 17, 51, 1);
+  --background-dark: rgba(26, 16, 34, 1);
+  --container-background: rgba(35, 25, 46);
+  --text-color-light: rgba(173, 157, 185);
+  --text-color-dark: rgba(125, 108, 138); 
+  --main-button: rgba(146, 19, 236);
+  --input-background: rgb(21, 17, 24);
+  --input-border: rgba(65, 53, 75);
+}
+
 body, button, input {
   font-family: "Genos";
-}
-
-.signUpWrapper {
-  background: radial-gradient(circle, rgba(36, 17, 51, 1) 0%, rgba(26, 16, 34, 1) 100%);
-}
-
-h2 {
-  color: rgba(125, 108, 138);
-}
-
-.formWrapper {
-  color: rgba(173, 157, 185);
-  background: rgba(35, 25, 46);
-}
-
-input {
-  color: rgba(173, 157, 185);
-  background: rgb(21, 17, 24);
-  border-color: rgba(65, 53, 75);
-}
-
-input:focus {
-  outline: 2px solid rgba(146, 19, 236);
-}
-
-.button {
-  background: rgba(146, 19, 236);
-}
-
-.mainButton:hover{
-  box-shadow: 0px 0px 5px rgb(107, 51, 147);
-}
-
-.mainButton:active {
-  background: rgb(86, 12, 139);
-  box-shadow: 0px 0px 5px rgb(38, 9, 60);
 }
