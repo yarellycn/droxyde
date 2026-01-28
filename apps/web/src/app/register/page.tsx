@@ -1,6 +1,6 @@
 import SignUpForm from "../component/SignUpForm";
 
-export default function LoginPage() {
+export default function RegisterPage() {
   return (
     <div className="min-h-screen flex flex-col align-middle justify-center">
       <h1 className="text-white text-center text-7xl font-semibold mt-4">
