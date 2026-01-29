@@ -1,4 +1,3 @@
-
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
@@ -8,13 +7,15 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 //NestFactory.create() construit toute l'application à partir de AppModule
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  
-    // Activer CORS pour que Next.js puisse appeler l'API
+  const app = await NestFactory.create(AppModule, {
+    bodyParser: false, // Requis pour fonctionner avec betterAuth
+  });
+
+  // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
     origin: 'http://localhost:3000',
   });
-  
+
   // Configuration Swagger
   // Swagger = Une page web automatique qui liste tous tes endpoints
   // et permet de les tester directement dans le navigateur
@@ -36,14 +37,16 @@ async function bootstrap() {
 
   // Active Swagger sur l'URL : http://localhost:3001/api
   SwaggerModule.setup('api', app, document);
-  
-// Lance le serveur sur le port défini dans .env
+
+  // Lance le serveur sur le port défini dans .env
 
   await app.listen(process.env.PORT ?? 3001);
 
-// ?? 3001 = si PORT n'existe pas, utilise 3001 par défaut
+  // ?? 3001 = si PORT n'existe pas, utilise 3001 par défaut
 
-  console.log(`Application is running on: http://localhost:${process.env.PORT ?? 3001}`);
+  console.log(
+    `Application is running on: http://localhost:${process.env.PORT ?? 3001}`,
+  );
   console.log(`Swagger UI: http://localhost:${process.env.PORT ?? 3001}/api`);
 }
 bootstrap();
