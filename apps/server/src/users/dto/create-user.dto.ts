@@ -12,4 +12,7 @@ export class CreateUserDto {
 
   @ApiProperty({ example: 'https://example.com/avatar.png', required: false })
   avatar?: string;
+
+  @ApiProperty({ example: '+33612345678', description: 'Phone number', required: false })
+  telephone?: string;  
 }
