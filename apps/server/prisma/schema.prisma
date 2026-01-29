@@ -7,7 +7,7 @@ datasource db {
 }
 
 model User {
-  id           Int       @id @default(autoincrement()) @map("id_user")
+  id           Int       @id @default(autoincrement()) @map("id")
   username     String    @unique @map("username")
   email        String    @unique @map("email")
   passwordHash String    @map("password_hash")
@@ -25,7 +25,7 @@ model User {
 }
 
 model Server {
-  id          Int      @id @default(autoincrement()) @map("id_server")
+  id          Int      @id @default(autoincrement()) @map("id")
   name        String   @map("name")
   description String?  @map("description")
   icon        String?  @map("icon")
@@ -41,7 +41,7 @@ model Server {
 }
 
 model ServerMember {
-  id       Int      @id @default(autoincrement()) @map("id_server_members")
+  id       Int      @id @default(autoincrement()) @map("id")
   serverId Int      @map("id_server")
   userId   Int      @map("id_user")
   role     String   @default("member") @map("role")  // owner/admin/moderator/member
@@ -56,7 +56,7 @@ model ServerMember {
 
 
 model Channel {
-  id        Int      @id @default(autoincrement()) @map("id_channel")
+  id        Int      @id @default(autoincrement()) @map("id")
   serverId  Int      @map("id_server")
   name      String   @map("name")
   type      String   @default("text") @map("type")  // text/announcement
@@ -70,7 +70,7 @@ model Channel {
 
 
 model Message {
-  id        Int      @id @default(autoincrement()) @map("id_message")
+  id        Int      @id @default(autoincrement()) @map("id")
   channelId Int      @map("id_channel")
   userId    Int      @map("id_user")
   content   String   @map("content")

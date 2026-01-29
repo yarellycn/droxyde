@@ -5,6 +5,9 @@ import { AppService } from './app.service';
 import { PrismaService } from './prisma.service';
 import { UsersModule } from './users/users.module';
 
+
+//MODULE = regroupe tout ce qui concerne l'App
+
 @Module({
   imports: [
     ConfigModule.forRoot({  

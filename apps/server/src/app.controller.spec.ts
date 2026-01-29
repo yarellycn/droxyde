@@ -2,6 +2,8 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 
+//FICHIER DE TESTS UNITAIRES pour AppController
+
 describe('AppController', () => {
   let appController: AppController;
 
