@@ -13,7 +13,7 @@ model User {
   username      String         @unique @map("username")
   role          String         @map("role")
   email         String         @unique @map("email")
-  telephone     Int?           @map("telephone")
+  phone         Int?           @map("phone")
   passwordHash  String         @map("password_hash")
   createdAt     DateTime       @default(now()) @map("created_at")
   messages      Message[]
