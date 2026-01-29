@@ -1,3 +1,4 @@
+// TODO: Reimplementer le schema de Sam
 generator client {
   provider     = "prisma-client"
   output       = "../src/prisma/generated"
@@ -9,65 +10,64 @@ datasource db {
 }
 
 model User {
-  id            Int            @id @default(autoincrement()) @map("id_user")
-  username      String         @unique @map("username")
-  role          String         @map("role")
-  email         String         @unique @map("email")
-  phone         Int?           @map("phone")
-  passwordHash  String         @map("password_hash")
-  createdAt     DateTime       @default(now()) @map("created_at")
-  messages      Message[]
-  serverMembers ServerMember[]
-  ownedServers  Server[]       @relation("ServerOwner")
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
 
-  @@map("users")
+  @@unique([email])
+  @@map("user")
 }
 
-model Server {
-  id        Int            @id @default(autoincrement()) @map("id_server")
-  name      String         @map("name")
-  userId    Int            @map("id_user")
-  createdAt DateTime       @default(now()) @map("created_at")
-  channels  Channel[]
-  members   ServerMember[]
-  owner     User           @relation("ServerOwner", fields: [userId], references: [id], onDelete: Cascade)
-
-  @@map("servers")
-}
-
-model ServerMember {
-  id       Int      @id @default(autoincrement()) @map("id_server_members")
-  serverId Int      @map("id_server")
-  userId   Int      @map("id_user")
-  isAdmin  Boolean  @default(false) @map("is_admin")
-  joinedAt DateTime @default(now()) @map("joined_at")
-  server   Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([serverId, userId])
-  @@map("server_members")
-}
-
-model Channel {
-  id        Int       @id @default(autoincrement()) @map("id_channel")
-  serverId  Int       @map("id_server")
-  name      String    @map("name")
-  type      String    @map("type")
-  createdAt DateTime  @default(now()) @map("created_at")
-  server    Server    @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  messages  Message[]
-
-  @@map("channels")
-}
-
-model Message {
-  id        Int      @id @default(autoincrement()) @map("id_message")
-  channelId Int      @map("id_channel")
-  userId    Int      @map("id_user")
-  content   String   @map("content")
-  createdAt DateTime @default(now()) @map("created_at")
-  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("messages")
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }
