@@ -1,39 +1,40 @@
 import Button from "../component/shared/Button";
+import Input from "./shared/Input";
 const SignUpForm = () => {
   return (
         <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-lg p-12 m-11 gap-4 text-(--text-color-light)">
           <div className="w-full uppercase">
-            <label className="pl-5 text-xl">
+            <label className="text-xl">
               Nom d&apos;utilisateur
               <br />
-              <input placeholder="Ex: SkyGamer, Lina_Art, Max42" className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
+              <Input type="text" placeholder="Ex: SkyGamer, Lina_Art, Max42" />
             </label>
           </div>
           <div className="w-full uppercase">
-            <label className="pl-5 text-xl">
+            <label className="text-xl">
               Adresse email
               <br />
-              <input placeholder="exemple@email.com" className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
+              <Input type="text" placeholder="exemple@email.com" />
             </label>
           </div>
           <div className="w-full uppercase">
-            <label className="pl-5 text-xl">
+            <label className="text-xl">
               Mot de passe
               <br />
-              <input placeholder="8 caractères minimum" className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
+              <Input type="text" placeholder="8 caractères minimum" />
             </label>
           </div>
           <div className="w-full uppercase">
-            <label className="pl-5 text-xl">
+            <label className="text-xl">
               Confirmer mot de passe
               <br />
-              <input placeholder="Rentre à nouveau ton mot de passe" className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
+              <Input type="text" placeholder="Rentre à nouveau ton mot de passe" />
             </label>
           </div>
-          <Button type="submit">S'inscrire</Button>
-          <p className="text-lg">
-            Vous avez déjà un compte ?{" "}
-            <a href="">Se connecter</a>
+          <Button type="submit">S&apos;inscrire</Button>
+          <p className="flex gap-1.5 text-lg">
+            Vous avez déjà un compte ?
+            <a href="/login" className="font-[600] underline">Se connecter</a>
           </p>
         </form>
   );

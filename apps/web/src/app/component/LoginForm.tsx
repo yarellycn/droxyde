@@ -1,23 +1,28 @@
 import Button from "../component/shared/Button";
+import Input from "./shared/Input";
 
 const LoginForm = () => {
 return (
     <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
         <div className="w-full uppercase">
-            <label className="pl-5 text-xl">
-                Nom d'utilisateur / adresse email
+            <label className="text-xl">
+                Nom d&apos;utilisateur / adresse email
                 <br />
-                <input placeholder="Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com" className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
+                <Input type="text" placeholder="Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com" />
             </label>
         </div>
         <div className="w-full uppercase">
-            <label className="pl-5 text-xl">
+            <label className="text-xl">
                 Mot de passe
                 <br />
-                <input placeholder="8 caractères minimum" className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"></input>
+                <Input type="text" placeholder="8 caractères minimum" />
             </label>
         </div>
         <Button type="submit">Se connecter</Button>
+        <p className="flex gap-1.5 text-lg">
+            Pas encore de compte ?
+            <a href="/register" className="font-[600] underline">S&apos;inscrire</a>
+          </p>
     </form>
 )
 }

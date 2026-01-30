@@ -14,16 +14,19 @@ const variantStyles = {
     "hover:underline"
 }
 
-export default function Button({ 
+export default function Button({
+  onClick,
+  className,
   children, 
   variant = "primary",
-  ...props 
+  ...props
 }: ButtonProps) {
   return (
     <button className={`
-        cursor-pointer text-white text-xl
+        ${className} cursor-pointer text-white text-xl
         ${variantStyles[variant]}
       `}
+      onClick={onClick}
       {...props}
       >
         {children}
