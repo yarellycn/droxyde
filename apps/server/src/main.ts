@@ -10,6 +10,7 @@ async function bootstrap() {
   // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
     origin: 'http://localhost:3000',
+    credentials: true
   });
 
   // On change le port par défaut (3000 -> 4000)

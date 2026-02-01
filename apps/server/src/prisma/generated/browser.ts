@@ -23,22 +23,17 @@ export * from './enums.js';
  */
 export type User = Prisma.UserModel
 /**
- * Model Server
+ * Model Session
  * 
  */
-export type Server = Prisma.ServerModel
+export type Session = Prisma.SessionModel
 /**
- * Model ServerMember
+ * Model Account
  * 
  */
-export type ServerMember = Prisma.ServerMemberModel
+export type Account = Prisma.AccountModel
 /**
- * Model Channel
+ * Model Verification
  * 
  */
-export type Channel = Prisma.ChannelModel
-/**
- * Model Message
- * 
- */
-export type Message = Prisma.MessageModel
+export type Verification = Prisma.VerificationModel

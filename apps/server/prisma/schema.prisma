@@ -1,4 +1,5 @@
 // TODO: Reimplementer le schema de Sam
+
 generator client {
   provider     = "prisma-client"
   output       = "../src/prisma/generated"
@@ -20,8 +21,12 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
+  username        String?
+  displayUsername String?
+
   @@unique([email])
   @@map("user")
+  @@unique([username])
 }
 
 model Session {
