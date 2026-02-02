@@ -15,7 +15,7 @@ model User {
   name          String
   email         String
   emailVerified Boolean   @default(false)
-  image         String?
+  avatar         String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
@@ -75,4 +75,31 @@ model Verification {
 
   @@index([identifier])
   @@map("verification")
+}
+
+model Server {
+  id       String    @id
+  idUser   String
+  avatar   String?
+  user     User      @relation(fields: [idUser], references: [id])
+  channels Channel[]
+  categories Category[]
+}
+
+model Channel {
+  id       String   @id
+  idServer String
+  name     String
+  type     Boolean
+  server   Server   @relation(fields: [idServer], references: [id])
+  categories Category[]
+}
+
+model Category {
+  id        String   @id
+  idServer  String
+  idChannel String
+  name      String
+  server    Server   @relation(fields: [idServer], references: [id])
+  channel   Channel  @relation(fields: [idChannel], references: [id])
 }
