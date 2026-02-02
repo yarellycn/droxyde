@@ -15,7 +15,7 @@ model User {
   name          String
   email         String
   emailVerified Boolean   @default(false)
-  avatar         String?
+  avatar        String?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
@@ -23,6 +23,8 @@ model User {
 
   username        String?
   displayUsername String?
+
+  servers Server[]
 
   @@unique([email])
   @@unique([username])
@@ -78,11 +80,13 @@ model Verification {
 }
 
 model Server {
-  id       String    @id
-  idUser   String
-  avatar   String?
-  user     User      @relation(fields: [idUser], references: [id])
-  channels Channel[]
+  id         String    @id
+  idUser     String
+  avatar     String?
+  name       String
+  createdAt  DateTime  @default(now())
+  user       User      @relation(fields: [idUser], references: [id])
+  channels   Channel[]
   categories Category[]
 }
 
