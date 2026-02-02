@@ -32,9 +32,9 @@ const SignUpForm = () => {
     console.log("User created:", data);
   };
 
-  if (session) {
+  // if (session) {
     
-  } else {
+  // } else {
     return (
       <form
         onSubmit={handleSignUp}
@@ -90,6 +90,6 @@ const SignUpForm = () => {
       </form>
     );
   }
-};
+// };
 
 export default SignUpForm;

@@ -1,7 +1,9 @@
 // TODO: Reimplementer le schema de Sam
 
 generator client {
-  provider = "prisma-client-js"
+  provider     = "prisma-client"
+  output       = "../src/prisma/generated"
+  moduleFormat = "cjs"
 }
 
 datasource db {
@@ -23,10 +25,9 @@ model User {
   displayUsername String?
 
   @@unique([email])
-  @@map("user")
   @@unique([username])
+  @@map("user")
 }
-
 
 model Session {
   id        String   @id
