@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Param } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
 import { UpdateUsersRequeteDto } from './dto/update-user.dto';
+import { DeleteUserRequeteDto } from './dto/delete-user.dto';
 
 @Injectable()
 export class UserService {
@@ -49,7 +50,9 @@ export class UserService {
   }
 
   // Supprimer un compte utilisateur
-  async deleteUser(id: string) {
+  async deleteUser(@Param() deleteUserRequeteDto: DeleteUserRequeteDto) {
+    const { id } = deleteUserRequeteDto;
+
     await this.prisma.user.delete({
       where: { id },
     });

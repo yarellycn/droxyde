@@ -25,7 +25,7 @@ async function bootstrap() {
     .setTitle('Discord Clone API')
     .setDescription('API documentation for Discord Clone')
     .setVersion('1.0')
-    .addTag('users')
+    .addTag('user')
     .addTag('servers')
     .addTag('channels')
     .addTag('messages')
