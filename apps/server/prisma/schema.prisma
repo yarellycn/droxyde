@@ -1,3 +1,5 @@
+// TODO: Reimplementer le schema de Sam
+
 generator client {
   provider = "prisma-client-js"
 }
@@ -7,76 +9,69 @@ datasource db {
 }
 
 model User {
-  id           Int       @id @default(autoincrement()) @map("id")
-  username     String    @unique @map("username")
-  email        String    @unique @map("email")
-  passwordHash String    @map("password_hash")
-  avatar       String?   @map("avatar")
-  telephone    String?   @map("telephone")
-  status       String    @default("offline") @map("status")  // online/offline/away
-  lastLogin    DateTime? @map("last_login")
-  createdAt    DateTime  @default(now()) @map("created_at")
-  
-  ownedServers  Server[]        @relation("ServerOwner")
-  serverMembers ServerMember[]
-  messages      Message[]
+  id            String    @id
+  name          String
+  email         String
+  emailVerified Boolean   @default(false)
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  sessions      Session[]
+  accounts      Account[]
 
-  @@map("users")
-}
+  username        String?
+  displayUsername String?
 
-model Server {
-  id          Int      @id @default(autoincrement()) @map("id")
-  name        String   @map("name")
-  description String?  @map("description")
-  icon        String?  @map("icon")
-  isPublic    Boolean  @default(false) @map("is_public")
-  userId      Int      @map("id_user")
-  createdAt   DateTime @default(now()) @map("created_at")
-  
-  owner    User           @relation("ServerOwner", fields: [userId], references: [id], onDelete: Cascade)
-  members  ServerMember[]
-  channels Channel[]
-
-  @@map("servers")
-}
-
-model ServerMember {
-  id       Int      @id @default(autoincrement()) @map("id")
-  serverId Int      @map("id_server")
-  userId   Int      @map("id_user")
-  role     String   @default("member") @map("role")  // owner/admin/moderator/member
-  joinedAt DateTime @default(now()) @map("joined_at")
-  
-  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([serverId, userId])
-  @@map("server_members")
+  @@unique([email])
+  @@map("user")
+  @@unique([username])
 }
 
 
-model Channel {
-  id        Int      @id @default(autoincrement()) @map("id")
-  serverId  Int      @map("id_server")
-  name      String   @map("name")
-  type      String   @default("text") @map("type")  // text/announcement
-  createdAt DateTime @default(now()) @map("created_at")
-  
-  server   Server    @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  messages Message[]
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@map("channels")
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
 }
 
-model Message {
-  id        Int      @id @default(autoincrement()) @map("id")
-  channelId Int      @map("id_channel")
-  userId    Int      @map("id_user")
-  content   String   @map("content")
-  createdAt DateTime @default(now()) @map("created_at")
-  
-  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
 
-  @@map("messages")
+  @@index([userId])
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
 }

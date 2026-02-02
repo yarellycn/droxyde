@@ -8,11 +8,14 @@ import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 //NestFactory.create() construit toute l'application à partir de AppModule
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  
-    // Activer CORS pour que Next.js puisse appeler l'API
+  const app = await NestFactory.create(AppModule, {
+    bodyParser: false, // Requis pour fonctionner avec betterAuth
+  });
+
+  // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
     origin: 'http://localhost:3000',
+    credentials: true
   });
   
   // Configuration Swagger

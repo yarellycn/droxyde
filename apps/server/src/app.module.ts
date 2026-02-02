@@ -2,19 +2,12 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config'; 
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
-import { PrismaService } from './prisma.service';
-import { UsersModule } from './users/users.module';
-
-
-//MODULE = regroupe tout ce qui concerne l'App
+import { PrismaService } from './prisma/prisma.service';
+import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { auth } from './auth';
 
 @Module({
-  imports: [
-    ConfigModule.forRoot({  
-      isGlobal: true,
-    }),
-    UsersModule,
-  ],
+  imports: [AuthModule.forRoot({ auth })],
   controllers: [AppController],
   providers: [AppService, PrismaService],
 })
