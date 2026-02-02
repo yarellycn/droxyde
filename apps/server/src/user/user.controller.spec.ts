@@ -3,7 +3,7 @@ import { UserController } from './user.controller';
 import { UserService } from './user.service';
 import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
-import { UpdateUsersRequeteDto } from './dto/update-users.dto';
+import { UpdateUsersRequeteDto } from './dto/update-user.dto';
 
 describe('UserController', () => {
   let userController: UserController;

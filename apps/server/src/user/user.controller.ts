@@ -3,7 +3,7 @@ import { UserService } from './user.service';
 import { User } from 'better-auth';
 import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
-import { UpdateUsersRequeteDto } from './dto/update-users.dto';
+import { UpdateUsersRequeteDto } from './dto/update-user.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
