@@ -1,4 +1,14 @@
 packages:
-  - "apps/*"
-  - "packages/*"
-  - "database"
+  - apps/*
+  - packages/*
+  - database
+
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - '@prisma/engines'
+  - '@scarf/scarf'
+  - bcrypt
+  - prisma
+  - sharp
+  - supabase
+  - unrs-resolver

@@ -8,13 +8,11 @@ export const auth = betterAuth({
   database: prismaAdapter(new PrismaService(), {
     provider: 'postgresql',
   }),
-  trustedOrigins:[process.env.BETTER_AUTH_URL || "http://localhost:3000"],
-  emailAndPassword: { 
-    enabled: true, 
-  }, 
-  plugins: [ 
-        username() 
-    ] 
+  trustedOrigins: [process.env.BETTER_AUTH_URL || 'http://localhost:3000'],
+  emailAndPassword: {
+    enabled: true,
+  },
+  plugins: [username()],
   // advanced: {
   //   cookiePrefix: 'droxyde',
   // },
