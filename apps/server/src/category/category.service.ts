@@ -3,8 +3,9 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { GetCategoryResponseDto } from './dto/get-category.dto';
 import { UpdateCategoryRequeteDto } from './dto/update-category.dto';
 import { GetCategoriesResponseDto } from './dto/get-categories.dto';
-import { AddCategoryRequeteDto } from './dto/add-category.dto';
 import { DeleteCategoryRequeteDto } from './dto/delete-category.dto';
+import { AddCategoryRequeteDto } from './dto/add-category.dto';
+import { AddChannelToCategoryRequeteDto } from './dto/add-channelToCategory.dto';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
@@ -14,27 +15,44 @@ export class CategoryService {
 
   // Création d'une catégorie
   async addCategory(addCategoryDto: AddCategoryRequeteDto) {
-    const { name, serverId } = addCategoryDto;
-
     return await this.prisma.category.create({
       data: {
         id: uuidv4(),
-        idServer: serverId,
-        name: name,
+        idServer: addCategoryDto.serverId,
+        name: addCategoryDto.name,
+      },
+    });
+  }
+
+  // Ajouter un channel existant à une catégorie
+  async addChannelToCategory(addChannelToCategoryDto: AddChannelToCategoryRequeteDto) {
+    return await this.prisma.category.update({
+      where: {
+        id: addChannelToCategoryDto.idCategory,
+      },
+      data: {
+        channels: {
+          connect: { id: addChannelToCategoryDto.idChannel },
+        },
       },
     });
   }
 
   // Récupérer toutes les catégories
   async getAllCategories(): Promise<GetCategoriesResponseDto[]> {
-    const categories = await this.prisma.category.findMany();
-    
-    return categories.map(category => ({
-      id: category.id,
-      idServer: category.idServer,
-      idChannel: category.idChannel,
-      name: category.name,
-    }));
+    return await this.prisma.category.findMany({
+      select: {
+        id: true,
+        name: true,
+        channels: {
+          select: {
+            id: true,
+            name: true,
+            type: true
+          },
+        },
+      },
+    });
   }
 
   // Récupérer une catégorie avec son id
@@ -43,15 +61,22 @@ export class CategoryService {
       where: {
         id: id,
       },
+      select: {
+        id: true,
+        name: true,
+        channels: {
+          select: {
+            id: true,
+            name: true,
+            type: true
+          },
+        },
+      },
     });
 
     if(category == null) return null;
 
-    return {
-      idServer: category.idServer,
-      idChannel: category.idChannel,
-      name: category.name,
-    };
+    return category;
   }
 
   // Mettre à jour les données d'une catégorie

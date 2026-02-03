@@ -1,5 +1,9 @@
 export class GetCategoryResponseDto {
-  idServer: string;
-  idChannel: string[];
+  id: string;
   name: string;
+  channels: {
+    id: string;
+    name: string;
+    type: Boolean;
+  }[];
 }
