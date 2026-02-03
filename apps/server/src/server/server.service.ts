@@ -16,15 +16,13 @@ export class ServerService {
   async addServer(addServerDto: AddServerRequeteDto) {
     const { name, userId } = addServerDto;
 
-    const server = await this.prisma.server.create({
+    return await this.prisma.server.create({
       data: {
         id: uuidv4(),
         idUser: userId,
-        name,
+        name: name,
       },
     });
-
-    return server;
   }
 
   // Récupérer tout les serveurs

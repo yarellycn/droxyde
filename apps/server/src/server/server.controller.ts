@@ -23,12 +23,12 @@ export class ServerController {
   }
   
   @Get(':id')
-  async getUser(@Param(':id') id: string): Promise<GetServerResponseDto | null> {
+  async getServer(@Param(':id') id: string): Promise<GetServerResponseDto | null> {
     return this.serverService.getServer(id);
   }
 
   @Patch(':id')
-  async updateUser(
+  async updateServer(
     @Param(':id') id: string,
     @Body() data: Partial<UpdateServerRequeteDto>,
   ) {
@@ -36,7 +36,7 @@ export class ServerController {
   }
 
   @Delete(":id")
-  async deleteUser(@Param(':id') deleteServerDto: DeleteServerRequeteDto) {
+  async deleteServer(@Param(':id') deleteServerDto: DeleteServerRequeteDto) {
     this.serverService.deleteServer(deleteServerDto);
   }
 }
