@@ -4,6 +4,7 @@ import { User } from 'better-auth';
 import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
 import { UpdateUsersRequeteDto } from './dto/update-user.dto';
+import { DeleteUserRequeteDto } from './dto/delete-user.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -30,7 +31,7 @@ export class UserController {
   }
 
   @Delete(":id")
-  async deleteUser(@Param(':id') id: string) {
-    this.userService.deleteUser(id);
+  async deleteUser(@Param(':id') deleteUserRequeteDto: DeleteUserRequeteDto) {
+    this.userService.deleteUser(deleteUserRequeteDto);
   }
 }
