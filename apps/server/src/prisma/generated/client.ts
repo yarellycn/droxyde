@@ -72,3 +72,8 @@ export type Channel = Prisma.ChannelModel
  * 
  */
 export type Category = Prisma.CategoryModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel

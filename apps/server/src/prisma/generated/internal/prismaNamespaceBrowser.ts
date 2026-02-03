@@ -57,7 +57,8 @@ export const ModelName = {
   Verification: 'Verification',
   Server: 'Server',
   Channel: 'Channel',
-  Category: 'Category'
+  Category: 'Category',
+  Message: 'Message'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -160,11 +161,21 @@ export type ChannelScalarFieldEnum = (typeof ChannelScalarFieldEnum)[keyof typeo
 export const CategoryScalarFieldEnum = {
   id: 'id',
   idServer: 'idServer',
-  idChannel: 'idChannel',
   name: 'name'
 } as const
 
 export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  idUser: 'idUser',
+  idChannel: 'idChannel',
+  message: 'message',
+  createdAt: 'createdAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
 
 
 export const SortOrder = {

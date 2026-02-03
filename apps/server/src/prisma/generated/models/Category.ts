@@ -39,7 +39,6 @@ export type CategoryMaxAggregateOutputType = {
 export type CategoryCountAggregateOutputType = {
   id: number
   idServer: number
-  idChannel: number
   name: number
   _all: number
 }
@@ -60,7 +59,6 @@ export type CategoryMaxAggregateInputType = {
 export type CategoryCountAggregateInputType = {
   id?: true
   idServer?: true
-  idChannel?: true
   name?: true
   _all?: true
 }
@@ -140,7 +138,6 @@ export type CategoryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type CategoryGroupByOutputType = {
   id: string
   idServer: string
-  idChannel: string[]
   name: string
   _count: CategoryCountAggregateOutputType | null
   _min: CategoryMinAggregateOutputType | null
@@ -168,19 +165,17 @@ export type CategoryWhereInput = {
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   id?: Prisma.StringFilter<"Category"> | string
   idServer?: Prisma.StringFilter<"Category"> | string
-  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringFilter<"Category"> | string
   server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
-  channel?: Prisma.XOR<Prisma.ChannelScalarRelationFilter, Prisma.ChannelWhereInput>
+  channels?: Prisma.ChannelListRelationFilter
 }
 
 export type CategoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  idChannel?: Prisma.SortOrder
   name?: Prisma.SortOrder
   server?: Prisma.ServerOrderByWithRelationInput
-  channel?: Prisma.ChannelOrderByWithRelationInput
+  channels?: Prisma.ChannelOrderByRelationAggregateInput
 }
 
 export type CategoryWhereUniqueInput = Prisma.AtLeast<{
@@ -189,16 +184,14 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CategoryWhereInput[]
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   idServer?: Prisma.StringFilter<"Category"> | string
-  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringFilter<"Category"> | string
   server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
-  channel?: Prisma.XOR<Prisma.ChannelScalarRelationFilter, Prisma.ChannelWhereInput>
+  channels?: Prisma.ChannelListRelationFilter
 }, "id">
 
 export type CategoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  idChannel?: Prisma.SortOrder
   name?: Prisma.SortOrder
   _count?: Prisma.CategoryCountOrderByAggregateInput
   _max?: Prisma.CategoryMaxOrderByAggregateInput
@@ -211,42 +204,40 @@ export type CategoryScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CategoryScalarWhereWithAggregatesInput | Prisma.CategoryScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Category"> | string
   idServer?: Prisma.StringWithAggregatesFilter<"Category"> | string
-  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringWithAggregatesFilter<"Category"> | string
 }
 
 export type CategoryCreateInput = {
-  id: string
+  id?: string
   name: string
   server: Prisma.ServerCreateNestedOneWithoutCategoriesInput
-  channel: Prisma.ChannelCreateNestedOneWithoutCategoriesInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutCategoriesInput
 }
 
 export type CategoryUncheckedCreateInput = {
-  id: string
+  id?: string
   idServer: string
-  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
   name: string
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutCategoriesInput
 }
 
 export type CategoryUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   server?: Prisma.ServerUpdateOneRequiredWithoutCategoriesNestedInput
-  channel?: Prisma.ChannelUpdateOneRequiredWithoutCategoriesNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutCategoriesNestedInput
 }
 
 export type CategoryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutCategoriesNestedInput
 }
 
 export type CategoryCreateManyInput = {
-  id: string
+  id?: string
   idServer: string
-  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
   name: string
 }
 
@@ -258,7 +249,6 @@ export type CategoryUpdateManyMutationInput = {
 export type CategoryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -272,18 +262,9 @@ export type CategoryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
-export type StringNullableListFilter<$PrismaModel = never> = {
-  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
-  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
-  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
-  isEmpty?: boolean
-}
-
 export type CategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  idChannel?: Prisma.SortOrder
   name?: Prisma.SortOrder
 }
 
@@ -341,67 +322,54 @@ export type CategoryUncheckedUpdateManyWithoutServerNestedInput = {
   deleteMany?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
 }
 
-export type CategoryCreateNestedManyWithoutChannelInput = {
-  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelInput, Prisma.CategoryUncheckedCreateWithoutChannelInput> | Prisma.CategoryCreateWithoutChannelInput[] | Prisma.CategoryUncheckedCreateWithoutChannelInput[]
-  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelInput | Prisma.CategoryCreateOrConnectWithoutChannelInput[]
-  createMany?: Prisma.CategoryCreateManyChannelInputEnvelope
+export type CategoryCreateNestedManyWithoutChannelsInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelsInput, Prisma.CategoryUncheckedCreateWithoutChannelsInput> | Prisma.CategoryCreateWithoutChannelsInput[] | Prisma.CategoryUncheckedCreateWithoutChannelsInput[]
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelsInput | Prisma.CategoryCreateOrConnectWithoutChannelsInput[]
   connect?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
 }
 
-export type CategoryUncheckedCreateNestedManyWithoutChannelInput = {
-  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelInput, Prisma.CategoryUncheckedCreateWithoutChannelInput> | Prisma.CategoryCreateWithoutChannelInput[] | Prisma.CategoryUncheckedCreateWithoutChannelInput[]
-  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelInput | Prisma.CategoryCreateOrConnectWithoutChannelInput[]
-  createMany?: Prisma.CategoryCreateManyChannelInputEnvelope
+export type CategoryUncheckedCreateNestedManyWithoutChannelsInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelsInput, Prisma.CategoryUncheckedCreateWithoutChannelsInput> | Prisma.CategoryCreateWithoutChannelsInput[] | Prisma.CategoryUncheckedCreateWithoutChannelsInput[]
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelsInput | Prisma.CategoryCreateOrConnectWithoutChannelsInput[]
   connect?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
 }
 
-export type CategoryUpdateManyWithoutChannelNestedInput = {
-  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelInput, Prisma.CategoryUncheckedCreateWithoutChannelInput> | Prisma.CategoryCreateWithoutChannelInput[] | Prisma.CategoryUncheckedCreateWithoutChannelInput[]
-  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelInput | Prisma.CategoryCreateOrConnectWithoutChannelInput[]
-  upsert?: Prisma.CategoryUpsertWithWhereUniqueWithoutChannelInput | Prisma.CategoryUpsertWithWhereUniqueWithoutChannelInput[]
-  createMany?: Prisma.CategoryCreateManyChannelInputEnvelope
+export type CategoryUpdateManyWithoutChannelsNestedInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelsInput, Prisma.CategoryUncheckedCreateWithoutChannelsInput> | Prisma.CategoryCreateWithoutChannelsInput[] | Prisma.CategoryUncheckedCreateWithoutChannelsInput[]
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelsInput | Prisma.CategoryCreateOrConnectWithoutChannelsInput[]
+  upsert?: Prisma.CategoryUpsertWithWhereUniqueWithoutChannelsInput | Prisma.CategoryUpsertWithWhereUniqueWithoutChannelsInput[]
   set?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
   disconnect?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
   delete?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
   connect?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
-  update?: Prisma.CategoryUpdateWithWhereUniqueWithoutChannelInput | Prisma.CategoryUpdateWithWhereUniqueWithoutChannelInput[]
-  updateMany?: Prisma.CategoryUpdateManyWithWhereWithoutChannelInput | Prisma.CategoryUpdateManyWithWhereWithoutChannelInput[]
+  update?: Prisma.CategoryUpdateWithWhereUniqueWithoutChannelsInput | Prisma.CategoryUpdateWithWhereUniqueWithoutChannelsInput[]
+  updateMany?: Prisma.CategoryUpdateManyWithWhereWithoutChannelsInput | Prisma.CategoryUpdateManyWithWhereWithoutChannelsInput[]
   deleteMany?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
 }
 
-export type CategoryUncheckedUpdateManyWithoutChannelNestedInput = {
-  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelInput, Prisma.CategoryUncheckedCreateWithoutChannelInput> | Prisma.CategoryCreateWithoutChannelInput[] | Prisma.CategoryUncheckedCreateWithoutChannelInput[]
-  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelInput | Prisma.CategoryCreateOrConnectWithoutChannelInput[]
-  upsert?: Prisma.CategoryUpsertWithWhereUniqueWithoutChannelInput | Prisma.CategoryUpsertWithWhereUniqueWithoutChannelInput[]
-  createMany?: Prisma.CategoryCreateManyChannelInputEnvelope
+export type CategoryUncheckedUpdateManyWithoutChannelsNestedInput = {
+  create?: Prisma.XOR<Prisma.CategoryCreateWithoutChannelsInput, Prisma.CategoryUncheckedCreateWithoutChannelsInput> | Prisma.CategoryCreateWithoutChannelsInput[] | Prisma.CategoryUncheckedCreateWithoutChannelsInput[]
+  connectOrCreate?: Prisma.CategoryCreateOrConnectWithoutChannelsInput | Prisma.CategoryCreateOrConnectWithoutChannelsInput[]
+  upsert?: Prisma.CategoryUpsertWithWhereUniqueWithoutChannelsInput | Prisma.CategoryUpsertWithWhereUniqueWithoutChannelsInput[]
   set?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
   disconnect?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
   delete?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
   connect?: Prisma.CategoryWhereUniqueInput | Prisma.CategoryWhereUniqueInput[]
-  update?: Prisma.CategoryUpdateWithWhereUniqueWithoutChannelInput | Prisma.CategoryUpdateWithWhereUniqueWithoutChannelInput[]
-  updateMany?: Prisma.CategoryUpdateManyWithWhereWithoutChannelInput | Prisma.CategoryUpdateManyWithWhereWithoutChannelInput[]
+  update?: Prisma.CategoryUpdateWithWhereUniqueWithoutChannelsInput | Prisma.CategoryUpdateWithWhereUniqueWithoutChannelsInput[]
+  updateMany?: Prisma.CategoryUpdateManyWithWhereWithoutChannelsInput | Prisma.CategoryUpdateManyWithWhereWithoutChannelsInput[]
   deleteMany?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
-}
-
-export type CategoryCreateidChannelInput = {
-  set: string[]
-}
-
-export type CategoryUpdateidChannelInput = {
-  set?: string[]
-  push?: string | string[]
 }
 
 export type CategoryCreateWithoutServerInput = {
-  id: string
+  id?: string
   name: string
-  channel: Prisma.ChannelCreateNestedOneWithoutCategoriesInput
+  channels?: Prisma.ChannelCreateNestedManyWithoutCategoriesInput
 }
 
 export type CategoryUncheckedCreateWithoutServerInput = {
-  id: string
-  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
+  id?: string
   name: string
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutCategoriesInput
 }
 
 export type CategoryCreateOrConnectWithoutServerInput = {
@@ -436,156 +404,164 @@ export type CategoryScalarWhereInput = {
   NOT?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
   id?: Prisma.StringFilter<"Category"> | string
   idServer?: Prisma.StringFilter<"Category"> | string
-  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringFilter<"Category"> | string
 }
 
-export type CategoryCreateWithoutChannelInput = {
-  id: string
+export type CategoryCreateWithoutChannelsInput = {
+  id?: string
   name: string
   server: Prisma.ServerCreateNestedOneWithoutCategoriesInput
 }
 
-export type CategoryUncheckedCreateWithoutChannelInput = {
-  id: string
+export type CategoryUncheckedCreateWithoutChannelsInput = {
+  id?: string
   idServer: string
   name: string
 }
 
-export type CategoryCreateOrConnectWithoutChannelInput = {
+export type CategoryCreateOrConnectWithoutChannelsInput = {
   where: Prisma.CategoryWhereUniqueInput
-  create: Prisma.XOR<Prisma.CategoryCreateWithoutChannelInput, Prisma.CategoryUncheckedCreateWithoutChannelInput>
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutChannelsInput, Prisma.CategoryUncheckedCreateWithoutChannelsInput>
 }
 
-export type CategoryCreateManyChannelInputEnvelope = {
-  data: Prisma.CategoryCreateManyChannelInput | Prisma.CategoryCreateManyChannelInput[]
-  skipDuplicates?: boolean
-}
-
-export type CategoryUpsertWithWhereUniqueWithoutChannelInput = {
+export type CategoryUpsertWithWhereUniqueWithoutChannelsInput = {
   where: Prisma.CategoryWhereUniqueInput
-  update: Prisma.XOR<Prisma.CategoryUpdateWithoutChannelInput, Prisma.CategoryUncheckedUpdateWithoutChannelInput>
-  create: Prisma.XOR<Prisma.CategoryCreateWithoutChannelInput, Prisma.CategoryUncheckedCreateWithoutChannelInput>
+  update: Prisma.XOR<Prisma.CategoryUpdateWithoutChannelsInput, Prisma.CategoryUncheckedUpdateWithoutChannelsInput>
+  create: Prisma.XOR<Prisma.CategoryCreateWithoutChannelsInput, Prisma.CategoryUncheckedCreateWithoutChannelsInput>
 }
 
-export type CategoryUpdateWithWhereUniqueWithoutChannelInput = {
+export type CategoryUpdateWithWhereUniqueWithoutChannelsInput = {
   where: Prisma.CategoryWhereUniqueInput
-  data: Prisma.XOR<Prisma.CategoryUpdateWithoutChannelInput, Prisma.CategoryUncheckedUpdateWithoutChannelInput>
+  data: Prisma.XOR<Prisma.CategoryUpdateWithoutChannelsInput, Prisma.CategoryUncheckedUpdateWithoutChannelsInput>
 }
 
-export type CategoryUpdateManyWithWhereWithoutChannelInput = {
+export type CategoryUpdateManyWithWhereWithoutChannelsInput = {
   where: Prisma.CategoryScalarWhereInput
-  data: Prisma.XOR<Prisma.CategoryUpdateManyMutationInput, Prisma.CategoryUncheckedUpdateManyWithoutChannelInput>
+  data: Prisma.XOR<Prisma.CategoryUpdateManyMutationInput, Prisma.CategoryUncheckedUpdateManyWithoutChannelsInput>
 }
 
 export type CategoryCreateManyServerInput = {
-  id: string
-  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
+  id?: string
   name: string
 }
 
 export type CategoryUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
-  channel?: Prisma.ChannelUpdateOneRequiredWithoutCategoriesNestedInput
+  channels?: Prisma.ChannelUpdateManyWithoutCategoriesNestedInput
 }
 
 export type CategoryUncheckedUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutCategoriesNestedInput
 }
 
 export type CategoryUncheckedUpdateManyWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type CategoryCreateManyChannelInput = {
-  id: string
-  idServer: string
-  name: string
-}
-
-export type CategoryUpdateWithoutChannelInput = {
+export type CategoryUpdateWithoutChannelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   server?: Prisma.ServerUpdateOneRequiredWithoutCategoriesNestedInput
 }
 
-export type CategoryUncheckedUpdateWithoutChannelInput = {
+export type CategoryUncheckedUpdateWithoutChannelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
-export type CategoryUncheckedUpdateManyWithoutChannelInput = {
+export type CategoryUncheckedUpdateManyWithoutChannelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
+
+/**
+ * Count Type CategoryCountOutputType
+ */
+
+export type CategoryCountOutputType = {
+  channels: number
+}
+
+export type CategoryCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  channels?: boolean | CategoryCountOutputTypeCountChannelsArgs
+}
+
+/**
+ * CategoryCountOutputType without action
+ */
+export type CategoryCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CategoryCountOutputType
+   */
+  select?: Prisma.CategoryCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CategoryCountOutputType without action
+ */
+export type CategoryCountOutputTypeCountChannelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ChannelWhereInput
+}
 
 
 export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   idServer?: boolean
-  idChannel?: boolean
   name?: boolean
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  channel?: boolean | Prisma.ChannelDefaultArgs<ExtArgs>
+  channels?: boolean | Prisma.Category$channelsArgs<ExtArgs>
+  _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
 export type CategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   idServer?: boolean
-  idChannel?: boolean
   name?: boolean
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  channel?: boolean | Prisma.ChannelDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
 export type CategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   idServer?: boolean
-  idChannel?: boolean
   name?: boolean
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  channel?: boolean | Prisma.ChannelDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["category"]>
 
 export type CategorySelectScalar = {
   id?: boolean
   idServer?: boolean
-  idChannel?: boolean
   name?: boolean
 }
 
-export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idServer" | "idChannel" | "name", ExtArgs["result"]["category"]>
+export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idServer" | "name", ExtArgs["result"]["category"]>
 export type CategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  channel?: boolean | Prisma.ChannelDefaultArgs<ExtArgs>
+  channels?: boolean | Prisma.Category$channelsArgs<ExtArgs>
+  _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type CategoryIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  channel?: boolean | Prisma.ChannelDefaultArgs<ExtArgs>
 }
 export type CategoryIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  channel?: boolean | Prisma.ChannelDefaultArgs<ExtArgs>
 }
 
 export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Category"
   objects: {
     server: Prisma.$ServerPayload<ExtArgs>
-    channel: Prisma.$ChannelPayload<ExtArgs>
+    channels: Prisma.$ChannelPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     idServer: string
-    idChannel: string[]
     name: string
   }, ExtArgs["result"]["category"]>
   composites: {}
@@ -982,7 +958,7 @@ readonly fields: CategoryFieldRefs;
 export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   server<T extends Prisma.ServerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServerDefaultArgs<ExtArgs>>): Prisma.Prisma__ServerClient<runtime.Types.Result.GetResult<Prisma.$ServerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  channel<T extends Prisma.ChannelDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ChannelDefaultArgs<ExtArgs>>): Prisma.Prisma__ChannelClient<runtime.Types.Result.GetResult<Prisma.$ChannelPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  channels<T extends Prisma.Category$channelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Category$channelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1014,7 +990,6 @@ export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime
 export interface CategoryFieldRefs {
   readonly id: Prisma.FieldRef<"Category", 'String'>
   readonly idServer: Prisma.FieldRef<"Category", 'String'>
-  readonly idChannel: Prisma.FieldRef<"Category", 'String[]'>
   readonly name: Prisma.FieldRef<"Category", 'String'>
 }
     
@@ -1409,6 +1384,30 @@ export type CategoryDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inte
    * Limit how many Categories to delete.
    */
   limit?: number
+}
+
+/**
+ * Category.channels
+ */
+export type Category$channelsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Channel
+   */
+  select?: Prisma.ChannelSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Channel
+   */
+  omit?: Prisma.ChannelOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ChannelInclude<ExtArgs> | null
+  where?: Prisma.ChannelWhereInput
+  orderBy?: Prisma.ChannelOrderByWithRelationInput | Prisma.ChannelOrderByWithRelationInput[]
+  cursor?: Prisma.ChannelWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ChannelScalarFieldEnum | Prisma.ChannelScalarFieldEnum[]
 }
 
 /**

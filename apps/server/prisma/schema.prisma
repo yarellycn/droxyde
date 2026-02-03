@@ -20,11 +20,11 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  servers       Server[]
+  messages      Message[]
 
   username        String?
   displayUsername String?
-
-  servers Server[]
 
   @@unique([email])
   @@unique([username])
@@ -80,30 +80,44 @@ model Verification {
 }
 
 model Server {
-  id         String    @id
+  id         String     @id @default(cuid())
   idUser     String
   avatar     String?
   name       String
-  createdAt  DateTime  @default(now())
-  user       User      @relation(fields: [idUser], references: [id])
+  createdAt  DateTime   @default(now())
+
+  user       User       @relation(fields: [idUser], references: [id])
   channels   Channel[]
   categories Category[]
 }
 
 model Channel {
-  id       String   @id
-  idServer String
-  name     String
-  type     Boolean
-  server   Server   @relation(fields: [idServer], references: [id])
+  id         String     @id @default(cuid())
+  idServer   String
+  name       String
+  type       Boolean
+
+  server     Server     @relation(fields: [idServer], references: [id])
+  messages   Message[]
   categories Category[]
 }
 
 model Category {
-  id        String   @id
+  id        String     @id @default(cuid())
   idServer  String
-  idChannel String[]
   name      String
-  server    Server   @relation(fields: [idServer], references: [id])
-  channel   Channel  @relation(fields: [idChannel], references: [id])
+
+  server    Server     @relation(fields: [idServer], references: [id])
+  channels  Channel[]
+}
+
+model Message {
+  id        String     @id @default(cuid())
+  idUser    String
+  idChannel String
+  message   String
+  createdAt DateTime   @default(now())
+
+  user      User       @relation(fields: [idUser], references: [id])
+  channel   Channel    @relation(fields: [idChannel], references: [id])
 }

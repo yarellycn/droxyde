@@ -235,7 +235,7 @@ export type ServerScalarWhereWithAggregatesInput = {
 }
 
 export type ServerCreateInput = {
-  id: string
+  id?: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
@@ -245,7 +245,7 @@ export type ServerCreateInput = {
 }
 
 export type ServerUncheckedCreateInput = {
-  id: string
+  id?: string
   idUser: string
   avatar?: string | null
   name: string
@@ -275,7 +275,7 @@ export type ServerUncheckedUpdateInput = {
 }
 
 export type ServerCreateManyInput = {
-  id: string
+  id?: string
   idUser: string
   avatar?: string | null
   name: string
@@ -407,7 +407,7 @@ export type ServerUpdateOneRequiredWithoutCategoriesNestedInput = {
 }
 
 export type ServerCreateWithoutUserInput = {
-  id: string
+  id?: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
@@ -416,7 +416,7 @@ export type ServerCreateWithoutUserInput = {
 }
 
 export type ServerUncheckedCreateWithoutUserInput = {
-  id: string
+  id?: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
@@ -462,7 +462,7 @@ export type ServerScalarWhereInput = {
 }
 
 export type ServerCreateWithoutChannelsInput = {
-  id: string
+  id?: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
@@ -471,7 +471,7 @@ export type ServerCreateWithoutChannelsInput = {
 }
 
 export type ServerUncheckedCreateWithoutChannelsInput = {
-  id: string
+  id?: string
   idUser: string
   avatar?: string | null
   name: string
@@ -514,7 +514,7 @@ export type ServerUncheckedUpdateWithoutChannelsInput = {
 }
 
 export type ServerCreateWithoutCategoriesInput = {
-  id: string
+  id?: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
@@ -523,7 +523,7 @@ export type ServerCreateWithoutCategoriesInput = {
 }
 
 export type ServerUncheckedCreateWithoutCategoriesInput = {
-  id: string
+  id?: string
   idUser: string
   avatar?: string | null
   name: string
@@ -566,7 +566,7 @@ export type ServerUncheckedUpdateWithoutCategoriesInput = {
 }
 
 export type ServerCreateManyUserInput = {
-  id: string
+  id?: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
