@@ -6,8 +6,6 @@ import { GetChannelsResponseDto } from './dto/get-channels.dto';
 import { AddChannelRequeteDto } from './dto/add-channel.dto';
 import { DeleteChannelRequeteDto } from './dto/delete-channel.dto';
 import { v4 as uuidv4 } from 'uuid';
-import { GetChannelsCategoryResponseDto } from './dto/get-channelsCategory.dto';
-
 
 @Injectable()
 export class ChannelService {

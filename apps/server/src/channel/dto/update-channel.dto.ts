@@ -7,9 +7,5 @@ export class UpdateChannelRequeteDto {
 
   @IsOptional()
   @IsString()
-  readonly avatar: string;
-
-  @IsOptional()
-  @IsString()
   readonly type: boolean;
 }
