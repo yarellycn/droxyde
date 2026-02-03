@@ -27,14 +27,12 @@ export type AggregateCategory = {
 export type CategoryMinAggregateOutputType = {
   id: string | null
   idServer: string | null
-  idChannel: string | null
   name: string | null
 }
 
 export type CategoryMaxAggregateOutputType = {
   id: string | null
   idServer: string | null
-  idChannel: string | null
   name: string | null
 }
 
@@ -50,14 +48,12 @@ export type CategoryCountAggregateOutputType = {
 export type CategoryMinAggregateInputType = {
   id?: true
   idServer?: true
-  idChannel?: true
   name?: true
 }
 
 export type CategoryMaxAggregateInputType = {
   id?: true
   idServer?: true
-  idChannel?: true
   name?: true
 }
 
@@ -144,7 +140,7 @@ export type CategoryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 export type CategoryGroupByOutputType = {
   id: string
   idServer: string
-  idChannel: string
+  idChannel: string[]
   name: string
   _count: CategoryCountAggregateOutputType | null
   _min: CategoryMinAggregateOutputType | null
@@ -172,7 +168,7 @@ export type CategoryWhereInput = {
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   id?: Prisma.StringFilter<"Category"> | string
   idServer?: Prisma.StringFilter<"Category"> | string
-  idChannel?: Prisma.StringFilter<"Category"> | string
+  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringFilter<"Category"> | string
   server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
   channel?: Prisma.XOR<Prisma.ChannelScalarRelationFilter, Prisma.ChannelWhereInput>
@@ -193,7 +189,7 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.CategoryWhereInput[]
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   idServer?: Prisma.StringFilter<"Category"> | string
-  idChannel?: Prisma.StringFilter<"Category"> | string
+  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringFilter<"Category"> | string
   server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
   channel?: Prisma.XOR<Prisma.ChannelScalarRelationFilter, Prisma.ChannelWhereInput>
@@ -215,7 +211,7 @@ export type CategoryScalarWhereWithAggregatesInput = {
   NOT?: Prisma.CategoryScalarWhereWithAggregatesInput | Prisma.CategoryScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Category"> | string
   idServer?: Prisma.StringWithAggregatesFilter<"Category"> | string
-  idChannel?: Prisma.StringWithAggregatesFilter<"Category"> | string
+  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringWithAggregatesFilter<"Category"> | string
 }
 
@@ -229,7 +225,7 @@ export type CategoryCreateInput = {
 export type CategoryUncheckedCreateInput = {
   id: string
   idServer: string
-  idChannel: string
+  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
   name: string
 }
 
@@ -243,14 +239,14 @@ export type CategoryUpdateInput = {
 export type CategoryUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.StringFieldUpdateOperationsInput | string
+  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type CategoryCreateManyInput = {
   id: string
   idServer: string
-  idChannel: string
+  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
   name: string
 }
 
@@ -262,7 +258,7 @@ export type CategoryUpdateManyMutationInput = {
 export type CategoryUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.StringFieldUpdateOperationsInput | string
+  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -276,6 +272,14 @@ export type CategoryOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type CategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
@@ -286,14 +290,12 @@ export type CategoryCountOrderByAggregateInput = {
 export type CategoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  idChannel?: Prisma.SortOrder
   name?: Prisma.SortOrder
 }
 
 export type CategoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  idChannel?: Prisma.SortOrder
   name?: Prisma.SortOrder
 }
 
@@ -381,6 +383,15 @@ export type CategoryUncheckedUpdateManyWithoutChannelNestedInput = {
   deleteMany?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
 }
 
+export type CategoryCreateidChannelInput = {
+  set: string[]
+}
+
+export type CategoryUpdateidChannelInput = {
+  set?: string[]
+  push?: string | string[]
+}
+
 export type CategoryCreateWithoutServerInput = {
   id: string
   name: string
@@ -389,7 +400,7 @@ export type CategoryCreateWithoutServerInput = {
 
 export type CategoryUncheckedCreateWithoutServerInput = {
   id: string
-  idChannel: string
+  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
   name: string
 }
 
@@ -425,7 +436,7 @@ export type CategoryScalarWhereInput = {
   NOT?: Prisma.CategoryScalarWhereInput | Prisma.CategoryScalarWhereInput[]
   id?: Prisma.StringFilter<"Category"> | string
   idServer?: Prisma.StringFilter<"Category"> | string
-  idChannel?: Prisma.StringFilter<"Category"> | string
+  idChannel?: Prisma.StringNullableListFilter<"Category">
   name?: Prisma.StringFilter<"Category"> | string
 }
 
@@ -469,7 +480,7 @@ export type CategoryUpdateManyWithWhereWithoutChannelInput = {
 
 export type CategoryCreateManyServerInput = {
   id: string
-  idChannel: string
+  idChannel?: Prisma.CategoryCreateidChannelInput | string[]
   name: string
 }
 
@@ -481,13 +492,13 @@ export type CategoryUpdateWithoutServerInput = {
 
 export type CategoryUncheckedUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.StringFieldUpdateOperationsInput | string
+  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type CategoryUncheckedUpdateManyWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idChannel?: Prisma.StringFieldUpdateOperationsInput | string
+  idChannel?: Prisma.CategoryUpdateidChannelInput | string[]
   name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
@@ -574,7 +585,7 @@ export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     idServer: string
-    idChannel: string
+    idChannel: string[]
     name: string
   }, ExtArgs["result"]["category"]>
   composites: {}
@@ -1003,7 +1014,7 @@ export interface Prisma__CategoryClient<T, Null = never, ExtArgs extends runtime
 export interface CategoryFieldRefs {
   readonly id: Prisma.FieldRef<"Category", 'String'>
   readonly idServer: Prisma.FieldRef<"Category", 'String'>
-  readonly idChannel: Prisma.FieldRef<"Category", 'String'>
+  readonly idChannel: Prisma.FieldRef<"Category", 'String[]'>
   readonly name: Prisma.FieldRef<"Category", 'String'>
 }
     
