@@ -6,10 +6,6 @@ export class UpdateServerRequeteDto {
   readonly name: string;
 
   @IsOptional()
-  @IsEmail()
-  readonly email: string;
-
-  @IsOptional()
   @IsString()
   readonly avatar: string;
 }

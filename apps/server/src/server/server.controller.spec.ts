@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ServerService } from './server.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateServerRequeteDto } from './dto/update-server.dto';
+import { DeleteChannelRequeteDto } from 'src/channel/dto/delete-channel.dto';
 
 describe('ServerService', () => {
   let service: ServerService;
@@ -69,7 +70,7 @@ describe('ServerService', () => {
   });
 
   it('should delete a server', async () => {
-    await service.deleteServer('1');
+    await service.deleteServer({id: '1'});
     expect(prisma.server.delete).toHaveBeenCalledWith({ where: { id: '1' } });
   });
 });
