@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { GetChannelResponseDto } from './dto/get-channel.dto';
 import { UpdateChannelRequeteDto } from './dto/update-channel.dto';
 import { GetChannelsResponseDto } from './dto/get-channels.dto';
 import { AddChannelRequeteDto } from './dto/add-channel.dto';
 import { DeleteChannelRequeteDto } from './dto/delete-channel.dto';
+import { AddMessageToChannelRequeteDto } from './dto/add-messageToChannel.dto';
 import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
@@ -26,33 +26,62 @@ export class ChannelService {
     });
   }
 
+  // Ajouter un message à un channel
+  async addMessageToChannel(addMessageToChannelRequeteDto: AddMessageToChannelRequeteDto) {
+    return await this.prisma.channel.update({
+      where: { id: addMessageToChannelRequeteDto.idChannel },
+      data: {
+        messages: {
+          create: {
+            message: addMessageToChannelRequeteDto.message,
+            idUser: addMessageToChannelRequeteDto.idUser,
+          },
+        },
+      },
+    });
+  }
+
   // Récupérer tout les channels
-  async getAllChannel(): Promise<GetChannelsResponseDto[]> {
-    const channels = await this.prisma.channel.findMany();
-    
-    return channels.map(channel => ({
-      id: channel.id,
-      idServer: channel.idServer,
-      name: channel.name,
-      type: channel.type,
-    }));
+  async getAllChannels(): Promise<GetChannelsResponseDto[]> {
+    return await this.prisma.channel.findMany({
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        messages: {
+          select: {
+            id: true,
+            idUser: true,
+            message: true
+          },
+        },
+      },
+    });
   }
 
   // Récupérer un channel avec son id
-  async getChannel(id: string): Promise<GetChannelResponseDto | null> {
+  async getChannel(id: string): Promise<GetChannelsResponseDto | null> {
     const channel = await this.prisma.channel.findUnique({
       where: {
         id: id,
+      },
+      select: {
+        id: true,
+        name: true,
+        type: true,
+        messages: {
+          select: {
+            id: true,
+            idUser: true,
+            message: true
+          },
+        },
       },
     });
 
     if(channel == null) return null;
 
-    return {
-      idServer: channel.idServer,
-      name: channel.name,
-      type: channel.type,
-    };
+    return channel;
   }
 
   // Mettre à jour les données d'un channel

@@ -1,5 +1,10 @@
-export class GetChannelResponseDto {
-  idServer: string;
+export class GetChannelsResponseDto {
+  id: string;
   name: string;
-  type: boolean;
+  type: Boolean;
+  messages: {
+    id: string;
+    idUser: string;
+    message: string;
+  }[];
 }
