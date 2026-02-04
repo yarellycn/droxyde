@@ -1,3 +1,5 @@
+"use client"
+
 import Button from "./shared/Button";
 import { Link2 } from "lucide-react";
 import Input from "./shared/Input";
