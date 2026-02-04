@@ -5,10 +5,8 @@ import { UpdateServerRequeteDto } from './dto/update-server.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { GetServersResponseDto } from './dto/get-servers.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { DeleteServerRequeteDto } from './dto/delete-servers.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
-import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 
 @Injectable()
@@ -30,7 +28,6 @@ export class ServerService {
 
   return server;
 }
-
 
   // Récupérer tout les serveurs
   async getAllServer(): Promise<GetServersResponseDto[]> {
@@ -138,9 +135,7 @@ export class ServerService {
   }
 
   // Supprimer un serveur
-  async deleteServer(deleteServerRequeteDto: DeleteServerRequeteDto) {
-    const { id } = deleteServerRequeteDto;
-
+  async deleteServer(id: string) {
     await this.prisma.server.delete({
       where: { id },
     });

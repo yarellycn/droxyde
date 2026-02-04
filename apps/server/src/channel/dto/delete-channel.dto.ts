@@ -1,6 +1,6 @@
 import { IsString } from 'class-validator';
 
-export class DeleteChannelRequeteDto {
+export class DeleteChannelParamDto {
   @IsString()
   readonly id: string;
 }

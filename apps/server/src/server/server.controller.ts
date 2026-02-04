@@ -4,11 +4,11 @@ import { GetServersResponseDto } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import { UpdateServerParamDto, UpdateServerRequeteDto } from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { DeleteServerRequeteDto } from './dto/delete-servers.dto';
 import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
+import { DeleteServerParamDto } from './dto/delete-servers.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -55,8 +55,8 @@ export class ServersController {
   }
 
   @Delete(':id')
-  async deleteServer(@Param() params: DeleteServerRequeteDto) {
-    this.serverService.deleteServer(params);
+  async deleteServer(@Param() params: DeleteServerParamDto) {
+    this.serverService.deleteServer(params.id);
   }
 
   @Post(':id/join')

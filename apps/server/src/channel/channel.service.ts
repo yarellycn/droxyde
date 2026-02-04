@@ -2,10 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateChannelRequeteDto } from './dto/update-channel.dto';
 import { GetChannelsResponseDto } from './dto/get-channels.dto';
-import { AddChannelRequeteDto } from './dto/add-channel.dto';
-import { DeleteChannelRequeteDto } from './dto/delete-channel.dto';
 import { AddMessageToChannelRequeteDto } from './dto/add-messageToChannel.dto';
 import { v4 as uuidv4 } from 'uuid';
+import { AddChannelBodyDto } from './dto/add-channel.dto';
+import { GetChannelResponseDto } from './dto/get-channel.dto';
 
 @Injectable()
 export class ChannelService {
@@ -13,15 +13,15 @@ export class ChannelService {
   constructor(private prisma: PrismaService){}
 
   // Création d'un channel
-  async addChannel(addChannelDto: AddChannelRequeteDto) {
-    const { name, type, serverId } = addChannelDto;
-
+  async addChannel(serverId: string, body: AddChannelBodyDto) {
     return await this.prisma.channel.create({
       data: {
         id: uuidv4(),
-        idServer: serverId,
-        name: name,
-        type: type
+        name: body.name,
+        type: body.type,
+        server: {
+          connect: { id: serverId },
+        }
       },
     });
   }
@@ -42,8 +42,9 @@ export class ChannelService {
   }
 
   // Récupérer tout les channels
-  async getAllChannels(): Promise<GetChannelsResponseDto[]> {
+  async getAllChannels(serverId: string): Promise<GetChannelsResponseDto[]> {
     return await this.prisma.channel.findMany({
+      where: { idServer: serverId },
       select: {
         id: true,
         name: true,
@@ -60,12 +61,11 @@ export class ChannelService {
   }
 
   // Récupérer un channel avec son id
-  async getChannel(id: string): Promise<GetChannelsResponseDto | null> {
+  async getChannel(id: string): Promise<GetChannelResponseDto | null> {
     const channel = await this.prisma.channel.findUnique({
-      where: {
-        id: id,
-      },
+      where: { id: id },
       select: {
+        id: true,
         name: true,
         type: true,
         messages: {
@@ -92,9 +92,7 @@ export class ChannelService {
   }
 
   // Supprimer un channel
-  async deleteChannel(deleteChannelRequeteDto: DeleteChannelRequeteDto) {
-    const { id } = deleteChannelRequeteDto;
-
+  async deleteChannel(id: string) {
     await this.prisma.channel.delete({
       where: { id },
     });

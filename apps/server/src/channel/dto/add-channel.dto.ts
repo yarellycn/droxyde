@@ -1,12 +1,14 @@
-import { IsString } from 'class-validator';
+import { IsBoolean, IsString } from 'class-validator';
 
-export class AddChannelRequeteDto {
+export class AddChannelParamDto {
+  @IsString()
+  readonly serverId: string;
+}
+
+export class AddChannelBodyDto {
   @IsString()
   readonly name: string;
 
-  @IsString()
-  readonly serverId: string;
-
-  @IsString()
+  @IsBoolean()
   readonly type: boolean;
 }

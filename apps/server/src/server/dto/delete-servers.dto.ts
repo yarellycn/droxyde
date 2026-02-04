@@ -1,6 +1,6 @@
 import { IsString } from 'class-validator';
 
-export class DeleteServerRequeteDto {
+export class DeleteServerParamDto {
   @IsString()
   readonly id: string;
 }

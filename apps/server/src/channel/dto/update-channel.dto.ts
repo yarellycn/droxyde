@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsEmail } from 'class-validator';
+import { IsOptional, IsString, IsEmail, IsBoolean } from 'class-validator';
 
 export class UpdateChannelRequeteDto {
   @IsOptional()
@@ -6,6 +6,11 @@ export class UpdateChannelRequeteDto {
   readonly name: string;
 
   @IsOptional()
-  @IsString()
+  @IsBoolean()
   readonly type: boolean;
+}
+
+export class UpdateChannelparamDto {
+  @IsString()
+  readonly id: string;
 }
