@@ -26,7 +26,6 @@ export type AggregateServer = {
 
 export type ServerMinAggregateOutputType = {
   id: string | null
-  idUser: string | null
   avatar: string | null
   name: string | null
   createdAt: Date | null
@@ -34,7 +33,6 @@ export type ServerMinAggregateOutputType = {
 
 export type ServerMaxAggregateOutputType = {
   id: string | null
-  idUser: string | null
   avatar: string | null
   name: string | null
   createdAt: Date | null
@@ -42,7 +40,6 @@ export type ServerMaxAggregateOutputType = {
 
 export type ServerCountAggregateOutputType = {
   id: number
-  idUser: number
   avatar: number
   name: number
   createdAt: number
@@ -52,7 +49,6 @@ export type ServerCountAggregateOutputType = {
 
 export type ServerMinAggregateInputType = {
   id?: true
-  idUser?: true
   avatar?: true
   name?: true
   createdAt?: true
@@ -60,7 +56,6 @@ export type ServerMinAggregateInputType = {
 
 export type ServerMaxAggregateInputType = {
   id?: true
-  idUser?: true
   avatar?: true
   name?: true
   createdAt?: true
@@ -68,7 +63,6 @@ export type ServerMaxAggregateInputType = {
 
 export type ServerCountAggregateInputType = {
   id?: true
-  idUser?: true
   avatar?: true
   name?: true
   createdAt?: true
@@ -149,7 +143,6 @@ export type ServerGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type ServerGroupByOutputType = {
   id: string
-  idUser: string
   avatar: string | null
   name: string
   createdAt: Date
@@ -178,24 +171,22 @@ export type ServerWhereInput = {
   OR?: Prisma.ServerWhereInput[]
   NOT?: Prisma.ServerWhereInput | Prisma.ServerWhereInput[]
   id?: Prisma.StringFilter<"Server"> | string
-  idUser?: Prisma.StringFilter<"Server"> | string
   avatar?: Prisma.StringNullableFilter<"Server"> | string | null
   name?: Prisma.StringFilter<"Server"> | string
   createdAt?: Prisma.DateTimeFilter<"Server"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   channels?: Prisma.ChannelListRelationFilter
   categories?: Prisma.CategoryListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }
 
 export type ServerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
-  idUser?: Prisma.SortOrder
   avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
-  user?: Prisma.UserOrderByWithRelationInput
   channels?: Prisma.ChannelOrderByRelationAggregateInput
   categories?: Prisma.CategoryOrderByRelationAggregateInput
+  users?: Prisma.UserOrderByRelationAggregateInput
 }
 
 export type ServerWhereUniqueInput = Prisma.AtLeast<{
@@ -203,18 +194,16 @@ export type ServerWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ServerWhereInput | Prisma.ServerWhereInput[]
   OR?: Prisma.ServerWhereInput[]
   NOT?: Prisma.ServerWhereInput | Prisma.ServerWhereInput[]
-  idUser?: Prisma.StringFilter<"Server"> | string
   avatar?: Prisma.StringNullableFilter<"Server"> | string | null
   name?: Prisma.StringFilter<"Server"> | string
   createdAt?: Prisma.DateTimeFilter<"Server"> | Date | string
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   channels?: Prisma.ChannelListRelationFilter
   categories?: Prisma.CategoryListRelationFilter
+  users?: Prisma.UserListRelationFilter
 }, "id">
 
 export type ServerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
-  idUser?: Prisma.SortOrder
   avatar?: Prisma.SortOrderInput | Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -228,7 +217,6 @@ export type ServerScalarWhereWithAggregatesInput = {
   OR?: Prisma.ServerScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ServerScalarWhereWithAggregatesInput | Prisma.ServerScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Server"> | string
-  idUser?: Prisma.StringWithAggregatesFilter<"Server"> | string
   avatar?: Prisma.StringNullableWithAggregatesFilter<"Server"> | string | null
   name?: Prisma.StringWithAggregatesFilter<"Server"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Server"> | Date | string
@@ -239,19 +227,19 @@ export type ServerCreateInput = {
   avatar?: string | null
   name: string
   createdAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutServersInput
   channels?: Prisma.ChannelCreateNestedManyWithoutServerInput
   categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
+  users?: Prisma.UserCreateNestedManyWithoutServersInput
 }
 
 export type ServerUncheckedCreateInput = {
   id?: string
-  idUser: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
   channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutServerInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
 }
 
 export type ServerUpdateInput = {
@@ -259,24 +247,23 @@ export type ServerUpdateInput = {
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutServersNestedInput
   channels?: Prisma.ChannelUpdateManyWithoutServerNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUpdateManyWithoutServersNestedInput
 }
 
 export type ServerUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idUser?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   channels?: Prisma.ChannelUncheckedUpdateManyWithoutServerNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
 }
 
 export type ServerCreateManyInput = {
   id?: string
-  idUser: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
@@ -291,7 +278,6 @@ export type ServerUpdateManyMutationInput = {
 
 export type ServerUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idUser?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -309,7 +295,6 @@ export type ServerOrderByRelationAggregateInput = {
 
 export type ServerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  idUser?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -317,7 +302,6 @@ export type ServerCountOrderByAggregateInput = {
 
 export type ServerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  idUser?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -325,7 +309,6 @@ export type ServerMaxOrderByAggregateInput = {
 
 export type ServerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
-  idUser?: Prisma.SortOrder
   avatar?: Prisma.SortOrder
   name?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -336,45 +319,41 @@ export type ServerScalarRelationFilter = {
   isNot?: Prisma.ServerWhereInput
 }
 
-export type ServerCreateNestedManyWithoutUserInput = {
-  create?: Prisma.XOR<Prisma.ServerCreateWithoutUserInput, Prisma.ServerUncheckedCreateWithoutUserInput> | Prisma.ServerCreateWithoutUserInput[] | Prisma.ServerUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUserInput | Prisma.ServerCreateOrConnectWithoutUserInput[]
-  createMany?: Prisma.ServerCreateManyUserInputEnvelope
+export type ServerCreateNestedManyWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutUsersInput, Prisma.ServerUncheckedCreateWithoutUsersInput> | Prisma.ServerCreateWithoutUsersInput[] | Prisma.ServerUncheckedCreateWithoutUsersInput[]
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUsersInput | Prisma.ServerCreateOrConnectWithoutUsersInput[]
   connect?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
 }
 
-export type ServerUncheckedCreateNestedManyWithoutUserInput = {
-  create?: Prisma.XOR<Prisma.ServerCreateWithoutUserInput, Prisma.ServerUncheckedCreateWithoutUserInput> | Prisma.ServerCreateWithoutUserInput[] | Prisma.ServerUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUserInput | Prisma.ServerCreateOrConnectWithoutUserInput[]
-  createMany?: Prisma.ServerCreateManyUserInputEnvelope
+export type ServerUncheckedCreateNestedManyWithoutUsersInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutUsersInput, Prisma.ServerUncheckedCreateWithoutUsersInput> | Prisma.ServerCreateWithoutUsersInput[] | Prisma.ServerUncheckedCreateWithoutUsersInput[]
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUsersInput | Prisma.ServerCreateOrConnectWithoutUsersInput[]
   connect?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
 }
 
-export type ServerUpdateManyWithoutUserNestedInput = {
-  create?: Prisma.XOR<Prisma.ServerCreateWithoutUserInput, Prisma.ServerUncheckedCreateWithoutUserInput> | Prisma.ServerCreateWithoutUserInput[] | Prisma.ServerUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUserInput | Prisma.ServerCreateOrConnectWithoutUserInput[]
-  upsert?: Prisma.ServerUpsertWithWhereUniqueWithoutUserInput | Prisma.ServerUpsertWithWhereUniqueWithoutUserInput[]
-  createMany?: Prisma.ServerCreateManyUserInputEnvelope
+export type ServerUpdateManyWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutUsersInput, Prisma.ServerUncheckedCreateWithoutUsersInput> | Prisma.ServerCreateWithoutUsersInput[] | Prisma.ServerUncheckedCreateWithoutUsersInput[]
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUsersInput | Prisma.ServerCreateOrConnectWithoutUsersInput[]
+  upsert?: Prisma.ServerUpsertWithWhereUniqueWithoutUsersInput | Prisma.ServerUpsertWithWhereUniqueWithoutUsersInput[]
   set?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
   disconnect?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
   delete?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
   connect?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
-  update?: Prisma.ServerUpdateWithWhereUniqueWithoutUserInput | Prisma.ServerUpdateWithWhereUniqueWithoutUserInput[]
-  updateMany?: Prisma.ServerUpdateManyWithWhereWithoutUserInput | Prisma.ServerUpdateManyWithWhereWithoutUserInput[]
+  update?: Prisma.ServerUpdateWithWhereUniqueWithoutUsersInput | Prisma.ServerUpdateWithWhereUniqueWithoutUsersInput[]
+  updateMany?: Prisma.ServerUpdateManyWithWhereWithoutUsersInput | Prisma.ServerUpdateManyWithWhereWithoutUsersInput[]
   deleteMany?: Prisma.ServerScalarWhereInput | Prisma.ServerScalarWhereInput[]
 }
 
-export type ServerUncheckedUpdateManyWithoutUserNestedInput = {
-  create?: Prisma.XOR<Prisma.ServerCreateWithoutUserInput, Prisma.ServerUncheckedCreateWithoutUserInput> | Prisma.ServerCreateWithoutUserInput[] | Prisma.ServerUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUserInput | Prisma.ServerCreateOrConnectWithoutUserInput[]
-  upsert?: Prisma.ServerUpsertWithWhereUniqueWithoutUserInput | Prisma.ServerUpsertWithWhereUniqueWithoutUserInput[]
-  createMany?: Prisma.ServerCreateManyUserInputEnvelope
+export type ServerUncheckedUpdateManyWithoutUsersNestedInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutUsersInput, Prisma.ServerUncheckedCreateWithoutUsersInput> | Prisma.ServerCreateWithoutUsersInput[] | Prisma.ServerUncheckedCreateWithoutUsersInput[]
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutUsersInput | Prisma.ServerCreateOrConnectWithoutUsersInput[]
+  upsert?: Prisma.ServerUpsertWithWhereUniqueWithoutUsersInput | Prisma.ServerUpsertWithWhereUniqueWithoutUsersInput[]
   set?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
   disconnect?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
   delete?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
   connect?: Prisma.ServerWhereUniqueInput | Prisma.ServerWhereUniqueInput[]
-  update?: Prisma.ServerUpdateWithWhereUniqueWithoutUserInput | Prisma.ServerUpdateWithWhereUniqueWithoutUserInput[]
-  updateMany?: Prisma.ServerUpdateManyWithWhereWithoutUserInput | Prisma.ServerUpdateManyWithWhereWithoutUserInput[]
+  update?: Prisma.ServerUpdateWithWhereUniqueWithoutUsersInput | Prisma.ServerUpdateWithWhereUniqueWithoutUsersInput[]
+  updateMany?: Prisma.ServerUpdateManyWithWhereWithoutUsersInput | Prisma.ServerUpdateManyWithWhereWithoutUsersInput[]
   deleteMany?: Prisma.ServerScalarWhereInput | Prisma.ServerScalarWhereInput[]
 }
 
@@ -406,7 +385,7 @@ export type ServerUpdateOneRequiredWithoutCategoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServerUpdateToOneWithWhereWithoutCategoriesInput, Prisma.ServerUpdateWithoutCategoriesInput>, Prisma.ServerUncheckedUpdateWithoutCategoriesInput>
 }
 
-export type ServerCreateWithoutUserInput = {
+export type ServerCreateWithoutUsersInput = {
   id?: string
   avatar?: string | null
   name: string
@@ -415,7 +394,7 @@ export type ServerCreateWithoutUserInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
 }
 
-export type ServerUncheckedCreateWithoutUserInput = {
+export type ServerUncheckedCreateWithoutUsersInput = {
   id?: string
   avatar?: string | null
   name: string
@@ -424,30 +403,25 @@ export type ServerUncheckedCreateWithoutUserInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
 }
 
-export type ServerCreateOrConnectWithoutUserInput = {
+export type ServerCreateOrConnectWithoutUsersInput = {
   where: Prisma.ServerWhereUniqueInput
-  create: Prisma.XOR<Prisma.ServerCreateWithoutUserInput, Prisma.ServerUncheckedCreateWithoutUserInput>
+  create: Prisma.XOR<Prisma.ServerCreateWithoutUsersInput, Prisma.ServerUncheckedCreateWithoutUsersInput>
 }
 
-export type ServerCreateManyUserInputEnvelope = {
-  data: Prisma.ServerCreateManyUserInput | Prisma.ServerCreateManyUserInput[]
-  skipDuplicates?: boolean
-}
-
-export type ServerUpsertWithWhereUniqueWithoutUserInput = {
+export type ServerUpsertWithWhereUniqueWithoutUsersInput = {
   where: Prisma.ServerWhereUniqueInput
-  update: Prisma.XOR<Prisma.ServerUpdateWithoutUserInput, Prisma.ServerUncheckedUpdateWithoutUserInput>
-  create: Prisma.XOR<Prisma.ServerCreateWithoutUserInput, Prisma.ServerUncheckedCreateWithoutUserInput>
+  update: Prisma.XOR<Prisma.ServerUpdateWithoutUsersInput, Prisma.ServerUncheckedUpdateWithoutUsersInput>
+  create: Prisma.XOR<Prisma.ServerCreateWithoutUsersInput, Prisma.ServerUncheckedCreateWithoutUsersInput>
 }
 
-export type ServerUpdateWithWhereUniqueWithoutUserInput = {
+export type ServerUpdateWithWhereUniqueWithoutUsersInput = {
   where: Prisma.ServerWhereUniqueInput
-  data: Prisma.XOR<Prisma.ServerUpdateWithoutUserInput, Prisma.ServerUncheckedUpdateWithoutUserInput>
+  data: Prisma.XOR<Prisma.ServerUpdateWithoutUsersInput, Prisma.ServerUncheckedUpdateWithoutUsersInput>
 }
 
-export type ServerUpdateManyWithWhereWithoutUserInput = {
+export type ServerUpdateManyWithWhereWithoutUsersInput = {
   where: Prisma.ServerScalarWhereInput
-  data: Prisma.XOR<Prisma.ServerUpdateManyMutationInput, Prisma.ServerUncheckedUpdateManyWithoutUserInput>
+  data: Prisma.XOR<Prisma.ServerUpdateManyMutationInput, Prisma.ServerUncheckedUpdateManyWithoutUsersInput>
 }
 
 export type ServerScalarWhereInput = {
@@ -455,7 +429,6 @@ export type ServerScalarWhereInput = {
   OR?: Prisma.ServerScalarWhereInput[]
   NOT?: Prisma.ServerScalarWhereInput | Prisma.ServerScalarWhereInput[]
   id?: Prisma.StringFilter<"Server"> | string
-  idUser?: Prisma.StringFilter<"Server"> | string
   avatar?: Prisma.StringNullableFilter<"Server"> | string | null
   name?: Prisma.StringFilter<"Server"> | string
   createdAt?: Prisma.DateTimeFilter<"Server"> | Date | string
@@ -466,17 +439,17 @@ export type ServerCreateWithoutChannelsInput = {
   avatar?: string | null
   name: string
   createdAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutServersInput
   categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
+  users?: Prisma.UserCreateNestedManyWithoutServersInput
 }
 
 export type ServerUncheckedCreateWithoutChannelsInput = {
   id?: string
-  idUser: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
 }
 
 export type ServerCreateOrConnectWithoutChannelsInput = {
@@ -500,17 +473,17 @@ export type ServerUpdateWithoutChannelsInput = {
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutServersNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUpdateManyWithoutServersNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutChannelsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idUser?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
 }
 
 export type ServerCreateWithoutCategoriesInput = {
@@ -518,17 +491,17 @@ export type ServerCreateWithoutCategoriesInput = {
   avatar?: string | null
   name: string
   createdAt?: Date | string
-  user: Prisma.UserCreateNestedOneWithoutServersInput
   channels?: Prisma.ChannelCreateNestedManyWithoutServerInput
+  users?: Prisma.UserCreateNestedManyWithoutServersInput
 }
 
 export type ServerUncheckedCreateWithoutCategoriesInput = {
   id?: string
-  idUser: string
   avatar?: string | null
   name: string
   createdAt?: Date | string
   channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutServerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
 }
 
 export type ServerCreateOrConnectWithoutCategoriesInput = {
@@ -552,27 +525,20 @@ export type ServerUpdateWithoutCategoriesInput = {
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutServersNestedInput
   channels?: Prisma.ChannelUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUpdateManyWithoutServersNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutCategoriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  idUser?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   channels?: Prisma.ChannelUncheckedUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
 }
 
-export type ServerCreateManyUserInput = {
-  id?: string
-  avatar?: string | null
-  name: string
-  createdAt?: Date | string
-}
-
-export type ServerUpdateWithoutUserInput = {
+export type ServerUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -581,7 +547,7 @@ export type ServerUpdateWithoutUserInput = {
   categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
 }
 
-export type ServerUncheckedUpdateWithoutUserInput = {
+export type ServerUncheckedUpdateWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -590,7 +556,7 @@ export type ServerUncheckedUpdateWithoutUserInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
 }
 
-export type ServerUncheckedUpdateManyWithoutUserInput = {
+export type ServerUncheckedUpdateManyWithoutUsersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   name?: Prisma.StringFieldUpdateOperationsInput | string
@@ -605,11 +571,13 @@ export type ServerUncheckedUpdateManyWithoutUserInput = {
 export type ServerCountOutputType = {
   channels: number
   categories: number
+  users: number
 }
 
 export type ServerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   channels?: boolean | ServerCountOutputTypeCountChannelsArgs
   categories?: boolean | ServerCountOutputTypeCountCategoriesArgs
+  users?: boolean | ServerCountOutputTypeCountUsersArgs
 }
 
 /**
@@ -636,69 +604,65 @@ export type ServerCountOutputTypeCountCategoriesArgs<ExtArgs extends runtime.Typ
   where?: Prisma.CategoryWhereInput
 }
 
+/**
+ * ServerCountOutputType without action
+ */
+export type ServerCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.UserWhereInput
+}
+
 
 export type ServerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  idUser?: boolean
   avatar?: boolean
   name?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   channels?: boolean | Prisma.Server$channelsArgs<ExtArgs>
   categories?: boolean | Prisma.Server$categoriesArgs<ExtArgs>
+  users?: boolean | Prisma.Server$usersArgs<ExtArgs>
   _count?: boolean | Prisma.ServerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["server"]>
 
 export type ServerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  idUser?: boolean
   avatar?: boolean
   name?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["server"]>
 
 export type ServerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
-  idUser?: boolean
   avatar?: boolean
   name?: boolean
   createdAt?: boolean
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["server"]>
 
 export type ServerSelectScalar = {
   id?: boolean
-  idUser?: boolean
   avatar?: boolean
   name?: boolean
   createdAt?: boolean
 }
 
-export type ServerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "idUser" | "avatar" | "name" | "createdAt", ExtArgs["result"]["server"]>
+export type ServerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "avatar" | "name" | "createdAt", ExtArgs["result"]["server"]>
 export type ServerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   channels?: boolean | Prisma.Server$channelsArgs<ExtArgs>
   categories?: boolean | Prisma.Server$categoriesArgs<ExtArgs>
+  users?: boolean | Prisma.Server$usersArgs<ExtArgs>
   _count?: boolean | Prisma.ServerCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type ServerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-}
-export type ServerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-}
+export type ServerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type ServerIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $ServerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Server"
   objects: {
-    user: Prisma.$UserPayload<ExtArgs>
     channels: Prisma.$ChannelPayload<ExtArgs>[]
     categories: Prisma.$CategoryPayload<ExtArgs>[]
+    users: Prisma.$UserPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
-    idUser: string
     avatar: string | null
     name: string
     createdAt: Date
@@ -1096,9 +1060,9 @@ readonly fields: ServerFieldRefs;
  */
 export interface Prisma__ServerClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   channels<T extends Prisma.Server$channelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$channelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categories<T extends Prisma.Server$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  users<T extends Prisma.Server$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1129,7 +1093,6 @@ export interface Prisma__ServerClient<T, Null = never, ExtArgs extends runtime.T
  */
 export interface ServerFieldRefs {
   readonly id: Prisma.FieldRef<"Server", 'String'>
-  readonly idUser: Prisma.FieldRef<"Server", 'String'>
   readonly avatar: Prisma.FieldRef<"Server", 'String'>
   readonly name: Prisma.FieldRef<"Server", 'String'>
   readonly createdAt: Prisma.FieldRef<"Server", 'DateTime'>
@@ -1382,10 +1345,6 @@ export type ServerCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    */
   data: Prisma.ServerCreateManyInput | Prisma.ServerCreateManyInput[]
   skipDuplicates?: boolean
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ServerIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1456,10 +1415,6 @@ export type ServerUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensio
    * Limit how many Servers to update.
    */
   limit?: number
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ServerIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1574,6 +1529,30 @@ export type Server$categoriesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.CategoryScalarFieldEnum | Prisma.CategoryScalarFieldEnum[]
+}
+
+/**
+ * Server.users
+ */
+export type Server$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the User
+   */
+  select?: Prisma.UserSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the User
+   */
+  omit?: Prisma.UserOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.UserInclude<ExtArgs> | null
+  where?: Prisma.UserWhereInput
+  orderBy?: Prisma.UserOrderByWithRelationInput | Prisma.UserOrderByWithRelationInput[]
+  cursor?: Prisma.UserWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
 }
 
 /**

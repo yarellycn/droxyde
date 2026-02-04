@@ -1104,7 +1104,6 @@ export type VerificationScalarFieldEnum = (typeof VerificationScalarFieldEnum)[k
 
 export const ServerScalarFieldEnum = {
   id: 'id',
-  idUser: 'idUser',
   avatar: 'avatar',
   name: 'name',
   createdAt: 'createdAt'
