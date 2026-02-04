@@ -66,7 +66,6 @@ export class ChannelService {
         id: id,
       },
       select: {
-        id: true,
         name: true,
         type: true,
         messages: {

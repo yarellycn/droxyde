@@ -8,7 +8,7 @@ import { DeleteServerRequeteDto } from './dto/delete-servers.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
-@Controller('server')
+@Controller('servers')
 export class ServerController {
   constructor(private readonly serverService: ServerService) {}
 
