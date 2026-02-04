@@ -1,4 +1,4 @@
-import LoginForm from "../component/LoginForm";
+import LoginForm from "../../component/LoginForm";
 
 export default function LoginPage() {
   return (
@@ -10,7 +10,7 @@ export default function LoginPage() {
         Connecte-toi pour retrouver ta communauté.
       </h2>
       <div className="flex justify-center content-center">
-      <LoginForm />
+        <LoginForm />
       </div>
     </div>
   );

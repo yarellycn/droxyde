@@ -1,4 +1,4 @@
-import CreateServer from "@/app/component/CreateServer";
+import CreateServer from "@/component/CreateServer";
 
 export default function Home() {
   return <CreateServer />;

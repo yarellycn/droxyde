@@ -1,7 +1,7 @@
 "use client";
 
-import Button from "../component/shared/Button";
-import { authClient } from "../auth-client";
+import { authClient } from "@/lib/auth-client";
+import Button from "./shared/Button";
 import { useState } from "react";
 
 const SignUpForm = () => {

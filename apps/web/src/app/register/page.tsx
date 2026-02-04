@@ -1,4 +1,4 @@
-import SignUpForm from "../component/SignUpForm";
+import SignUpForm from "../../component/SignUpForm";
 
 export default function RegisterPage() {
   return (
@@ -10,7 +10,7 @@ export default function RegisterPage() {
         Échange avec des personnes qui partagent tes centres d&apos;intérêt.
       </h2>
       <div className="flex justify-center content-center">
-      <SignUpForm />
+        <SignUpForm />
       </div>
     </div>
   );
