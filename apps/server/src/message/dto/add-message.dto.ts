@@ -1,15 +1,12 @@
 import { IsString } from 'class-validator';
 
-export class AddMessageRequeteDto {
-  @IsString()
-  readonly name: string;
-
-  @IsString()
-  readonly idUser: string;
-
-  @IsString()
-  readonly idChannel: string;
-
+export class AddMessageBodyDto {
   @IsString()
   readonly message: string;
+}
+
+
+export class AddMessageParamDto {
+  @IsString()
+  readonly id: string;
 }
