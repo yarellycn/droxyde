@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateChannelRequeteDto } from './dto/update-channel.dto';
 import { GetChannelsResponseDto } from './dto/get-channels.dto';
-import { AddMessageToChannelRequeteDto } from './dto/add-messageToChannel.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { AddChannelBodyDto } from './dto/add-channel.dto';
 import { GetChannelResponseDto } from './dto/get-channel.dto';
@@ -22,21 +21,6 @@ export class ChannelService {
         server: {
           connect: { id: serverId },
         }
-      },
-    });
-  }
-
-  // Ajouter un message à un channel
-  async addMessageToChannel(addMessageToChannelRequeteDto: AddMessageToChannelRequeteDto) {
-    return await this.prisma.channel.update({
-      where: { id: addMessageToChannelRequeteDto.idChannel },
-      data: {
-        messages: {
-          create: {
-            message: addMessageToChannelRequeteDto.message,
-            idUser: addMessageToChannelRequeteDto.idUser,
-          },
-        },
       },
     });
   }
