@@ -1,7 +1,6 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { AddChannelRequeteDto } from './dto/add-channel.dto';
 import { GetChannelsResponseDto } from './dto/get-channels.dto';
-import { GetChannelResponseDto } from './dto/get-channel.dto';
 import { UpdateChannelRequeteDto } from './dto/update-channel.dto';
 import { ChannelService } from './channel.service';
 import { DeleteChannelRequeteDto } from './dto/delete-channel.dto';
@@ -19,11 +18,11 @@ export class ChannelController {
   
   @Get()
   async getAllChannels(): Promise<GetChannelsResponseDto[]> {
-    return this.channelService.getAllChannel();
+    return this.channelService.getAllChannels();
   }
   
   @Get(':id')
-  async getChannel(@Param(':id') id: string): Promise<GetChannelResponseDto | null> {
+  async getChannel(@Param(':id') id: string): Promise<GetChannelsResponseDto | null> {
     return this.channelService.getChannel(id);
   }
 
