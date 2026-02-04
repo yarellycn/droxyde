@@ -1,42 +1,82 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { ServerService } from './server.service';
 import { GetServersResponseDto } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
-import { UpdateServerRequeteDto } from './dto/update-server.dto';
+import { UpdateServerParamDto, UpdateServerRequeteDto } from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
 import { DeleteServerRequeteDto } from './dto/delete-servers.dto';
+import { GetServerForUser } from './dto/get-ServerForUser2.dto';
+import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
+import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
+import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
-@Controller('servers')
+@Controller('server')
 export class ServerController {
   constructor(private readonly serverService: ServerService) {}
 
+  @Get(':id')
+  async getServer(@Param() params: GetServerResponseDto): Promise<GetServerResponseDto | null> {
+    return this.serverService.getServer(params);
+  }
+}
+
+@Controller('servers')
+export class ServersController {
+  constructor(private readonly serverService: ServerService) {}
+
   @Post()
-  async addServer(@Body() addServerDto: AddServerRequeteDto) {
-    this.serverService.addServer(addServerDto);
+  async addServer(
+    @Body() addServerDto: AddServerRequeteDto,
+    @Req() req: Request,
+  ) {
+    const server = await this.serverService.addServer(addServerDto);
+    const addUserDto: AddUserToServerRequeteDto = { serverId: server.id, };
+    this.serverService.addUserToServer(addUserDto, (req as any).user.id);
+  }
+
+  @Get()
+  async getServerForUser(@Req() req: Request): Promise<GetServerForUser[]> {
+    return this.serverService.getServerForUser((req as any).user.id);
   }
   
   @Get()
   async getAllServers(): Promise<GetServersResponseDto[]> {
     return this.serverService.getAllServer();
   }
-  
-  @Get(':id')
-  async getServer(@Param(':id') id: string): Promise<GetServerResponseDto | null> {
-    return this.serverService.getServer(id);
-  }
 
   @Patch(':id')
   async updateServer(
-    @Param(':id') id: string,
-    @Body() data: Partial<UpdateServerRequeteDto>,
+    @Body() updateServerRequeteDto: Partial<UpdateServerRequeteDto>,
+    @Param() params: UpdateServerParamDto,
   ) {
-    this.serverService.updateServer(id, data);
+    this.serverService.updateServer(params.id, updateServerRequeteDto);
   }
 
-  @Delete(":id")
-  async deleteServer(@Param(':id') deleteServerDto: DeleteServerRequeteDto) {
-    this.serverService.deleteServer(deleteServerDto);
+  @Delete(':id')
+  async deleteServer(@Param() params: DeleteServerRequeteDto) {
+    this.serverService.deleteServer(params);
+  }
+
+  @Post(':id/join')
+  async addUserToServer(
+    @Param() addUserToServerRequeteDto: AddUserToServerRequeteDto,
+    @Req() req: Request,
+  ) {
+    this.serverService.addUserToServer(addUserToServerRequeteDto, (req as any).user.id);
+  }
+
+  @Post(':id/leave')
+  async removeUserFromServer(
+    @Param() params: RemoveUserFromServerRequeteDto,
+    @Req() req: Request,
+  ) {
+    this.serverService.removeUserFromServer(params.serverId, (req as any).user.id);
+  }
+
+  @Get(':id')
+  async getUsersToServer(@Param() params: GetUsersToServerResponseDto): Promise<GetUsersToServerResponseDto | null> {
+    return this.serverService.getUsersToServer(params.id);
   }
 }

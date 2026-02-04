@@ -9,3 +9,8 @@ export class UpdateServerRequeteDto {
   @IsString()
   readonly avatar: string;
 }
+
+export class UpdateServerParamDto {
+  @IsString()
+  readonly id: string;
+}

@@ -7,7 +7,7 @@ import { GetServersResponseDto } from './dto/get-servers.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
 import { DeleteServerRequeteDto } from './dto/delete-servers.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
-import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto copy';
+import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 
@@ -18,13 +18,19 @@ export class ServerService {
 
   // Création d'un serveur
   async addServer(addServerDto: AddServerRequeteDto) {
-    return await this.prisma.server.create({
-      data: {
-        id: uuidv4(),
-        name: addServerDto.name,
-      },
-    });
-  }
+  const server = await this.prisma.server.create({
+    data: {
+      id: uuidv4(),
+      name: addServerDto.name,
+    },
+    select: {
+      id: true,
+    },
+  });
+
+  return server;
+}
+
 
   // Récupérer tout les serveurs
   async getAllServer(): Promise<GetServersResponseDto[]> {
@@ -33,18 +39,26 @@ export class ServerService {
         id: true,
         name: true,
         createdAt: true,
-        users: true,
+        users: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+            createdAt: true,
+          },
+        },
       },
     });
   }
 
   // Récupérer un serveur avec son id
-  async getServer(id: string): Promise<GetServerResponseDto | null> {
+  async getServer(getServerResponseDto: GetServerResponseDto): Promise<GetServerResponseDto | null> {
     const server = await this.prisma.server.findUnique({
       where: {
-        id: id,
+        id: getServerResponseDto.id,
       },
       select: {
+        id: true,
         name: true,
         createdAt: true,
         users: true,
@@ -59,59 +73,60 @@ export class ServerService {
   // Récupérer les utilisateurs d'un serveur
   async getUsersToServer(id: string): Promise<GetUsersToServerResponseDto | null> {
     const server = await this.prisma.server.findUnique({
-      where: {
-        id: id,
-      },
+      where: { id },
 
       select: {
-        users: true,
+        id: true,
+        users: {
+          select: {
+            id: true,
+            name: true,
+            email: true,
+          }
+        },
       }
     });
 
-    if(server == null) return null;
+    if (server == null) return null;
 
     return server;
   }
 
   // Ajouter un utilisateur à un serveur
-  async addUserToServer(addUserToServerRequeteDto: AddUserToServerRequeteDto) {
+  async addUserToServer(addUserToServerRequeteDto: AddUserToServerRequeteDto, userId: string) {
     return await this.prisma.server.update({
       where: { id: addUserToServerRequeteDto.serverId },
       data: {
         users: {
-          connect: { id: addUserToServerRequeteDto.userId }
+          connect: { id: userId }
         },
       },
     });
   }
 
   // Retirer un utilisateur d'un serveur
-  async removeUserFromServer(removeUserFromServerRequeteDto: RemoveUserFromServerRequeteDto) {
+  async removeUserFromServer(serverId: string, userId: string) {
     return await this.prisma.server.update({
-      where: { id: removeUserFromServerRequeteDto.serverId },
+      where: { id: serverId },
       data: {
         users: {
-          connect: { id: removeUserFromServerRequeteDto.userId }
+          disconnect: { id: userId }
         },
       },
     });
   }
 
   // Récupérer la liste des serveurs d'un utilisateur
-  async getServerForUser(userId: string): Promise<GetServerForUser | null> {
-    const server = await this.prisma.user.findUnique({
+  async getServerForUser(userId: string): Promise<GetServerForUser[]> {
+    return await this.prisma.server.findMany({
       where: {
-        id: userId,
+        users: {
+          some: {
+            id: userId,
+          },
+        },
       },
-
-      select: {
-        servers: true,
-      }
     });
-
-    if(server == null) return null;
-
-    return server;
   }
 
   // Mettre à jour les données des serveurs

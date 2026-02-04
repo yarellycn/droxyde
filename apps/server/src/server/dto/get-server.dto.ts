@@ -1,4 +1,5 @@
 export class GetServerResponseDto {
+  id: string;
   name: string;
   createdAt: Date;
   users: {
