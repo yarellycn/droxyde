@@ -96,7 +96,7 @@ export class ChannelService {
   async deleteChannel(deleteChannelRequeteDto: DeleteChannelRequeteDto) {
     const { id } = deleteChannelRequeteDto;
 
-    await this.prisma.server.delete({
+    await this.prisma.channel.delete({
       where: { id },
     });
   }

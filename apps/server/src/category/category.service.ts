@@ -91,7 +91,7 @@ export class CategoryService {
   async deleteCategory(deleteCategoryRequeteDto: DeleteCategoryRequeteDto) {
     const { id } = deleteCategoryRequeteDto;
 
-    await this.prisma.server.delete({
+    await this.prisma.category.delete({
       where: { id },
     });
   }
