@@ -1,13 +1,24 @@
 import { Module } from '@nestjs/common';
+import { auth } from './auth';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
+import { UserController } from './user/user.controller';
+import { UserService } from './user/user.service';
 import { PrismaService } from './prisma/prisma.service';
-import { auth } from './auth';
+import { ServerService } from './server/server.service';
+import { ServerController, ServersController } from './server/server.controller';
+import { ChannelController } from './channel/channel.controller';
+import { ChannelService } from './channel/channel.service';
+import { MessageService } from './message/message.service';
+import { MessageChannelsController, MessageController } from './message/message.controller';
+import { CategoryController } from './category/category.controller';
+import { CategoryService } from './category/category.service';
 
 @Module({
   imports: [AuthModule.forRoot({ auth })],
-  controllers: [AppController],
-  providers: [AppService, PrismaService],
+  controllers: [AppController, ServerController, ServersController, ChannelController, MessageChannelsController, MessageController, CategoryController, UserController],
+  providers: [AppService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService],
 })
 export class AppModule {}
+

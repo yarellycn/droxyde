@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
 import { UserService } from './user.service';
 import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
@@ -7,10 +7,10 @@ import { DeleteUserRequeteDto } from './dto/delete-user.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
-@Controller('user')
+@Controller('auth')
 export class UserController {
   constructor(private readonly userService: UserService) {}
-
+  
   @Get()
   async getAllUsers(): Promise<GetUsersResponseDto[]> {
     return this.userService.getAllUser();
