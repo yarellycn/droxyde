@@ -28,7 +28,7 @@ const LoginForm = () => {
       const { data, error } = await authClient.signIn.email({
         email: identifier,
         password,
-        callbackURL: "/welcome",
+        callbackURL: "/dashboard",
       });
       if (error) {
         console.error(error);
@@ -37,11 +37,11 @@ const LoginForm = () => {
       const { data, error } = await authClient.signIn.username({
         username: identifier,
         password,
-        callbackURL: "/welcome",
+        callbackURL: "/dashboard",
       });
 
       if (data && !error) {
-        router.push("/welcome");
+        router.push("/dashboard");
       }
 
       if (error) {
