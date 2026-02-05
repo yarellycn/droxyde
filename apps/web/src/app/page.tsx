@@ -1,5 +1,5 @@
-import CreateServer from "@/component/CreateServer";
+import Test from "@/component/Test";
 
 export default function Home() {
-  return <CreateServer />;
+  return <Test />;
 }

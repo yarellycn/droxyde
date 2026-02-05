@@ -19,5 +19,5 @@ export const auth = betterAuth({
   //   cookiePrefix: 'droxyde',
   // },
   baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3000",
-  secret: process.env.BETTER_AUTH_SECRET || "super-secret-dev-key",
+  secret: process.env.BETTER_AUTH_SECRET || "1e6eac52-fb63-41d6-a6e4-bd0d522749cd",
 });

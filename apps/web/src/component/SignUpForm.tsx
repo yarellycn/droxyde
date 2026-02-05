@@ -8,6 +8,7 @@ const SignUpForm = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [passwordConfim, setPasswordConfim] = useState("");
 
   const { data: session } = authClient.useSession();
 
@@ -16,21 +17,30 @@ const SignUpForm = () => {
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    console.log(username, email, password);
+    if (!username || !email || !password || !passwordConfim) {
+      console.error("Tous les champs sont requis");
+      return;
+    }
+
+    if(password !== passwordConfim) {
+      console.error("Les mots de passes ne sont pas identiques");
+      return;
+    }
+
     const { data, error } = await authClient.signUp.email({
-      email, // required
-      name: username, // required
-      password, // required
-      username,
+      email,
+      password,
+      name: username,
     });
 
     if (error) {
-      console.error(error);
+      console.error("Erreur signup:", error);
       return;
     }
 
     console.log("User created:", data);
   };
+
 
   return (
     <form
@@ -54,6 +64,8 @@ const SignUpForm = () => {
           <br />
           <input
             placeholder="exemple@email.com"
+            value={email}
+            type="email"
             onChange={(e) => setEmail(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
           ></input>
@@ -65,6 +77,9 @@ const SignUpForm = () => {
           <br />
           <input
             placeholder="8 caractères minimum"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
           ></input>
         </label>
@@ -75,7 +90,9 @@ const SignUpForm = () => {
           <br />
           <input
             placeholder="Rentre à nouveau ton mot de passe"
-            onChange={(e) => setPassword(e.target.value)}
+            type="password"
+            value={passwordConfim}
+            onChange={(e) => setPasswordConfim(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
           ></input>
         </label>
