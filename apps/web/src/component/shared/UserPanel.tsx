@@ -3,8 +3,7 @@ import ButtonSwitch from "./ButtonSwitch";
 
 export default function Support() {
   return (
-    <div className="flex items-center gap-4 justify-between pl-1 pr-1 bg-[rgb(56,40,73)] h-14 text-[14px] border-[7px] border-[rgb(56,40,73)]">
-      
+    <div className="flex items-center gap-4 pl-1 pr-1 bg-(--container-background) h-14 text-[14px] border-[7px] border-(--container-background) rounded-md">
       <div className="flex items-center gap-2 w-full hover:bg-[rgb(77,56,100)] rounded-lg p-1 cursor-pointer">
         <span className="w-8 h-8 aspect-square rounded-full bg-red-500"></span>
         <div className="flex flex-col">
