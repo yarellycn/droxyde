@@ -3,18 +3,18 @@
 import { useState } from "react";
 import Button from "./shared/Button";
 import { CirclePlus, Link2, Users } from "lucide-react";
-import CreateServer from "./CreateServer";
-import JoinServer from "./JoinServer";
 
 const Welcome = () => {
   const [createServer, setCreateServer] = useState(false);
   const [joinServer, setJoinServer] = useState(false);
 
-  const handleCreateServer = (state: boolean) => {
+  const handleCreateServer = (e: Event, state: boolean) => {
+    e.preventDefault();
     setCreateServer(state);
   };
 
-  const handleJoinServer = (state: boolean) => {
+  const handleJoinServer = (e: Event, state: boolean) => {
+    e.preventDefault();
     setJoinServer(state);
   };
 
@@ -34,7 +34,7 @@ const Welcome = () => {
         </h2>
         <Button
           className="flex items-center justify-center gap-4"
-          onClick={() => handleCreateServer(true)}
+          onClick={(e: any) => {handleCreateServer(e, true)}}
         >
           <CirclePlus />
           Créer mon serveur
@@ -42,7 +42,7 @@ const Welcome = () => {
         <Button
           variant="secondary"
           className="flex items-center justify-center gap-4"
-          onClick={() => handleJoinServer(true)}
+          onClick={(e: any) => {handleJoinServer(e, true)}}
         >
           <Link2 />
           Rejoindre un serveur
@@ -52,23 +52,11 @@ const Welcome = () => {
       {(createServer || joinServer) && (
         <div
           className="fixed top-0 left-0 w-full h-full bg-[rgb(0,0,0,.5)]"
-          onClick={() => {
-            handleJoinServer(false);
-            handleCreateServer(false);
+          onClick={(e: any) => {
+            handleJoinServer(e, false);
+            handleCreateServer(e, false);
           }}
         ></div>
-      )}
-
-      {createServer ? (
-        <CreateServer
-          className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2"
-          handleCreateServer={(param: boolean) => handleCreateServer(param)}
-          handleJoinServer={(param: boolean) => handleJoinServer(param)}
-        />
-      ) : (
-        joinServer && (
-          <JoinServer className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2" />
-        )
       )}
     </>
   );

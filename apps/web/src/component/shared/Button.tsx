@@ -16,13 +16,14 @@ const variantStyles = {
 
 export default function Button({
   onClick,
+  type,
   className,
   children, 
   variant = "primary",
   ...props
 }: ButtonProps) {
   return (
-    <button className={`
+    <button type={type} className={`
         ${className} cursor-pointer text-white text-xl
         ${variantStyles[variant]}
       `}

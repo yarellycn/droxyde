@@ -80,7 +80,7 @@ const LoginForm = () => {
       <Button type="submit">Se connecter</Button>
       <p className="flex gap-1.5 text-lg">
         Pas encore de compte ?
-        <a href="/register" className="font-[600] underline">
+        <a href="/register" className="font-semibold underline">
           S&apos;inscrire
         </a>
       </p>

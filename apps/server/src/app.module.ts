@@ -14,11 +14,12 @@ import { MessageService } from './message/message.service';
 import { MessageChannelsController, MessageController } from './message/message.controller';
 import { CategoryController } from './category/category.controller';
 import { CategoryService } from './category/category.service';
+import { ChatGateway } from './socket';
 
 @Module({
   imports: [AuthModule.forRoot({ auth })],
   controllers: [AppController, ServerController, ServersController, ChannelController, MessageChannelsController, MessageController, CategoryController, UserController],
-  providers: [AppService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService],
+  providers: [AppService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
 })
 export class AppModule {}
 
