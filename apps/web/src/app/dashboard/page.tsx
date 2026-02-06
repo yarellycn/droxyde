@@ -32,7 +32,7 @@ export default function DashboardPage() {
         <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
           <li><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
           {serverList.map((item, index) => (
-            <li><img src="/logo.png" key={index} className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
+            <li key={index}><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
           ))}
           <li><div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"><Plus size="26"></Plus></div></li>
         </ul>
