@@ -5,10 +5,16 @@ import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import ActionServer from "@/component/ActionServer";
+import { useRouter } from "next/navigation";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
   const [serverList, setServerList] = useState([])
+  const router = useRouter();
+  
+  const handleOpenServer = (id: string) => {
+    router.push(`/server/${id}`);
+  };
 
   useEffect(() => {
     const fetcher = async () => {
@@ -31,10 +37,17 @@ export default function DashboardPage() {
       <div className="flex w-full h-screen">
         <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
           <li><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
-          {serverList.map((item, index) => (
-            <li key={index}><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
+          {serverList.map((item: any) => (
+            <li key={item.id}>
+              <button onClick={() => handleOpenServer(item.id)}>
+                <img
+                  src="/logo.png"
+                  className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+                />
+              </button>
+            </li>
           ))}
-          <li><div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"><Plus size="26"></Plus></div></li>
+          <li><div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"><Plus size="26" /></div></li>
         </ul>
         <Resizable
           defaultSize={{ width: 364 }}

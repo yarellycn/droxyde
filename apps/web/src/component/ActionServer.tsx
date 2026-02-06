@@ -11,6 +11,7 @@ export default function ActionServer({action, onClose, onSwitch,}: { action: str
     e.preventDefault();
     try {
       await axios.post('http://localhost:3001/servers', data, { withCredentials: true });
+      onClose();
     } catch (e) {
       console.log("Erreur", e)
     }
@@ -37,7 +38,7 @@ export default function ActionServer({action, onClose, onSwitch,}: { action: str
                     <br />
                     <Input type="text" value={data.name} onChange={(e) => setData((prev) => ({ ...prev, name: e.target.value }))} placeholder="Le serveur de ***USERNAME***" />
                   </label>
-                  <Button type="submit" onClick={onClose}>Créer</Button>
+                  <Button type="submit">Créer</Button>
                 </form>
                 <h1 className="text-white text-center text-2xl font-semibold mt-4">
                   Tu as déjà une invitation ?
