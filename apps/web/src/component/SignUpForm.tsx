@@ -33,6 +33,7 @@ const SignUpForm = () => {
       email,
       password,
       name: username,
+      username,
     });
 
     if (error) {
@@ -103,7 +104,7 @@ const SignUpForm = () => {
       <Button type="submit">S&apos;inscrire</Button>
       <p className="text-lg">
         Vous avez déjà un compte ?{" "}
-        <a href="/login" className="font-[600] hover:underline">
+        <a href="/login" className="font-semibold hover:underline">
           Se connecter
         </a>
       </p>

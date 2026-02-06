@@ -5,6 +5,7 @@ import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import ActionServer from "@/component/ActionServer";
+import UserAccount from "@/component/UserAccount";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -67,7 +68,9 @@ export default function DashboardPage() {
             <input className="bg-[#2f1c3d] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]" placeholder="Recherche" />
             <p className="text-[22px] text-white mt-6">En ligne - 24</p>
           </div>
-          <div></div>
+          <div>
+            <UserAccount />
+          </div>
         </div>
         <div className="bg-[#45295b] w-86 h-full"></div>
       </div>
