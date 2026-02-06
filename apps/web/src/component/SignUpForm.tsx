@@ -3,12 +3,14 @@
 import { authClient } from "@/lib/auth-client";
 import Button from "./shared/Button";
 import { useState } from "react";
+import { useRouter } from 'next/navigation'
 
 const SignUpForm = () => {
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [passwordConfim, setPasswordConfim] = useState("");
+  const router = useRouter();
 
   const { data: session } = authClient.useSession();
 
@@ -38,6 +40,7 @@ const SignUpForm = () => {
       return;
     }
 
+    router.push('/dashboard');
     console.log("User created:", data);
   };
 
