@@ -1,11 +1,8 @@
 "use client";
 
-import UserPanel from "@/component/shared/UserPanel";
-import Welcome from "../../component/Welcome";
 import { Resizable } from "re-resizable";
 import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import CreateServer from "@/component/CreateServer";
 import axios from "axios";
 import ActionServer from "@/component/ActionServer";
 
@@ -32,13 +29,13 @@ export default function DashboardPage() {
       {actionServer !== "" && <ActionServer action={actionServer} onClose={() => setActionServer("")} onSwitch={(value: any) => setActionServer(value)} />}
       <div className="w-full h-10"></div>
       <div className="flex w-full h-screen">
-        <div className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
-          <img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" />
+        <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
+          <li><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
           {serverList.map((item, index) => (
-            <img src="/logo.png" key={index} className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" />
+            <li><img src="/logo.png" key={index} className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
           ))}
-          <div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"><Plus size="26"></Plus></div>
-        </div>
+          <li><div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"><Plus size="26"></Plus></div></li>
+        </ul>
         <Resizable
           defaultSize={{ width: 364 }}
           enable={{ right: true }}

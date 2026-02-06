@@ -3,8 +3,6 @@
 import { useState } from "react";
 import Button from "./shared/Button";
 import { CirclePlus, Link2, Users } from "lucide-react";
-import CreateServer from "./CreateServer";
-import JoinServer from "./JoinServer";
 
 const Welcome = () => {
   const [createServer, setCreateServer] = useState(false);
