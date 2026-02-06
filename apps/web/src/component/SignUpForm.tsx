@@ -3,6 +3,7 @@
 import { authClient } from "@/lib/auth-client";
 import Button from "./shared/Button";
 import { useState } from "react";
+import ChannelList from "./ChannelList";
 
 const SignUpForm = () => {
   const [username, setUsername] = useState("");
@@ -47,6 +48,7 @@ const SignUpForm = () => {
       onSubmit={handleSignUp}
       className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-lg p-12 m-11 gap-4 text-(--text-color-light)"
     >
+      <ChannelList name="DISCUSSION" />
       <div className="w-full uppercase">
         <label className="pl-5 text-xl">
           Nom d&apos;utilisateur
