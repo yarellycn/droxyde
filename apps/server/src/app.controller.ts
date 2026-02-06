@@ -1,9 +1,7 @@
 import { Controller, Get } from '@nestjs/common';
 import { AppService } from './app.service';
 
-//CONTROLLER PRINCIPAL de l'application =
-
-@Controller()
+//CONTROLLER PRINCIPAL de l'application qui gère les routes de base.
 export class AppController {
   constructor(private readonly appService: AppService) {}
 

@@ -5,10 +5,11 @@ import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import ActionServer from "@/component/ActionServer";
+import MessageList from "@/component/MessageList";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
-  const [serverList, setServerList] = useState([])
+  const [serverList, setServerList] = useState([]);
 
   useEffect(() => {
     const fetcher = async () => {
@@ -32,7 +33,7 @@ export default function DashboardPage() {
         <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
           <li><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
           {serverList.map((item, index) => (
-            <li><img src="/logo.png" key={index} className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
+            <li key={index}><img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-4" /></li>
           ))}
           <li><div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"><Plus size="26"></Plus></div></li>
         </ul>
@@ -56,19 +57,9 @@ export default function DashboardPage() {
             </div>
           </div>
         </Resizable>
-        <div className="flex-1 bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] pb-2.5 pt-2.5 pr-6 pl-6">
-          <div className="flex border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14 gap-4">
-              <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]"><Users size="22" /> Amis</div>
-              <button className="text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl">En ligne</button>
-              <button className="text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl">Tous</button>
-              <button className="text-[22px] gap-2 text-white hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl" style={{backgroundColor: "hsl(232.941 calc(1*46.667%) 50% /1)"}}>Ajouter</button>
-          </div>
-          <div className="h-15 pb-2.5">
-            <input className="bg-[#2f1c3d] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]" placeholder="Recherche" />
-            <p className="text-[22px] text-white mt-6">En ligne - 24</p>
-          </div>
-          <div></div>
-        </div>
+
+        <MessageList />
+
         <div className="bg-[#45295b] w-86 h-full"></div>
       </div>
     </div>
