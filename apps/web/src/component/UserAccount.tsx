@@ -1,29 +1,53 @@
 "use client";
 
 import Button from "./shared/Button";
-import { Pencil, LogOut } from "lucide-react";
+import { Pencil, LogOut, Check } from "lucide-react";
 import Input from "./shared/Input";
-import User from "./shared/User";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import axios from "axios";
-import { username } from "better-auth/plugins";
 import { useRouter } from "next/navigation";
 
 export default function UserAccount() {
-  const [isDisabled, setDisabled] = useState(true);
   const router = useRouter();
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
+  const [isEditing, setIsEditing] = useState(false);
+  const { data: session } = authClient.useSession();
+
+  useEffect(() => {
+    if (session?.user) {
+      setUsername(session.user.username || "");
+      setEmail(session.user.email || "");
+    }
+  }, [session]);
 
   const handleLogout = async () => {
     await authClient.signOut();
     router.push("/login");
   };
-  const handleUser = async () => {
-    const user = await axios.get("http://localhost:3001/auth", {
-      withCredentials: true,
-    });
-    console.log(user);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!username || !email) {
+      console.error("Tous les champs sont requis");
+      return;
+    }
+
+    try {
+      await authClient.updateUser({
+        username,
+      });
+      await authClient.changeEmail({
+        newEmail: email,
+      });
+      setIsEditing(false);
+      console.log("im trying to submit here bitch");
+    } catch (error) {
+      console.error("Error updating user", error);
+    }
   };
+
   return (
     <section>
       <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
@@ -32,24 +56,55 @@ export default function UserAccount() {
         </h1>
         <div className="w-full uppercase">
           <label className="pl-5 text-xl">
-            Username
+            Nom d&apos;utilisateur
             <br />
-            <Input type="text" />
+            <Input
+              type="text"
+              value={username}
+              disabled={!isEditing}
+              onChange={(e) => setUsername(e.target.value)}
+            />
           </label>
         </div>
-        <Button type="button" variant="primary">
+        <div className="w-full uppercase">
+          <label className="pl-5 text-xl">
+            Adresse email
+            <br />
+            <Input
+              type="text"
+              value={email}
+              disabled={!isEditing}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+        </div>
+        <Button
+          type={isEditing ? "button" : "submit"}
+          variant="primary"
+          onClick={isEditing ? handleSubmit : () => setIsEditing(true)}
+        >
           <div className="flex items-center justify-center gap-4">
-            <Pencil />
-            Modifier mon profil
+            {isEditing ? <Check /> : <Pencil />}
+            {isEditing
+              ? "Enregistrer les modifications"
+              : "Modifier mon profil"}
           </div>
         </Button>
-        <Button type="button" variant="danger" onClick={handleLogout}>
-          <div className="flex items-center justify-center gap-4">
-            <LogOut />
-            Se déconnecter
-          </div>
-        </Button>
-        <Button type="button" variant="text">
+        {!isEditing && (
+          <Button type="button" variant="danger" onClick={handleLogout}>
+            <div className="flex items-center justify-center gap-4">
+              <LogOut />
+              Se déconnecter
+            </div>
+          </Button>
+        )}
+        <Button
+          type="button"
+          variant="text"
+          onClick={
+            isEditing ? () => setIsEditing(false) : () => setIsEditing(false)
+          }
+        >
           Retour
         </Button>
       </form>
