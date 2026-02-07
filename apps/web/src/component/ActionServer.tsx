@@ -33,7 +33,7 @@ export default function ActionServer({action, onClose, onSwitch,}: { action: str
                 </h2>
                 <p>**** IMAGE LOADER A METTRE ****</p>
                 <form onSubmit={(e: any) => handleSubmitServer(e)} className="w-full uppercase">
-                  <label className="text-xl">
+                  <label className="pl-5 text-xl">
                     Nom du serveur
                     <br />
                     <Input type="text" value={data.name} onChange={(e) => setData((prev) => ({ ...prev, name: e.target.value }))} placeholder="Le serveur de ***USERNAME***" />
@@ -69,7 +69,7 @@ export default function ActionServer({action, onClose, onSwitch,}: { action: str
                     Saisis ci-dessous un lien d&apos;invitation pour rejoindre un serveur existant.
                 </h2>
                 <div className="w-full uppercase">
-                    <label className="text-xl">
+                    <label className="pl-5 text-xl">
                         Lien d&apos;invitation
                         <br />
                         <Input type="text" placeholder="https://chat.app/h9937D" />
