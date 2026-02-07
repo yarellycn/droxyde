@@ -7,7 +7,11 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
-export default function UserAccount() {
+interface UserAccountProps {
+  onClose: () => void;
+}
+
+export default function UserAccount({ onClose }: UserAccountProps) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
@@ -101,8 +105,13 @@ export default function UserAccount() {
         <Button
           type="button"
           variant="text"
-          onClick={
-            isEditing ? () => setIsEditing(false) : () => setIsEditing(false)
+          onClick={() => {
+            if (isEditing) {
+              setIsEditing(false)
+            } else {
+              onClose();
+            }
+          }
           }
         >
           Retour
