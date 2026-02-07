@@ -21,7 +21,7 @@ export class MessageService {
     });
   }
 
-  // Récupérer tous les messages
+  // Récupérer tous les messages d'un channel
   async getAllMessages(id: string): Promise<GetMessagesResponseDto[]> {
     return await this.prisma.message.findMany({
       where: { idChannel: id },
@@ -29,6 +29,7 @@ export class MessageService {
         id: true,
         idUser: true,
         message: true,
+        createdAt: true
       },
     });
   }

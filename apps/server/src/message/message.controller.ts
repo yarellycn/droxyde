@@ -31,6 +31,6 @@ export class MessageChannelsController {
   
   @Get(':id/messages')
   async getAllMessages(@Param() params: GetMessagesParamDto): Promise<GetMessagesResponseDto[]> {
-    return this.messageService.getAllMessages(params.channelId);
+    return this.messageService.getAllMessages(params.id);
   }
 }

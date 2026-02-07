@@ -4,9 +4,10 @@ export class GetMessagesResponseDto {
   id: string
   idUser: string;
   message: string;
+  createdAt: Date
 }
 
 export class GetMessagesParamDto {
   @IsString()
-  readonly channelId: string
+  readonly id: string
 }
