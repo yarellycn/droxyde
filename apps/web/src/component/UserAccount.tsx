@@ -107,12 +107,11 @@ export default function UserAccount({ onClose }: UserAccountProps) {
           variant="text"
           onClick={() => {
             if (isEditing) {
-              setIsEditing(false)
+              setIsEditing(false);
             } else {
               onClose();
             }
-          }
-          }
+          }}
         >
           Retour
         </Button>

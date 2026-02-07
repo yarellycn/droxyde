@@ -2,12 +2,22 @@
 
 import { Headphones, HeadphoneOff, Settings, MicOff, Mic } from "lucide-react";
 import ButtonSwitch from "./ButtonSwitch";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import UserAccount from "../UserAccount";
 import Popup from "./Popup";
+import { authClient } from "@/lib/auth-client";
 
 export default function UserPanel() {
   const [isSettingsActive, setIsSettingsActive] = useState(false);
+  const [username, setUsername] = useState("");
+  const { data: session } = authClient.useSession();
+
+  useEffect(() => {
+    if (session?.user) {
+      setUsername(session.user.username || "");
+    }
+  }, [session]);
+
   const handleSettings = (state: boolean) => {
     setIsSettingsActive(state);
   };
@@ -18,7 +28,7 @@ export default function UserPanel() {
           <span className="w-8 h-8 aspect-square rounded-full bg-red-500"></span>
           <div className="flex flex-col">
             <h1 className="text-[rgb(251,251,251)] text-[16px] font-medium">
-              zarco70
+              {username}
             </h1>
             <span className="text-[rgb(167,168,177)] text-[12px]">
               Invisible

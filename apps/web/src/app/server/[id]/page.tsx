@@ -19,7 +19,7 @@ export default function Server() {
   const [invite, setInvite] = useState("");
   const [idChannel, setIdChannel] = useState("");
   const [message, setMessage] = useState([]);
-  const [data, setData] = useState({ message: '' })
+  const [data, setData] = useState({ message: "" });
   const params = useParams();
   const router = useRouter();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -30,32 +30,44 @@ export default function Server() {
 
   const handleSetIdChannel = async (channelId: string) => {
     setIdChannel(channelId);
-    const responseMessage = await axios.get(`http://localhost:3001/channels/${channelId}/messages`, {
-      withCredentials: true,
-    });
+    const responseMessage = await axios.get(
+      `http://localhost:3001/channels/${channelId}/messages`,
+      {
+        withCredentials: true,
+      },
+    );
     setMessage(responseMessage.data);
-  }
+  };
 
   const handleShowInvite = (state: string) => setInvite(state);
 
   const handleSetMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!idChannel) return;
-    await axios.post(`http://localhost:3001/channels/${idChannel}/messages`, data, {
-      withCredentials: true,
-    });
-    setData({ message: '' });
-  }
+    await axios.post(
+      `http://localhost:3001/channels/${idChannel}/messages`,
+      data,
+      {
+        withCredentials: true,
+      },
+    );
+    setData({ message: "" });
+  };
 
   useEffect(() => {
     const fetcher = async () => {
       try {
-        const resServer = await axios.get('http://localhost:3001/servers', { withCredentials: true });
-        const resChannel = await axios.get(`http://localhost:3001/servers/${id}/channels`, { withCredentials: true });
+        const resServer = await axios.get("http://localhost:3001/servers", {
+          withCredentials: true,
+        });
+        const resChannel = await axios.get(
+          `http://localhost:3001/servers/${id}/channels`,
+          { withCredentials: true },
+        );
         setServerList(resServer.data);
         setChannelList(resChannel.data);
       } catch (error) {
-        console.error('Erreur lors de la récupération des serveurs:', error);
+        console.error("Erreur lors de la récupération des serveurs:", error);
       }
     };
     fetcher();
@@ -63,22 +75,30 @@ export default function Server() {
 
   return (
     <div className="flex w-full h-screen bg-[#341f43] overflow-hidden pt-10">
-
       <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
         <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
           <button onClick={handleDashboard}>
-            <img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1" />
+            <img
+              src="/logo.png"
+              className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
+            />
           </button>
         </li>
         {serverList.map((item: any, index) => (
-          <li key={item.id} className={index === 0 ? 'mt-3' : ''}>
+          <li key={item.id} className={index === 0 ? "mt-3" : ""}>
             <button onClick={() => handleOpenServer(item.id)}>
-              <img src="/logo.png" className="aspect-square w-12 h-12 rounded-2xl cursor-pointer" />
+              <img
+                src="/logo.png"
+                className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+              />
             </button>
           </li>
         ))}
         <li>
-          <div onClick={() => setActionServer("create")} className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5">
+          <div
+            onClick={() => setActionServer("create")}
+            className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"
+          >
             <Plus size="26" />
           </div>
         </li>
@@ -87,10 +107,19 @@ export default function Server() {
       <ContextMenu
         className="flex"
         options={[
-          { label: "Masquer les salons muets", onClick: () => alert("Option 1 cliquée") },
+          {
+            label: "Masquer les salons muets",
+            onClick: () => alert("Option 1 cliquée"),
+          },
           { label: "Créer un salon", onClick: () => handleChannelConfig() },
-          { label: "Créer une catégorie", onClick: () => alert("Option 3 cliquée") },
-          { label: "Inviter sur le serveur", onClick: () => alert("Option 3 cliquée") },
+          {
+            label: "Créer une catégorie",
+            onClick: () => alert("Option 3 cliquée"),
+          },
+          {
+            label: "Inviter sur le serveur",
+            onClick: () => alert("Option 3 cliquée"),
+          },
         ]}
       >
         <Resizable
@@ -102,10 +131,14 @@ export default function Server() {
           style={{ zIndex: "10" }}
         >
           <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl overflow-hidden p-2.5">
-
             <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
-              <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">Pré-MSC</button>
-              <UserRoundPlus size="30" className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg" />
+              <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
+                Pré-MSC
+              </button>
+              <UserRoundPlus
+                size="30"
+                className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
+              />
             </div>
 
             <div className="border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
@@ -125,9 +158,19 @@ export default function Server() {
                     onMouseLeave={() => handleShowInvite("")}
                   >
                     <button className="flex items-center gap-2 cursor-pointer">
-                      {channel.type ? <Hash size="20" /> : <Megaphone size="20" />} {channel.name}
+                      {channel.type ? (
+                        <Hash size="20" />
+                      ) : (
+                        <Megaphone size="20" />
+                      )}{" "}
+                      {channel.name}
                     </button>
-                    {invite === channel.id && <UserRoundPlus size="28" className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg" />}
+                    {invite === channel.id && (
+                      <UserRoundPlus
+                        size="28"
+                        className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
@@ -137,7 +180,6 @@ export default function Server() {
       </ContextMenu>
 
       <div className="flex-1 flex flex-col bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)]">
-
         <div className="flex justify-between items-center border-b border-[rgba(121,121,121,0.2)] h-14 px-4">
           <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
             <Hash size={20} /> général
@@ -163,10 +205,15 @@ export default function Server() {
           </ul>
         </div>
 
-        <form onSubmit={handleSetMessage} className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] flex-shrink-0">
+        <form
+          onSubmit={handleSetMessage}
+          className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] flex-shrink-0"
+        >
           <input
             value={data.message}
-            onChange={(e) => setData((prev) => ({ ...prev, message: e.target.value }))}
+            onChange={(e) =>
+              setData((prev) => ({ ...prev, message: e.target.value }))
+            }
             className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
             placeholder="Envoyer un message dans #general"
           />
@@ -175,9 +222,25 @@ export default function Server() {
 
       <div className="bg-[#45295b] w-86 h-full"></div>
 
-      {showChannelConfig && id && <ConfigChannel idServer={id} handleChannelConfig={handleChannelConfig} />}
-      {showChannelConfig && <div className="fixed inset-0 bg-black/60 z-40" onClick={handleChannelConfig}></div>}
-      {actionServer && <ActionServer action={actionServer} onClose={() => setActionServer("")} onSwitch={(value: any) => setActionServer(value)} />}
+      {showChannelConfig && id && (
+        <ConfigChannel
+          idServer={id}
+          handleChannelConfig={handleChannelConfig}
+        />
+      )}
+      {showChannelConfig && (
+        <div
+          className="fixed inset-0 bg-black/60 z-40"
+          onClick={handleChannelConfig}
+        ></div>
+      )}
+      {actionServer && (
+        <ActionServer
+          action={actionServer}
+          onClose={() => setActionServer("")}
+          onSwitch={(value: any) => setActionServer(value)}
+        />
+      )}
     </div>
   );
 }

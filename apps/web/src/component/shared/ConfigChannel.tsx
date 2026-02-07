@@ -16,11 +16,11 @@ export default function ConfigChannel({
 
   const handleChannel = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(idServer)
+    console.log(idServer);
     await axios.post(
       `http://localhost:3001/servers/${idServer}/channels`,
       data,
-      { withCredentials: true }
+      { withCredentials: true },
     );
 
     handleChannelConfig();
@@ -45,9 +45,7 @@ export default function ConfigChannel({
             type="radio"
             name="channelType"
             checked={data.type === true}
-            onChange={() =>
-              setData((prev) => ({ ...prev, type: true }))
-            }
+            onChange={() => setData((prev) => ({ ...prev, type: true }))}
             className="
               appearance-none w-5 h-5
               border border-neutral-900
@@ -79,9 +77,7 @@ export default function ConfigChannel({
             type="radio"
             name="channelType"
             checked={data.type === false}
-            onChange={() =>
-              setData((prev) => ({ ...prev, type: false }))
-            }
+            onChange={() => setData((prev) => ({ ...prev, type: false }))}
             className="
               appearance-none w-5 h-5
               border border-neutral-900

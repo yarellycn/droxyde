@@ -34,7 +34,9 @@ const Welcome = () => {
         </h2>
         <Button
           className="flex items-center justify-center gap-4"
-          onClick={(e: any) => {handleCreateServer(e, true)}}
+          onClick={(e: any) => {
+            handleCreateServer(e, true);
+          }}
         >
           <CirclePlus />
           Créer mon serveur
@@ -42,7 +44,9 @@ const Welcome = () => {
         <Button
           variant="secondary"
           className="flex items-center justify-center gap-4"
-          onClick={(e: any) => {handleJoinServer(e, true)}}
+          onClick={(e: any) => {
+            handleJoinServer(e, true);
+          }}
         >
           <Link2 />
           Rejoindre un serveur

@@ -13,7 +13,11 @@ interface ContextMenuProps {
   className?: string;
 }
 
-export default function ContextMenu({ children, options, className = "" }: ContextMenuProps) {
+export default function ContextMenu({
+  children,
+  options,
+  className = "",
+}: ContextMenuProps) {
   const [menu, setMenu] = useState({ visible: false, x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -31,7 +35,11 @@ export default function ContextMenu({ children, options, className = "" }: Conte
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (menu.visible && containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        menu.visible &&
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setMenu({ ...menu, visible: false });
       }
     };
@@ -47,8 +55,8 @@ export default function ContextMenu({ children, options, className = "" }: Conte
 
   return (
     <>
-      <div 
-        ref={containerRef} 
+      <div
+        ref={containerRef}
         onContextMenu={handleContextMenu}
         onClick={handleClick}
         className={`h-full ${className}`}

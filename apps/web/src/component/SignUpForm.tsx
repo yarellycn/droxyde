@@ -3,7 +3,7 @@
 import { authClient } from "@/lib/auth-client";
 import Button from "./shared/Button";
 import { useState } from "react";
-import { useRouter } from 'next/navigation'
+import { useRouter } from "next/navigation";
 
 const SignUpForm = () => {
   const [username, setUsername] = useState("");
@@ -24,7 +24,7 @@ const SignUpForm = () => {
       return;
     }
 
-    if(password !== passwordConfim) {
+    if (password !== passwordConfim) {
       console.error("Les mots de passes ne sont pas identiques");
       return;
     }
@@ -41,10 +41,9 @@ const SignUpForm = () => {
       return;
     }
 
-    router.push('/dashboard');
+    router.push("/dashboard");
     console.log("User created:", data);
   };
-
 
   return (
     <form
