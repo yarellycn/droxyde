@@ -35,7 +35,7 @@ export default function ServerProfile({
     }
 
     try {
-      await axios.put(
+      await axios.patch(
         `http://localhost:3001/servers/${serverId}`,
         { name: serverName },
         { withCredentials: true },
