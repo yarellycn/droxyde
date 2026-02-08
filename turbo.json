@@ -18,6 +18,7 @@
       "cache": false,
       "persistent": true
     },
+
     "db:generate": {
       "cache": false
     },
@@ -25,10 +26,20 @@
       "cache": false,
       "persistent": true
     },
+    "db:push": {
+      "cache": false
+    },
     "db:deploy": {
       "cache": false
     },
+
     "db:start": {
+      "cache": false
+    },
+    "db:stop": {
+      "cache": false
+    },
+    "db:status": {
       "cache": false
     }
   }

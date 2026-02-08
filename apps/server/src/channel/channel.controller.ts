@@ -1,0 +1,49 @@
+import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import { AddChannelBodyDto, AddChannelParamDto } from './dto/add-channel.dto';
+import { GetChannelsParamDto, GetChannelsResponseDto } from './dto/get-channels.dto';
+import { UpdateChannelparamDto, UpdateChannelRequeteDto } from './dto/update-channel.dto';
+import { ChannelService } from './channel.service';
+import { DeleteChannelParamDto } from './dto/delete-channel.dto';
+import { GetChannelParamDto, GetChannelResponseDto } from './dto/get-channel.dto';
+
+// Controller permettant la vérification des données avant le traitement
+
+@Controller('channels')
+export class ChannelController {
+  constructor(private readonly channelService: ChannelService) {}
+
+  @Get(':id')
+  async getChannel(@Param() params: GetChannelParamDto): Promise<GetChannelResponseDto | null> {
+    return this.channelService.getChannel(params.id);
+  }
+
+  @Patch(':id')
+  async updateChannel(
+    @Param() params: UpdateChannelparamDto,
+    @Body() data: Partial<UpdateChannelRequeteDto>,
+  ) {
+    return this.channelService.updateChannel(params.id, data);
+  }
+
+  @Delete(":id")
+  async deleteChannel(@Param() params: DeleteChannelParamDto) {
+    this.channelService.deleteChannel(params.id);
+  }
+}
+
+@Controller('servers')
+export class ChannelServerController {
+  constructor(private readonly channelService: ChannelService) {}
+
+  @Post(':serverId/channels')
+  async addChannel(
+    @Body() body: AddChannelBodyDto,
+    @Param() params: AddChannelParamDto) {
+    this.channelService.addChannel(params.serverId, body);
+  }
+  
+  @Get(':serverId/channels')
+  async getAllChannels(@Param() params: GetChannelsParamDto): Promise<GetChannelsResponseDto[]> {
+    return this.channelService.getAllChannels(params.serverId);
+  }
+}
