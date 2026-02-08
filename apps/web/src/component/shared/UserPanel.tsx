@@ -3,9 +3,9 @@
 import { Headphones, HeadphoneOff, Settings, MicOff, Mic } from "lucide-react";
 import ButtonSwitch from "./ButtonSwitch";
 import { useEffect, useState } from "react";
-import UserAccount from "../UserAccount";
 import Popup from "./Popup";
 import { authClient } from "@/lib/auth-client";
+import UserProfile from "../UserProfile";
 
 export default function UserPanel() {
   const [isSettingsActive, setIsSettingsActive] = useState(false);
@@ -54,7 +54,7 @@ export default function UserPanel() {
 
       {isSettingsActive && (
         <Popup onClose={() => handleSettings(false)}>
-          <UserAccount onClose={() => handleSettings(false)} />
+          <UserProfile onClose={() => handleSettings(false)} />
         </Popup>
       )}
     </>

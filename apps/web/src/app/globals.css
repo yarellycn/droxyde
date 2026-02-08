@@ -11,6 +11,6 @@
   --input-border: rgba(65, 53, 75);
 }
 
-body, button, input {
+body, button, input, ul {
   font-family: "Genos";
 }

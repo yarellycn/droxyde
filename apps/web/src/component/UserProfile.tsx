@@ -7,11 +7,11 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 
-interface UserAccountProps {
+interface UserProfileProps {
   onClose: () => void;
 }
 
-export default function UserAccount({ onClose }: UserAccountProps) {
+export default function UserProfile({ onClose }: UserProfileProps) {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");

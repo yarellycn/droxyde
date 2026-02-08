@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import axios from "axios";
 import ActionServer from "@/component/ActionServer";
 import { useRouter } from "next/navigation";
-import UserAccount from "@/component/UserAccount";
 import UserPanel from "@/component/shared/UserPanel";
 
 export default function DashboardPage() {
@@ -41,7 +40,9 @@ export default function DashboardPage() {
           onSwitch={(value: any) => setActionServer(value)}
         />
       )}
-      <div className="w-full h-10"></div>
+      <div className="w-full h-10 flex justify-center items-center text-white text-2xl">
+        <p className="cursor-default">Messages privés</p>
+      </div>
       <div className="flex w-full h-screen">
         <Resizable
           defaultSize={{ width: 384 }}
