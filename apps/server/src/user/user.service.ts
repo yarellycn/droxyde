@@ -26,35 +26,18 @@ export class UserService {
   // Récupérer un utilisateur avec son id
   async getUser(id: string): Promise<GetUserResponseDto | null> {
     const user = await this.prisma.user.findUnique({
-      where: {
-        id: id,
+      where: { id },
+      select: {
+        id : true,
+        name: true,
+        email: true,
+        createdAt: true,
+        updatedAt: true,
       },
     });
 
     if(user == null) return null;
 
-    return {
-      name: user.name,
-      email: user.email,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
-    };
-  }
-
-  // Mettre à jour les données des utilisateurs
-  async updateUser(id: string, data: Partial<UpdateUsersRequeteDto>) {
-    await this.prisma.user.update({
-      where: { id },
-        data,
-    });
-  }
-
-  // Supprimer un compte utilisateur
-  async deleteUser(@Param() deleteUserRequeteDto: DeleteUserRequeteDto) {
-    const { id } = deleteUserRequeteDto;
-
-    await this.prisma.user.delete({
-      where: { id },
-    });
+    return user;
   }
 }

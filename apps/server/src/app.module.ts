@@ -18,7 +18,7 @@ import { ChatGateway } from './socket';
 
 @Module({
   imports: [AuthModule.forRoot({ auth })],
-  controllers: [AppController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
+  controllers: [AppController, UserController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
   providers: [AppService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
 })
 export class AppModule {}

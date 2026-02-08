@@ -1,18 +1,8 @@
 "use client";
 
 import { Resizable } from "re-resizable";
-import {
-  Bell,
-  CalendarClock,
-  Hash,
-  Megaphone,
-  Pin,
-  Plus,
-  UserRoundPlus,
-  Users,
-  ChevronDown,
-} from "lucide-react";
-import { useEffect, useState } from "react";
+import { Bell, CalendarClock, Hash, Megaphone, Pin, Plus, UserRoundPlus, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import ActionServer from "@/component/ActionServer";
 import ContextMenu from "@/component/shared/ContextMenu";
@@ -22,6 +12,15 @@ import { useRouter } from "next/navigation";
 import MessageList from "@/component/MessageList";
 import ServerMenu from "@/component/shared/ServerMenu";
 import ServerProfile from "@/component/ServerProfile";
+import { io, Socket } from 'socket.io-client';
+
+interface ChatMessage {
+  id: string;
+  idUser: string;
+  idChannel: string;
+  message: string;
+  createdAt: string;
+}
 
 export default function Server() {
   const [actionServer, setActionServer] = useState("");
@@ -31,10 +30,11 @@ export default function Server() {
   const [channelList, setChannelList] = useState([]);
   const [invite, setInvite] = useState("");
   const [idChannel, setIdChannel] = useState("");
-  const [message, setMessage] = useState([]);
-  const [data, setData] = useState({ message: "" });
+  const [message, setMessage] = useState<ChatMessage[]>([]);
+  const [data, setData] = useState({ message: '' })
   const params = useParams();
   const router = useRouter();
+  const socketClient = useRef<Socket | null>(null);
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const [showServerProfile, setShowServerProfile] = useState(false);
 
@@ -42,31 +42,46 @@ export default function Server() {
   const handleOpenServer = (id: string) => router.push(`/server/${id}`);
   const handleDashboard = () => router.push(`/dashboard`);
 
-  const handleSetIdChannel = async (channelId: string) => {
-    setIdChannel(channelId);
-    const responseMessage = await axios.get(
-      `http://localhost:3001/channels/${channelId}/messages`,
-      {
-        withCredentials: true,
-      },
-    );
-    setMessage(responseMessage.data);
+  const getSocket = () => {
+    if (!socketClient.current) {
+      socketClient.current = io('http://localhost:3001/chat', {
+        transports: ['websocket'],
+      });
+
+      socketClient.current.on('connect', () => {
+        console.log('🟢 Socket connecté', socketClient.current?.id);
+      });
+    }
+    return socketClient.current;
   };
+
+  const handleSetIdChannel = async (channelId: string) => {
+    const socketClient = getSocket();
+
+    if (idChannel == channelId) {console.log("Vous êtes déjà dans le channel"); return;}
+    setIdChannel(channelId);
+    const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
+
+    setMessage(responseMessage.data);
+    socketClient.emit('joinRoom', channelId);
+  }
 
   const handleShowInvite = (state: string) => setInvite(state);
 
   const handleSetMessage = async (e: React.FormEvent) => {
     e.preventDefault();
+    const socketClient = getSocket();
+
     if (!idChannel) return;
-    await axios.post(
-      `http://localhost:3001/channels/${idChannel}/messages`,
-      data,
-      {
-        withCredentials: true,
-      },
-    );
-    setData({ message: "" });
-  };
+    const responseMessage = await axios.post(`http://localhost:3001/channels/${idChannel}/messages`, data, {
+      withCredentials: true,
+    });
+
+    const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
+
+    socketClient.emit('chatToServer', {...responseMessage.data, room: idChannel, name: nameUser.data.name});
+    setData({message: ""})
+  }
 
   useEffect(() => {
     const fetcher = async () => {
@@ -89,6 +104,26 @@ export default function Server() {
       }
     };
     fetcher();
+
+    const socketClient = getSocket();
+
+    socketClient.on('chatToClient', (msg: any) => {
+      console.log('📩 Message reçu :', msg);
+      setMessage((prev) => [...prev, msg]);
+    });
+
+    socketClient.on('joinedRoom', (room: string) => {
+      console.log('✅ Room rejointe :', room);
+    });
+
+    socketClient.on('leftRoom', (room: string) => {
+      console.log('❌ Room quittée :', room);
+    });
+
+    return () => {
+      socketClient.off('joinedRoom');
+      socketClient.off('leftRoom');
+    };
   }, [id]);
 
   return (
@@ -222,9 +257,9 @@ export default function Server() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {message.map((msg: any) => (
-                <li key={msg.id}>
-                  <MessageList message={msg.message} date={msg.createdAt} />
+              {message.map((msg: any, index) => (
+                <li key={index}>
+                  <MessageList message={msg.message} date={msg.createdAt} name={msg.name} />
                 </li>
               ))}
             </ul>
@@ -232,7 +267,7 @@ export default function Server() {
 
           <form
             onSubmit={handleSetMessage}
-            className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] flex-shrink-0"
+            className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] shrink-0"
           >
             <input
               value={data.message}

@@ -26,7 +26,7 @@ export class MessageChannelsController {
     @Param() params: AddMessageParamDto,
     @Req() req: Request    
   ) {
-    this.messageService.addMessage(params.id, (req as any).user.id, body);
+    return this.messageService.addMessage(params.id, (req as any).user.id, body);
   }
   
   @Get(':id/messages')
