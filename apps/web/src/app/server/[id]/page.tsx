@@ -34,6 +34,7 @@ export default function Server() {
   const [data, setData] = useState({ message: '' })
   const params = useParams();
   const router = useRouter();
+  const [username, setUsername] = useState("");
   const socketClient = useRef<Socket | null>(null);
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const [showServerProfile, setShowServerProfile] = useState(false);
@@ -77,9 +78,7 @@ export default function Server() {
       withCredentials: true,
     });
 
-    const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
-
-    socketClient.emit('chatToServer', {...responseMessage.data, room: idChannel, name: nameUser.data.name});
+    socketClient.emit('chatToServer', {...responseMessage.data, room: idChannel});
     setData({message: ""})
   }
 
@@ -96,6 +95,10 @@ export default function Server() {
         const foundServer = resServer.data.find(
           (server: any) => server.id === id,
         );
+
+        const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
+        setUsername(nameUser.data.name);
+
         setServerList(resServer.data);
         setChannelList(resChannel.data);
         setCurrentServer(foundServer || null);
@@ -259,7 +262,7 @@ export default function Server() {
             <ul className="flex flex-col gap-2">
               {message.map((msg: any, index) => (
                 <li key={index}>
-                  <MessageList message={msg.message} date={msg.createdAt} name={msg.name} />
+                  <MessageList message={msg.message} date={msg.createdAt} name={username} />
                 </li>
               ))}
             </ul>

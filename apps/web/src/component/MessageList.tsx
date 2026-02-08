@@ -12,7 +12,6 @@ export default function MessageList({message, name, date}: {message: string, nam
             </div>
             <div className="text-[rgb(224,224,224)] text-[16px]">{message}</div>
           </div>
-          <div className="text-[rgb(224,224,224)] text-[16px]">{message}</div>
         </div>
       </div>
     </div>
