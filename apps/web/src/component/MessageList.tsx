@@ -1,4 +1,4 @@
-export default function MessageList({message, date}: {message: string, date: string | Date}) {
+export default function MessageList({message, name, date}: {message: string, name: string, date: string | Date}) {
   const dateObj = new Date(date);
 
   return (
@@ -7,7 +7,7 @@ export default function MessageList({message, date}: {message: string, date: str
           <img src="/logo.png" className="w-10 h-10 rounded-full" alt="image" />
           <div>
             <div className="text-white font-bold text-[18px] -mb-1">
-              zarco70 <span className="text-sm text-gray-400 font-normal ml-1">{`${dateObj.getHours().toString().padStart(2, '0')}:${dateObj.getMinutes().toString().padStart(2, '0')}`}</span>
+              {name} <span className="text-sm text-gray-400 font-normal ml-1">{`${dateObj.getHours().toString().padStart(2, '0')}:${dateObj.getMinutes().toString().padStart(2, '0')}`}</span>
             </div>
             <div className="text-[rgb(224,224,224)] text-[16px]">{message}</div>
           </div>
