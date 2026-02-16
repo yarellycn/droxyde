@@ -4,15 +4,16 @@ import { Resizable } from "re-resizable";
 import { Bell, CalendarClock, Hash, Megaphone, Pin, Plus, UserRoundPlus, Users } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import axios from "axios";
-import ActionServer from "@/component/ActionServer";
 import ContextMenu from "@/component/shared/ContextMenu";
 import ConfigChannel from "@/component/shared/ConfigChannel";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import MessageList from "@/component/MessageList";
+import MessageList from "@/component/shared/MessageList";
 import ServerMenu from "@/component/shared/ServerMenu";
 import ServerProfile from "@/component/ServerProfile";
 import { io, Socket } from 'socket.io-client';
+import ActionServer from "@/component/shared/ActionServer";
+import UserPanel from "@/component/shared/UserPanel";
 
 interface ChatMessage {
   id: string;
@@ -130,15 +131,16 @@ export default function Server() {
   }, [id]);
 
   return (
-    <div className="flex-col w-full h-screen bg-[#341f43] overflow-hidden">
+    <div className="flex flex-col w-full h-screen bg-[#341f43]">
       <div className="h-10 flex justify-center items-center text-white text-2xl">
         <ServerMenu
           serverName={currentServer?.name}
           onOpenProfile={() => setShowServerProfile(true)}
         />
       </div>
-      <div className="flex w-full h-screen">
-        <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
+      <div className="flex w-full flex-1">
+        <div className="relative flex h-full">
+          <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center overflow-y-auto">
           <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
             <button onClick={handleDashboard}>
               <img
@@ -186,14 +188,14 @@ export default function Server() {
           ]}
         >
           <Resizable
-            defaultSize={{ width: 364 }}
+            defaultSize={{ width: 384 }}
             enable={{ right: true }}
-            minWidth={196}
-            maxWidth={364}
+            minWidth={290}
+            maxWidth={384}
             className="h-full"
             style={{ zIndex: "10" }}
           >
-            <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl overflow-hidden p-2.5">
+            <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl p-2.5">
               <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
                 <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
                   Pré-MSC
@@ -240,9 +242,14 @@ export default function Server() {
               </div>
             </div>
           </Resizable>
-        </ContextMenu>
+          </ContextMenu>
 
-        <div className="flex-1 flex flex-col bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)]">
+          <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2 z-999">
+            <UserPanel />
+          </div>
+        </div>
+
+        <div className="flex flex-1 flex-col h-[94vh] bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] min-w-0">
           <div className="flex justify-between items-center border-b border-[rgba(121,121,121,0.2)] h-14 px-4">
             <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
               <Hash size={20} /> général

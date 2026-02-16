@@ -4,9 +4,9 @@ import { Resizable } from "re-resizable";
 import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
-import ActionServer from "@/component/ActionServer";
 import { useRouter } from "next/navigation";
 import UserPanel from "@/component/shared/UserPanel";
+import ActionServer from "@/component/shared/ActionServer";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -32,7 +32,7 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <div className="flex-col w-full h-screen bg-[#341f43]">
+    <div className="flex flex-col w-full h-screen bg-[#341f43]">
       {actionServer !== "" && (
         <ActionServer
           action={actionServer}
@@ -43,13 +43,13 @@ export default function DashboardPage() {
       <div className="w-full h-10 flex justify-center items-center text-white text-2xl">
         <p className="cursor-default">Messages privés</p>
       </div>
-      <div className="flex w-full h-screen">
+      <div className="flex w-full flex-1">
         <Resizable
           defaultSize={{ width: 384 }}
           enable={{ right: true }}
           minWidth={290}
           maxWidth={384}
-          className="h-screen flex"
+          className="h-full flex"
           style={{ zIndex: "10" }}
         >
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
@@ -95,7 +95,7 @@ export default function DashboardPage() {
               </h2>
             </div>
           </div>
-          <div className="absolute bottom-12 left-1/2 -translate-x-1/2">
+          <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2">
             <UserPanel />
           </div>
         </Resizable>

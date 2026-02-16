@@ -1,9 +1,9 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
-import Button from "./shared/Button";
-import Input from "./shared/Input";
 import { Link2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
+import Button from "./Button";
+import Input from "./Input";
 
 export default function ActionServer({
   action,
