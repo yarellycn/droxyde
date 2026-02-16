@@ -98,6 +98,9 @@ export class ServerService {
           connect: { id: userId }
         },
       },
+      select: {
+        id: true
+      }
     });
   }
 

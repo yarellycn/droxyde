@@ -4,6 +4,7 @@ import { Link2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
 import Button from "./Button";
 import Input from "./Input";
+import { useRouter } from "next/navigation";
 
 export default function ActionServer({
   action,
@@ -17,6 +18,7 @@ export default function ActionServer({
   const [data, setData] = useState({ name: "" });
   const [username, setUsername] = useState("");
   const { data: session } = authClient.useSession();
+  const router = useRouter();
 
   useEffect(() => {
     if (session?.user) {
@@ -27,10 +29,11 @@ export default function ActionServer({
   const handleSubmitServer = async (e: Event) => {
     e.preventDefault();
     try {
-      await axios.post("http://localhost:3001/servers", data, {
+      const serverId = await axios.post("http://localhost:3001/servers", data, {
         withCredentials: true,
       });
       onClose();
+      router.push(`/server/${serverId}`)
     } catch (e) {
       console.log("Erreur", e);
     }

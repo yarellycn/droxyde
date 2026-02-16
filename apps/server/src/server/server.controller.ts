@@ -4,7 +4,7 @@ import { GetServersResponseDto } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import { UpdateServerParamDto, UpdateServerRequeteDto } from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { GetServerForUser } from './dto/get-ServerForUser2.dto';
+import { GetServerForUser, PostServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
@@ -30,10 +30,10 @@ export class ServersController {
   async addServer(
     @Body() addServerDto: AddServerRequeteDto,
     @Req() req: Request,
-  ) {
+  ): Promise<PostServerForUser> {
     const server = await this.serverService.addServer(addServerDto);
     const addUserDto: AddUserToServerRequeteDto = { serverId: server.id, };
-    this.serverService.addUserToServer(addUserDto, (req as any).user.id);
+    return this.serverService.addUserToServer(addUserDto, (req as any).user.id);
   }
 
   @Get()
