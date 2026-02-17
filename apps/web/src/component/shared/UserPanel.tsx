@@ -46,8 +46,8 @@ export default function UserPanel() {
             iconDisable={<HeadphoneOff size="22" />}
           />
 
-          <p className="p-1.5 cursor-pointer hover:bg-[rgb(77,56,100)] rounded-lg">
-            <Settings size={22} onClick={() => handleSettings(true)} />
+          <p className="p-1.5 cursor-pointer hover:bg-[rgb(77,56,100)] rounded-lg" onClick={() => handleSettings(true)}>
+            <Settings size={22} />
           </p>
         </div>
       </div>
