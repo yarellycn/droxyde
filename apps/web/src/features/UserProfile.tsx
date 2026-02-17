@@ -46,7 +46,6 @@ export default function UserProfile({ onClose }: UserProfileProps) {
         newEmail: email,
       });
       setIsEditing(false);
-      console.log("im trying to submit here bitch");
     } catch (error) {
       console.error("Error updating user", error);
     }

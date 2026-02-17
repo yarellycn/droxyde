@@ -2,7 +2,7 @@
 
 import { Resizable } from "re-resizable";
 import { Bell, CalendarClock, Hash, Megaphone, Pin, Plus, UserRoundPlus, Users } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import ContextMenu from "@/components/layout/ContextMenu";
 import ConfigChannel from "@/components/layout/ConfigChannel";
@@ -11,14 +11,12 @@ import { useRouter } from "next/navigation";
 import MessageList from "@/components/layout/MessageList";
 import ServerMenu from "@/components/layout/ServerMenu";
 import ServerProfile from "@/features/ServerProfile";
-import { io, Socket } from 'socket.io-client';
 import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
+import { socketJoin, socketSendMessage } from "@/services/socket";
+import { useChatSocket } from "@/features/hooks/useChatSocket";
 
 interface ChatMessage {
-  id: string;
-  idUser: string;
-  idChannel: string;
   message: string;
   createdAt: string;
 }
@@ -30,75 +28,75 @@ export default function Server() {
   const [currentServer, setCurrentServer] = useState<any>(null);
   const [channelList, setChannelList] = useState<any[]>([]);
   const [invite, setInvite] = useState("");
-  const [idChannel, setIdChannel] = useState("");
   const [message, setMessage] = useState<ChatMessage[]>([]);
   const [data, setData] = useState({ message: '' })
   const params = useParams();
   const router = useRouter();
   const [username, setUsername] = useState("");
-  const socketClient = useRef<Socket | null>(null);
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const [showServerProfile, setShowServerProfile] = useState(false);
+  const [roomChannel, setRoomChannel] = useState<string>("");
+  const [roomServer, setRoomServer] = useState<string>("");
 
-  const handleChannelConfig = () => {
-    setShowChannelConfig(!showChannelConfig);
-  };
+  // Mets à jour le join/leave des room au changement de roomChannel
+  useChatSocket(roomChannel, useCallback((msg: any) => {
+    if(msg.data.flag == "message") {
+      setMessage((prev) => [...prev, {message: msg.data.message, createdAt: msg.data.createdAt}]);
+    }
+  }, []));
 
-  const onSendNewChannel = (idChannel: any) => {
-    setChannelList((prev) => [...prev, {id: idChannel.id, name: idChannel.name, type: idChannel.type }]);
-  }
+  // Mets à jour le join/leave des room au changement de roomServer
+  useChatSocket(roomServer, useCallback((msg: any) => {
+    if(msg.data.flag == "channel_create") {
+      setChannelList((prev) => [...prev, {id: msg.data.id, name: msg.data.name, type: msg.data.type }]);
+    } else if(msg.data.flag == "channel_delete") {
+      setChannelList(prev => prev.filter(channel => channel.id !== msg.data.id));
+    }
+  }, []));
 
+  const handleChannelConfig = () => { setShowChannelConfig(!showChannelConfig); };
+  const handleShowInvite = (state: string) => setInvite(state);
   const handleOpenServer = (id: string) => router.push(`/server/${id}`);
   const handleDashboard = () => router.push(`/dashboard`);
 
-  const getSocket = () => {
-    if (!socketClient.current) {
-      socketClient.current = io('http://localhost:3001/chat', {
-        transports: ['websocket'],
-      });
-
-      socketClient.current.on('connect', () => {
-        console.log('🟢 Socket connecté', socketClient.current?.id);
-      });
-    }
-    return socketClient.current;
-  };
-
-  const handleSetIdChannel = async (channelId: string) => {
-    const socketClient = getSocket();
-
-    if (idChannel == channelId) {console.log("Vous êtes déjà dans le channel"); return;}
-    setIdChannel(channelId);
-    const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
-
-    setMessage(responseMessage.data);
-    socketClient.emit('joinRoom', channelId);
-  }
-
-  const handleShowInvite = (state: string) => setInvite(state);
-
-  const handleSetMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const socketClient = getSocket();
-
-    if (!idChannel) return;
-    const responseMessage = await axios.post(`http://localhost:3001/channels/${idChannel}/messages`, data, {
-      withCredentials: true,
-    });
-
-    socketClient.emit('chatToServer', {...responseMessage.data, room: idChannel});
-    setData({message: ""})
+  const handleCreateChannel = (newChannelRoom: any) => {
+    const channelContent = {id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type, flag: "channel_create" }
+    socketSendMessage(channelContent, roomServer);
   }
 
   const handleDeleteChannel = async (idChannel: string) => {
     await axios.delete(`http://localhost:3001/channels/${idChannel}`, {
       withCredentials: true,
+    })!;
+    socketSendMessage({id: idChannel, flag: "channel_delete"}, roomServer)
+  }
+
+  const handleJoinChannel = async (channelId: string) => {
+    setRoomChannel(channelId);
+    if (roomChannel == channelId) {console.log("Vous êtes déjà dans le channel"); return;}
+    const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
+    setMessage(responseMessage.data);
+  }
+
+const handleSendMessage = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!roomChannel) return;
+    const responseMessage = await axios.post(`http://localhost:3001/channels/${roomChannel}/messages`, data, {
+      withCredentials: true,
     });
-    console.log(channelList)
-    setChannelList(prev => prev.filter(channel => channel.id !== idChannel));    
+
+    const messageContent = {message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message"};
+    socketSendMessage(messageContent, roomChannel);
+    setData({message: ""})
   }
 
   useEffect(() => {
+
+    // Rejoint la room du serveur
+    // pour l'ajout et la suppresion de channel en socket
+    setRoomServer(String(id));
+    socketJoin(String(id))
+
     const fetcher = async () => {
       try {
         const resServer = await axios.get("http://localhost:3001/servers", {
@@ -123,26 +121,6 @@ export default function Server() {
       }
     };
     fetcher();
-
-    const socketClient = getSocket();
-
-    socketClient.on('chatToClient', (msg: any) => {
-      console.log('📩 Message reçu :', msg);
-      setMessage((prev) => [...prev, msg]);
-    });
-
-    socketClient.on('joinedRoom', (room: string) => {
-      console.log('✅ Room rejointe :', room);
-    });
-
-    socketClient.on('leftRoom', (room: string) => {
-      console.log('❌ Room quittée :', room);
-    });
-
-    return () => {
-      socketClient.off('joinedRoom');
-      socketClient.off('leftRoom');
-    };
   }, [id]);
 
   return (
@@ -229,8 +207,9 @@ export default function Server() {
 
               <div className="pt-2.5 flex-1 overflow-y-auto">
                 <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
-                  {channelList.map((channel: any) => (
+                  {channelList.map((channel: any, index) => (
                     <ContextMenu
+                        key={index}
                         className="flex w-full"
                         options={[
                           {
@@ -245,7 +224,7 @@ export default function Server() {
                       >
                       <li
                         key={channel.id}
-                        onClick={() => handleSetIdChannel(channel.id)}
+                        onClick={() => handleJoinChannel(channel.id)}
                         className="flex justify-between hover:bg-[#3e2550] pl-2 pr-2 rounded-lg cursor-pointer w-full"
                         onMouseEnter={() => handleShowInvite(channel.id)}
                         onMouseLeave={() => handleShowInvite("")}
@@ -307,7 +286,7 @@ export default function Server() {
           </div>
 
           <form
-            onSubmit={handleSetMessage}
+            onSubmit={handleSendMessage}
             className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] shrink-0"
           >
             <input
@@ -327,7 +306,7 @@ export default function Server() {
           <ConfigChannel
             idServer={id}
             handleChannelConfig={handleChannelConfig}
-            onSendNewChannel={onSendNewChannel}
+            handleCreateChannel={handleCreateChannel}
           />
         )}
         {showChannelConfig && (

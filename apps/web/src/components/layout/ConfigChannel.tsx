@@ -5,11 +5,11 @@ import { useState } from "react";
 export default function ConfigChannel({
   handleChannelConfig,
   idServer,
-  onSendNewChannel,
+  handleCreateChannel,
 }: {
   handleChannelConfig: any;
   idServer: string;
-  onSendNewChannel: any;
+  handleCreateChannel: any;
 }) {
   const [data, setData] = useState({
     name: "",
@@ -18,14 +18,13 @@ export default function ConfigChannel({
 
   const handleChannel = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log(idServer);
     const channelId = await axios.post(
       `http://localhost:3001/servers/${idServer}/channels`,
       data,
       { withCredentials: true },
     );
     handleChannelConfig();
-    onSendNewChannel(channelId.data);
+    handleCreateChannel(channelId.data);
   };
 
   return (

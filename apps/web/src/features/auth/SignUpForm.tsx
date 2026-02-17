@@ -14,8 +14,6 @@ const SignUpForm = () => {
 
   const { data: session } = authClient.useSession();
 
-  console.log(session);
-
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
 
