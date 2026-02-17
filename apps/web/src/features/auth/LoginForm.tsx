@@ -1,8 +1,8 @@
 "use client";
 
-import Button from "./shared/Button";
-import Input from "./shared/Input";
-import { authClient } from "../lib/auth-client";
+import Button from "../../components/ui/Button";
+import Input from "../../components/ui/Input";
+import { authClient } from "../../lib/auth-client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 

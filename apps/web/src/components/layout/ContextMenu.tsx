@@ -24,13 +24,11 @@ export default function ContextMenu({
   const handleContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    setMenu({ visible: true, x: e.clientX, y: e.clientY });
-  };
 
-  const handleClick = () => {
-    if (menu.visible) {
-      setMenu({ ...menu, visible: false });
-    }
+    const event = new CustomEvent("closeAllContextMenus");
+    window.dispatchEvent(event);
+
+    setMenu({ visible: true, x: e.clientX, y: e.clientY });
   };
 
   useEffect(() => {
@@ -44,12 +42,16 @@ export default function ContextMenu({
       }
     };
 
-    if (menu.visible) {
-      document.addEventListener("click", handleClickOutside);
-    }
+    const handleCloseAll = () => {
+      if (menu.visible) setMenu({ ...menu, visible: false });
+    };
+
+    document.addEventListener("click", handleClickOutside);
+    window.addEventListener("closeAllContextMenus", handleCloseAll);
 
     return () => {
       document.removeEventListener("click", handleClickOutside);
+      window.removeEventListener("closeAllContextMenus", handleCloseAll);
     };
   }, [menu.visible]);
 
@@ -58,7 +60,6 @@ export default function ContextMenu({
       <div
         ref={containerRef}
         onContextMenu={handleContextMenu}
-        onClick={handleClick}
         className={`h-full ${className}`}
       >
         {children}

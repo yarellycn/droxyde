@@ -1,11 +1,11 @@
 "use client";
 
 import { Headphones, HeadphoneOff, Settings, MicOff, Mic } from "lucide-react";
-import ButtonSwitch from "./ButtonSwitch";
+import ButtonSwitch from "../ui/ButtonSwitch";
 import { useEffect, useState } from "react";
 import Popup from "./Popup";
 import { authClient } from "@/lib/auth-client";
-import UserProfile from "../UserProfile";
+import UserProfile from "../../features/UserProfile";
 
 export default function UserPanel() {
   const [isSettingsActive, setIsSettingsActive] = useState(false);

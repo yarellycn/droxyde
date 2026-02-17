@@ -1,4 +1,4 @@
-import SignUpForm from "../../component/SignUpForm";
+import SignUpForm from "../../features/auth/SignUpForm";
 
 export default function RegisterPage() {
   return (

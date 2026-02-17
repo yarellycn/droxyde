@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Button from "./shared/Button";
+import Button from "../components/ui/Button";
 import { CirclePlus, Link2, Users } from "lucide-react";
 
 const Welcome = () => {
