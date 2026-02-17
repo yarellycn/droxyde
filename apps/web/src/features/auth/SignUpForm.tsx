@@ -1,7 +1,7 @@
 "use client";
 
 import { authClient } from "@/lib/auth-client";
-import Button from "./shared/Button";
+import Button from "../../components/ui/Button";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 

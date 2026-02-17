@@ -5,8 +5,8 @@ import { Plus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
-import UserPanel from "@/component/shared/UserPanel";
-import ActionServer from "@/component/shared/ActionServer";
+import UserPanel from "@/components/layout/UserPanel";
+import ActionServer from "@/components/layout/ActionServer";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");

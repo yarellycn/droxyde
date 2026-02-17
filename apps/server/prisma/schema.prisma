@@ -118,5 +118,5 @@ model Message {
   createdAt DateTime   @default(now())
 
   user      User       @relation(fields: [idUser], references: [id])
-  channel   Channel    @relation(fields: [idChannel], references: [id])
+  channel   Channel    @relation(fields: [idChannel], references: [id], onDelete: Cascade)
 }

@@ -5,9 +5,11 @@ import { useState } from "react";
 export default function ConfigChannel({
   handleChannelConfig,
   idServer,
+  onSendNewChannel,
 }: {
   handleChannelConfig: any;
   idServer: string;
+  onSendNewChannel: any;
 }) {
   const [data, setData] = useState({
     name: "",
@@ -17,13 +19,13 @@ export default function ConfigChannel({
   const handleChannel = async (e: React.FormEvent) => {
     e.preventDefault();
     console.log(idServer);
-    await axios.post(
+    const channelId = await axios.post(
       `http://localhost:3001/servers/${idServer}/channels`,
       data,
       { withCredentials: true },
     );
-
     handleChannelConfig();
+    onSendNewChannel(channelId.data);
   };
 
   return (
@@ -118,7 +120,6 @@ export default function ConfigChannel({
         />
       </div>
 
-      {/* ACTIONS */}
       <div className="flex justify-center text-[rgb(224,224,224)] mt-4 gap-2">
         <button
           type="button"

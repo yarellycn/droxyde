@@ -15,3 +15,9 @@ export class GetChannelsParamDto {
   @IsString()
   readonly serverId: string;
 }
+
+export class PostChannelsResponseDto {
+  id: string;
+  name: string;
+  type: Boolean;
+}
