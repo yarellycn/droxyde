@@ -11,23 +11,27 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  avatar        String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  servers       Server[]
-  messages      Message[]
+  id             String    @id
+  name           String
+  email          String
+  emailVerified  Boolean   @default(false)
+  avatar         String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  userIdentifier String?   @default("")
+  sessions       Session[]
+  accounts       Account[]
+  servers        Server[]
+  messages       Message[]
 
   username        String?
   displayUsername String?
 
+  image String?
+
   @@unique([email])
   @@unique([username])
+  @@unique([userIdentifier])
   @@map("user")
 }
 
@@ -80,21 +84,21 @@ model Verification {
 }
 
 model Server {
-  id         String     @id @default(cuid())
-  avatar     String?
-  name       String
-  createdAt  DateTime   @default(now())
+  id        String   @id @default(cuid())
+  avatar    String?
+  name      String
+  createdAt DateTime @default(now())
 
   channels   Channel[]
   categories Category[]
-  users       User[]
+  users      User[]
 }
 
 model Channel {
-  id         String     @id @default(cuid())
-  idServer   String
-  name       String
-  type       Boolean
+  id       String  @id @default(cuid())
+  idServer String
+  name     String
+  type     Boolean
 
   server     Server     @relation(fields: [idServer], references: [id])
   messages   Message[]
@@ -102,21 +106,21 @@ model Channel {
 }
 
 model Category {
-  id        String     @id @default(cuid())
-  idServer  String
-  name      String
+  id       String @id @default(cuid())
+  idServer String
+  name     String
 
-  server    Server     @relation(fields: [idServer], references: [id])
-  channels  Channel[]
+  server   Server    @relation(fields: [idServer], references: [id])
+  channels Channel[]
 }
 
 model Message {
-  id        String     @id @default(cuid())
+  id        String   @id @default(cuid())
   idUser    String
   idChannel String
   message   String
-  createdAt DateTime   @default(now())
+  createdAt DateTime @default(now())
 
-  user      User       @relation(fields: [idUser], references: [id])
-  channel   Channel    @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [idUser], references: [id])
+  channel Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
 }

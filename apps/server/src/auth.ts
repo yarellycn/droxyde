@@ -13,11 +13,18 @@ export const auth = betterAuth({
     enabled: true, 
   }, 
   user: {
-        changeEmail: {
-            enabled: true,
-            updateEmailWithoutVerification: true
-        }
+    changeEmail: {
+        enabled: true,
+        updateEmailWithoutVerification: true
     },
+    additionalFields: {
+      userIdentifier: {
+        type: "string",
+        required: false,
+        input: true,
+      }
+    }
+  },
   plugins: [ 
     username() 
   ],

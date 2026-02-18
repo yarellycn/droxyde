@@ -14,6 +14,11 @@ const SignUpForm = () => {
 
   const { data: session } = authClient.useSession();
 
+  const getIdentifier = () => {
+    const random = Math.floor(Math.random() * 10000);
+    return random.toString().padStart(4, "0");
+  }
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -32,6 +37,7 @@ const SignUpForm = () => {
       password,
       name: username,
       username,
+      userIdentifier: `${username}#${getIdentifier()}`,
     });
 
     if (error) {
@@ -56,7 +62,7 @@ const SignUpForm = () => {
             placeholder="Ex: SkyGamer, Lina_Art, Max42"
             onChange={(e) => setUsername(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          ></input>
+          />
         </label>
       </div>
       <div className="w-full uppercase">
@@ -69,7 +75,7 @@ const SignUpForm = () => {
             type="email"
             onChange={(e) => setEmail(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          ></input>
+          />
         </label>
       </div>
       <div className="w-full uppercase">
@@ -82,7 +88,7 @@ const SignUpForm = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          ></input>
+          />
         </label>
       </div>
       <div className="w-full uppercase">
@@ -95,7 +101,7 @@ const SignUpForm = () => {
             value={passwordConfim}
             onChange={(e) => setPasswordConfim(e.target.value)}
             className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          ></input>
+          />
         </label>
       </div>
       <Button type="submit">S&apos;inscrire</Button>
