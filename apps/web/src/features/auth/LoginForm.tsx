@@ -10,6 +10,8 @@ const LoginForm = () => {
   const router = useRouter();
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+
 
   const validateEmail = (email: string) => {
     return String(email)
@@ -72,9 +74,17 @@ const LoginForm = () => {
           <br />
           <Input
             onChange={(e) => setPassword(e.target.value)}
-            type="text"
+            type={showPassword ? "text" : "password"}
             placeholder="8 caractères minimum"
           />
+        </label>
+        <label className="pl-5 mt-2 flex items-center gap-2 text-sm normal-case">
+          <input
+            type="checkbox"
+            checked={showPassword}
+            onChange={(e) => setShowPassword(e.target.checked)}
+          />
+          Afficher le mot de passe
         </label>
       </div>
       <Button type="submit">Se connecter</Button>
