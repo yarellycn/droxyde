@@ -46,7 +46,6 @@ const SignUpForm = () => {
     }
 
     router.push("/dashboard");
-    console.log("User created:", data);
   };
 
   return (
