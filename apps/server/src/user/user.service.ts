@@ -32,6 +32,7 @@ export class UserService {
         email: true,
         createdAt: true,
         updatedAt: true,
+        userIdentifier: true,
       },
     });
 

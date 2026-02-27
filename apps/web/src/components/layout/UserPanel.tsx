@@ -1,38 +1,53 @@
 "use client";
 
 import { Headphones, HeadphoneOff, Settings, MicOff, Mic } from "lucide-react";
-import ButtonSwitch from "../ui/ButtonSwitch";
 import { useEffect, useState } from "react";
-import Popup from "./Popup";
-import { authClient } from "@/lib/auth-client";
 import UserProfile from "../../features/UserProfile";
+import ButtonSwitch from "../ui/ButtonSwitch";
+import Popup from "./Popup";
+import axios from "axios";
 
 export default function UserPanel() {
   const [isSettingsActive, setIsSettingsActive] = useState(false);
   const [username, setUsername] = useState("");
-  const { data: session } = authClient.useSession();
+  const [hiddenState, setHiddenState] = useState(false);
+  const [identifier, setIdentifier] = useState("");
 
   useEffect(() => {
-    if (session?.user) {
-      setUsername(session.user.username || "");
+    const fetcher = async () => {
+
+      // Récupération des informations de l'utilisateur
+      const res = await axios.get("http://localhost:3001/me", { withCredentials: true });
+      setUsername(res.data.name);
+      setIdentifier(res.data.userIdentifier)
     }
-  }, [session]);
+    
+    fetcher();
+  }, []);
 
   const handleSettings = (state: boolean) => {
     setIsSettingsActive(state);
   };
   return (
     <>
-      <div className="flex items-center gap-4 pl-1 pr-1 bg-(--container-background) h-14 text-[14px] rounded-md">
+      <div 
+        className="flex items-center gap-4 pl-1 pr-1 bg-(--container-background) h-14 text-[14px] rounded-md"
+        onMouseEnter={() => setHiddenState(true)}
+        onMouseLeave={() => setHiddenState(false)}
+      >
         <div className="flex items-center gap-2 w-full hover:bg-[rgb(77,56,100)] rounded-lg p-1 cursor-pointer">
           <span className="w-8 h-8 aspect-square rounded-full bg-red-500"></span>
           <div className="flex flex-col">
             <h1 className="text-[rgb(251,251,251)] text-[16px] font-medium">
               {username}
             </h1>
-            <span className="text-[rgb(167,168,177)] text-[12px]">
-              Invisible
-            </span>
+            <div className="flex flex-col h-4 overflow-hidden text-[rgb(167,168,177)] text-[14px]">
+              {hiddenState ?
+                <span>{identifier}</span>
+              :
+                <span>Invisible</span>
+              }
+            </div>
           </div>
         </div>
 
