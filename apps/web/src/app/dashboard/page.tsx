@@ -165,7 +165,7 @@ export default function DashboardPage() {
                   .filter((item: any) => item.accept)
                   .map((frd: any, index: number) => (
                     <li key={index}>
-                      <User name={frd.name} />
+                      <User name={frd.sender.name} />
                     </li>
                   ))
                 }
