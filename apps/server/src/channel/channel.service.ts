@@ -41,7 +41,7 @@ export class ChannelService {
         messages: {
           select: {
             id: true,
-            idUser: true,
+            userId: true,
             message: true
           },
         },
@@ -60,7 +60,7 @@ export class ChannelService {
         messages: {
           select: {
             id: true,
-            idUser: true,
+            userId: true,
             message: true
           },
         },
