@@ -14,7 +14,7 @@ export class MessageService {
     return await this.prisma.message.create({
       data: {
         id: uuidv4(),
-        idUser: userId,
+        userId: userId,
         idChannel: channelId,
         message: body.message,
       },
@@ -27,7 +27,7 @@ export class MessageService {
       where: { idChannel: id },
       select: {
         id: true,
-        idUser: true,
+        userId: true,
         message: true,
         createdAt: true
       },
