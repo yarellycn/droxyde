@@ -1,34 +1,101 @@
 "use client";
 
 import { Resizable } from "re-resizable";
-import { Plus, Users } from "lucide-react";
-import { useEffect, useState } from "react";
-import axios from "axios";
+import { Check, Plus, Users, X } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
+import User from "@/components/layout/User";
+import { socketJoin, socketSendNotify } from "@/services/socket";
+import { useNotifySocket } from "@/features/hooks/useNotifySocket";
+import axios from "axios";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
   const [serverList, setServerList] = useState([]);
+  const [navbar, setNavbar] = useState("online");
+  const [identifier, setIdentifier] = useState("");
+  const [friend, setFriend] = useState<any>([]);
+  const [userId, setUserId] = useState('');
+  const [countNotify, setCountNotify] = useState(0);
   const router = useRouter();
 
-  const handleOpenServer = (id: string) => {
-    router.push(`/server/${id}`);
-  };
+  // Ecoute les notifications :
+  // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
+  // - friend_accept ajoute le receveur dans la liste d'ami du sender
+  useNotifySocket(userId, useCallback( async (msg: any) => {
+    if(msg.flag === "friend_request") {
+      setCountNotify(countNotify+1);
+      const res = await axios.get(`http://localhost:3001/users/${msg.data.senderId}`, { withCredentials: true })
+      setFriend((prev: any) => [...prev, {accept: false, name: res.data.name, senderId: msg.data.senderId}])
+    } else if(msg.flag === "friend_accept") {
+      const res = await axios.get(`http://localhost:3001/users/${msg.data.senderId}`, { withCredentials: true })
+      setFriend((prev: any) => [...prev, {accept: true, name: res.data.name, senderId: msg.data.senderId}])
+    }
+  }, []));
+
+  // Ajoute le sender dans une liste d'attente du receveur
+  // Une fois ajouté, on récupère l'id du receveur et on lui envoie une notification
+  const handleFriendRequest = async (e: Event) => {
+    e.preventDefault();
+    const result = await axios.post("http://localhost:3001/users/send", { identifier: encodeURIComponent(identifier) }, { withCredentials: true })
+    setIdentifier("");
+    socketSendNotify("friend_request", result.data.userId, result.data);
+  }
+
+  const handleFriendAccept = async (e: React.MouseEvent<HTMLButtonElement>, senderId: string, accept: boolean) => {
+    e.preventDefault();
+    // Ajout du sender et du receveur dans les liste d'amis respectives
+    // Suppression de la notification lié à la demande
+    await axios.post("http://localhost:3001/users/response", { senderId: senderId, accept: accept }, { withCredentials: true })
+    await axios.delete(`http://localhost:3001/notify/${userId}`, { withCredentials: true });
+    setCountNotify(countNotify-1);
+    socketSendNotify("friend_accept", senderId, {senderId: userId});  
+    
+    setFriend((prev: any) =>
+      prev.map((friend: any) =>
+        friend.senderId === senderId
+          ? { ...friend, accept: true }
+          : friend
+      )
+    );
+  }
 
   useEffect(() => {
-    const fetcher = async () => {
+    const fetcherServer = async () => {
+
+      // Charger la liste des serveurs de l'utilisateur
       try {
-        const res = await axios.get("http://localhost:3001/servers", {
-          withCredentials: true,
-        });
+        const res = await axios.get("http://localhost:3001/servers", { withCredentials: true });
         setServerList(res.data);
       } catch (error) {
         console.error("Erreur lors de la récupération des serveurs:", error);
       }
+
+      // Charger la liste d'ami
+      try {
+        const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
+        setFriend(friendList.data.friends);
+      } catch (error) {
+        console.error("Erreur lors de la récupération de la liste d'ami:", error);
+      }
+
+      // Charger le nombre de notification de demande d'amis
+      try {
+        const res = await axios.get("http://localhost:3001/notify/type/friend_request", { withCredentials: true })
+        setCountNotify(res.data.length);
+      } catch (error) {
+        console.error("Erreur lors de la récupération des notifications:", error);
+      }
+      
+      // Récupération des informations de l'utilisateur
+      const res = await axios.get("http://localhost:3001/me", { withCredentials: true });
+      socketJoin(res.data.id);
+      setUserId(res.data.id);
     };
-    fetcher();
+  
+    fetcherServer();
   }, []);
 
   return (
@@ -61,7 +128,7 @@ export default function DashboardPage() {
             </li>
             {serverList.map((item: any, index) => (
               <li key={item.id} className={index === 0 ? "mt-3" : ""}>
-                <button onClick={() => handleOpenServer(item.id)}>
+                <button onClick={() => router.push(`/server/${item.id}`)}>
                   <img
                     src="/logo.png"
                     className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
@@ -89,10 +156,20 @@ export default function DashboardPage() {
                 <Users size="22" /> Amis
               </button>
             </div>
-            <div className="pl-3 pt-2.5">
-              <h2 className="flex items-center justify-between text-[rgb(224,224,224)] text-[20px]">
+            <div className="flex flex-col pt-2.5">
+              <h2 className="flex items-center pl-3 justify-between text-[rgb(224,224,224)] text-[20px]">
                 Messages privés <Plus size="18" />
               </h2>
+              <ul>
+                {friend
+                  .filter((item: any) => item.accept)
+                  .map((frd: any, index: number) => (
+                    <li key={index}>
+                      <User name={frd.name} />
+                    </li>
+                  ))
+                }
+              </ul>
             </div>
           </div>
           <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2">
@@ -104,28 +181,89 @@ export default function DashboardPage() {
             <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
               <Users size="22" /> Amis
             </div>
-            <button className="text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl">
+            <button
+              onClick={() => setNavbar("online")}
+              className={`text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] ${navbar == "online" && "bg-[#754694]"} cursor-pointer pl-3 pr-3 rounded-xl`}
+            >
               En ligne
             </button>
             <button className="text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl">
               Tous
             </button>
-            <button
-              className="text-[22px] gap-2 text-white hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl"
-              style={{ backgroundColor: "hsl(232.941 calc(1*46.667%) 50% /1)" }}
-            >
-              Ajouter
-            </button>
+            <div className="relative">
+              {countNotify > 0 &&
+                <span className="flex items-center justify-center text-white text-[14px] font-medium w-4 h-4 rounded-full bg-red-700 absolute right-0">{countNotify}</span>
+              }
+              <button
+                onClick={() => setNavbar("add")}
+                className={`text-[22px] h-full gap-2 text-white bg-[rgb(68,82,187)] hover:bg-[#4f5dce] font-medium ${navbar == "add" && "bg-[rgb(68,82,187,.3)] text-[rgb(93,112,255)]"} cursor-pointer pl-3 pr-3 rounded-xl`}
+              >
+                Ajouter
+              </button>
+            </div>
           </div>
           <div className="h-15 pb-2.5">
-            <input
-              className="bg-[#2f1c3d] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-              placeholder="Recherche"
-            />
-            <p className="text-[22px] text-white mt-6">En ligne - 24</p>
+            {navbar == "online" ?
+              <>
+                <input
+                  className="bg-[#2f1c3d] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
+                  placeholder="Recherche"
+                />
+                <p className="text-[22px] text-white mt-6">En ligne - 24</p>
+              </>
+            : navbar == "add" &&
+              <>
+                <h1 className="font-medium text-3xl text-white mt-4">Ajouter</h1>
+                <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>
+                <form onSubmit={(e: any) => handleFriendRequest(e)}>
+                  <input
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    value={identifier}
+                    className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
+                    placeholder="Tu peux ajouter des amis grâce à leurs noms d'utilisateur Droxyde."
+                  />
+                </form>
+                <ul className="flex flex-col gap-4">
+                  {friend
+                    .filter((item: any) => !item.accept)
+                    .map((frd: any, index: number) => (
+                      <li key={index} className="flex items-center gap-2 w-full hover:bg-[rgb(67,48,87)] rounded-lg p-1">
+                        <span className="w-8 h-8 aspect-square rounded-full bg-red-500"></span>
+                        <div className="flex items-center justify-between w-full">
+                          <div className="flex flex-col">
+                            <h1 className="text-[rgb(251,251,251)] text-[16px] font-medium">
+                              {frd.name}
+                            </h1>
+                            <span className="text-[rgb(167,168,177)] text-[12px]">
+                              Invisible
+                            </span>
+                          </div>
+                          <form className="flex gap-4">
+                            <button
+                              type="button"
+                              className="flex items-center justify-center cursor-pointer text-[rgb(13,199,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
+                              onClick={(e) => handleFriendAccept(e, frd.senderId, true)}
+                            >
+                              <Check size="16" />
+                            </button>
+                            <button 
+                              type="button"
+                              className="flex items-center justify-center cursor-pointer text-[rgb(199,0,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
+                              onClick={(e) => handleFriendAccept(e, frd.senderId, false)}
+                            >
+                              <X size="16" />
+                            </button>
+                          </form>
+                        </div>
+                      </li>
+                    ))
+                  }
+                </ul>
+              </>
+            }
           </div>
-          <div></div>
         </div>
+
         <div className="bg-[#45295b] w-86 h-full"></div>
       </div>
     </div>
