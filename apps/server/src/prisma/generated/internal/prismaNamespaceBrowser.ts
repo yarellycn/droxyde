@@ -57,8 +57,10 @@ export const ModelName = {
   Verification: 'Verification',
   Server: 'Server',
   Channel: 'Channel',
+  Friend: 'Friend',
   Category: 'Category',
-  Message: 'Message'
+  Message: 'Message',
+  Notified: 'Notified'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -159,6 +161,16 @@ export const ChannelScalarFieldEnum = {
 export type ChannelScalarFieldEnum = (typeof ChannelScalarFieldEnum)[keyof typeof ChannelScalarFieldEnum]
 
 
+export const FriendScalarFieldEnum = {
+  id: 'id',
+  accept: 'accept',
+  senderId: 'senderId',
+  userId: 'userId'
+} as const
+
+export type FriendScalarFieldEnum = (typeof FriendScalarFieldEnum)[keyof typeof FriendScalarFieldEnum]
+
+
 export const CategoryScalarFieldEnum = {
   id: 'id',
   idServer: 'idServer',
@@ -170,13 +182,23 @@ export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typ
 
 export const MessageScalarFieldEnum = {
   id: 'id',
-  idUser: 'idUser',
+  userId: 'userId',
   idChannel: 'idChannel',
   message: 'message',
   createdAt: 'createdAt'
 } as const
 
 export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const NotifiedScalarFieldEnum = {
+  id: 'id',
+  notificationId: 'notificationId',
+  userId: 'userId',
+  type: 'type'
+} as const
+
+export type NotifiedScalarFieldEnum = (typeof NotifiedScalarFieldEnum)[keyof typeof NotifiedScalarFieldEnum]
 
 
 export const SortOrder = {

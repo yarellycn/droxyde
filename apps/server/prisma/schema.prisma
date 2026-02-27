@@ -23,6 +23,10 @@ model User {
   accounts       Account[]
   servers        Server[]
   messages       Message[]
+  notified       Notified[]
+  
+  sentRequests     Friend[] @relation("FriendSender")
+  receivedRequests Friend[] @relation("FriendReceiver")
 
   username        String?
   displayUsername String?
@@ -105,6 +109,20 @@ model Channel {
   categories Category[]
 }
 
+model Friend {
+  id       String @id @default(cuid())
+  accept   Boolean @default(false)
+
+  senderId String
+  userId   String
+
+  sender   User @relation("FriendSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendReceiver", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@unique([senderId, userId])
+}
+
 model Category {
   id       String @id @default(cuid())
   idServer String
@@ -116,11 +134,21 @@ model Category {
 
 model Message {
   id        String   @id @default(cuid())
-  idUser    String
+  userId    String
   idChannel String
   message   String
   createdAt DateTime @default(now())
 
-  user    User    @relation(fields: [idUser], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
   channel Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+}
+
+model Notified {
+  id      String @id @default(cuid())
+  notificationId  String
+  userId          String
+  type            String
+
+  user    User    @relation(fields: [userId], references: [id])
+  @@index([userId])
 }

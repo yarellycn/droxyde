@@ -48,6 +48,11 @@ export type Server = Prisma.ServerModel
  */
 export type Channel = Prisma.ChannelModel
 /**
+ * Model Friend
+ * 
+ */
+export type Friend = Prisma.FriendModel
+/**
  * Model Category
  * 
  */
@@ -57,3 +62,8 @@ export type Category = Prisma.CategoryModel
  * 
  */
 export type Message = Prisma.MessageModel
+/**
+ * Model Notified
+ * 
+ */
+export type Notified = Prisma.NotifiedModel
