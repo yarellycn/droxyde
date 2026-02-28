@@ -67,3 +67,8 @@ export type Message = Prisma.MessageModel
  * 
  */
 export type Notified = Prisma.NotifiedModel
+/**
+ * Model PrivateMessage
+ * 
+ */
+export type PrivateMessage = Prisma.PrivateMessageModel

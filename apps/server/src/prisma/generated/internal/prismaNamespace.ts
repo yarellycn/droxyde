@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.4.1
- * Query Engine version: 55ae170b1ced7fc6ed07a15f110549408c501bb3
+ * Prisma Client JS version: 7.4.2
+ * Query Engine version: 94a226be1cf2967af2541cca5529f0f7ba866919
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.4.1",
-  engine: "55ae170b1ced7fc6ed07a15f110549408c501bb3"
+  client: "7.4.2",
+  engine: "94a226be1cf2967af2541cca5529f0f7ba866919"
 }
 
 /**
@@ -393,7 +393,8 @@ export const ModelName = {
   Friend: 'Friend',
   Category: 'Category',
   Message: 'Message',
-  Notified: 'Notified'
+  Notified: 'Notified',
+  PrivateMessage: 'PrivateMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -409,7 +410,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "server" | "channel" | "friend" | "category" | "message" | "notified"
+    modelProps: "user" | "session" | "account" | "verification" | "server" | "channel" | "friend" | "category" | "message" | "notified" | "privateMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1153,6 +1154,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PrivateMessage: {
+      payload: Prisma.$PrivateMessagePayload<ExtArgs>
+      fields: Prisma.PrivateMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PrivateMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PrivateMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.PrivateMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PrivateMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>
+        }
+        findMany: {
+          args: Prisma.PrivateMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>[]
+        }
+        create: {
+          args: Prisma.PrivateMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>
+        }
+        createMany: {
+          args: Prisma.PrivateMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PrivateMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.PrivateMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>
+        }
+        update: {
+          args: Prisma.PrivateMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.PrivateMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PrivateMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PrivateMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.PrivateMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PrivateMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.PrivateMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePrivateMessage>
+        }
+        groupBy: {
+          args: Prisma.PrivateMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrivateMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PrivateMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PrivateMessageCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1312,6 +1387,18 @@ export const NotifiedScalarFieldEnum = {
 } as const
 
 export type NotifiedScalarFieldEnum = (typeof NotifiedScalarFieldEnum)[keyof typeof NotifiedScalarFieldEnum]
+
+
+export const PrivateMessageScalarFieldEnum = {
+  id: 'id',
+  firstUserId: 'firstUserId',
+  secondUserId: 'secondUserId',
+  message: 'message',
+  name: 'name',
+  createdAt: 'createdAt'
+} as const
+
+export type PrivateMessageScalarFieldEnum = (typeof PrivateMessageScalarFieldEnum)[keyof typeof PrivateMessageScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1497,6 +1584,7 @@ export type GlobalOmitConfig = {
   category?: Prisma.CategoryOmit
   message?: Prisma.MessageOmit
   notified?: Prisma.NotifiedOmit
+  privateMessage?: Prisma.PrivateMessageOmit
 }
 
 /* Types for Logging */

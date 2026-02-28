@@ -60,7 +60,8 @@ export const ModelName = {
   Friend: 'Friend',
   Category: 'Category',
   Message: 'Message',
-  Notified: 'Notified'
+  Notified: 'Notified',
+  PrivateMessage: 'PrivateMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -199,6 +200,18 @@ export const NotifiedScalarFieldEnum = {
 } as const
 
 export type NotifiedScalarFieldEnum = (typeof NotifiedScalarFieldEnum)[keyof typeof NotifiedScalarFieldEnum]
+
+
+export const PrivateMessageScalarFieldEnum = {
+  id: 'id',
+  firstUserId: 'firstUserId',
+  secondUserId: 'secondUserId',
+  message: 'message',
+  name: 'name',
+  createdAt: 'createdAt'
+} as const
+
+export type PrivateMessageScalarFieldEnum = (typeof PrivateMessageScalarFieldEnum)[keyof typeof PrivateMessageScalarFieldEnum]
 
 
 export const SortOrder = {

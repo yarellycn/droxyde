@@ -152,3 +152,12 @@ model Notified {
   user    User    @relation(fields: [userId], references: [id])
   @@index([userId])
 }
+
+model PrivateMessage {
+  id        String   @id @default(cuid())
+  firstUserId  String
+  secondUserId String
+  message      String
+  name         String
+  createdAt DateTime @default(now())
+}
