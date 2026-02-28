@@ -284,7 +284,6 @@ const handleSendMessage = async (e: React.FormEvent) => {
               ))}
             </ul>
           </div>
-
           <form
             onSubmit={handleSendMessage}
             className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] shrink-0"
