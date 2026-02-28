@@ -7,9 +7,11 @@ import { useRouter } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
 import User from "@/components/layout/User";
-import { socketJoin, socketSendNotify } from "@/services/socket";
+import { socketJoin, socketSendMessage, socketSendNotify } from "@/services/socket";
 import { useNotifySocket } from "@/features/hooks/useNotifySocket";
 import axios from "axios";
+import MessageList from "@/components/layout/MessageList";
+import { useChatSocket } from "@/features/hooks/useChatSocket";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -18,7 +20,11 @@ export default function DashboardPage() {
   const [identifier, setIdentifier] = useState("");
   const [friend, setFriend] = useState<any>([]);
   const [userId, setUserId] = useState('');
+  const [userInfo, setUserInfo] = useState<any>([])
   const [countNotify, setCountNotify] = useState(0);
+  const [privateMessage, setPrivateMessage] = useState<any>([]);
+  const [userMessage, setUserMessage] = useState("");
+  const [receiverId, setReceiverId] = useState("");
   const router = useRouter();
 
   // Ecoute les notifications :
@@ -27,12 +33,21 @@ export default function DashboardPage() {
   useNotifySocket(userId, useCallback( async (msg: any) => {
     if(msg.flag === "friend_request") {
       setCountNotify(countNotify+1);
-      const res = await axios.get(`http://localhost:3001/users/${msg.data.senderId}`, { withCredentials: true })
-      setFriend((prev: any) => [...prev, {accept: false, name: res.data.name, senderId: msg.data.senderId}])
+      const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
+      setFriend(friendList.data.friends);
     } else if(msg.flag === "friend_accept") {
-      const res = await axios.get(`http://localhost:3001/users/${msg.data.senderId}`, { withCredentials: true })
-      setFriend((prev: any) => [...prev, {accept: true, name: res.data.name, senderId: msg.data.senderId}])
+      const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
+      setFriend(friendList.data.friends);
     }
+    // if(msg.flag === 'friend_request' || 'friend_accept') {
+    //   const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
+    //   setFriend(friendList.data.friends);
+    // }
+  }, []));
+
+  // Mets à jour le join/leave des room au changement de userId
+  useChatSocket(userId, useCallback((msg: any) => {
+    setPrivateMessage((prev: any) => [...prev, msg.data]);
   }, []));
 
   // Ajoute le sender dans une liste d'attente du receveur
@@ -41,25 +56,36 @@ export default function DashboardPage() {
     e.preventDefault();
     const result = await axios.post("http://localhost:3001/users/send", { identifier: encodeURIComponent(identifier) }, { withCredentials: true })
     setIdentifier("");
-    socketSendNotify("friend_request", result.data.userId, result.data);
+    socketSendNotify("friend_request", result.data.userId);
   }
 
   const handleFriendAccept = async (e: React.MouseEvent<HTMLButtonElement>, senderId: string, accept: boolean) => {
     e.preventDefault();
     // Ajout du sender et du receveur dans les liste d'amis respectives
     // Suppression de la notification lié à la demande
+    console.log(senderId, accept)
     await axios.post("http://localhost:3001/users/response", { senderId: senderId, accept: accept }, { withCredentials: true })
     await axios.delete(`http://localhost:3001/notify/${userId}`, { withCredentials: true });
     setCountNotify(countNotify-1);
-    socketSendNotify("friend_accept", senderId, {senderId: userId});  
-    
-    setFriend((prev: any) =>
-      prev.map((friend: any) =>
-        friend.senderId === senderId
-          ? { ...friend, accept: true }
-          : friend
-      )
-    );
+    socketSendNotify("friend_accept", senderId);
+    socketSendNotify("friend_accept", userId);
+  }
+
+  // Afficher la discussion avec un utilisateur
+  const handleUserDiscussion = async (frd: any) => {
+    console.log(frd.sender.id)
+    const res = await axios.get(`http://localhost:3001/messages/private/${frd.sender.id}`, { withCredentials: true });
+    setPrivateMessage(res.data);
+    setReceiverId(frd.sender.id);
+    setNavbar("discussion");
+  }
+
+  const handleSendPrivateMessage = async (e: Event) => {
+    e.preventDefault();
+    const userData = await axios.post("http://localhost:3001/messages/private", {receiverId: receiverId, message: userMessage, name: userInfo.name}, { withCredentials: true })
+    setPrivateMessage((prev: any) => [...prev, userData.data]);
+    socketSendMessage(userData.data, receiverId);
+    setUserMessage("");
   }
 
   useEffect(() => {
@@ -91,6 +117,7 @@ export default function DashboardPage() {
       
       // Récupération des informations de l'utilisateur
       const res = await axios.get("http://localhost:3001/me", { withCredentials: true });
+      setUserInfo(res.data);
       socketJoin(res.data.id);
       setUserId(res.data.id);
     };
@@ -164,7 +191,7 @@ export default function DashboardPage() {
                 {friend
                   .filter((item: any) => item.accept)
                   .map((frd: any, index: number) => (
-                    <li key={index}>
+                    <li key={index} onClick={() => handleUserDiscussion(frd)}>
                       <User name={frd.sender.name} />
                     </li>
                   ))
@@ -202,16 +229,16 @@ export default function DashboardPage() {
               </button>
             </div>
           </div>
-          <div className="h-15 pb-2.5">
+          <div className="relative h-[83vh] pb-2.5">
             {navbar == "online" ?
               <>
                 <input
-                  className="bg-[#2f1c3d] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
+                  className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
                   placeholder="Recherche"
                 />
                 <p className="text-[22px] text-white mt-6">En ligne - 24</p>
               </>
-            : navbar == "add" &&
+            : navbar == "add" ?
               <>
                 <h1 className="font-medium text-3xl text-white mt-4">Ajouter</h1>
                 <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>
@@ -232,7 +259,7 @@ export default function DashboardPage() {
                         <div className="flex items-center justify-between w-full">
                           <div className="flex flex-col">
                             <h1 className="text-[rgb(251,251,251)] text-[16px] font-medium">
-                              {frd.name}
+                              {frd.sender.name}
                             </h1>
                             <span className="text-[rgb(167,168,177)] text-[12px]">
                               Invisible
@@ -242,14 +269,14 @@ export default function DashboardPage() {
                             <button
                               type="button"
                               className="flex items-center justify-center cursor-pointer text-[rgb(13,199,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
-                              onClick={(e) => handleFriendAccept(e, frd.senderId, true)}
+                              onClick={(e) => handleFriendAccept(e, frd.sender.id, true)}
                             >
                               <Check size="16" />
                             </button>
                             <button 
                               type="button"
                               className="flex items-center justify-center cursor-pointer text-[rgb(199,0,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
-                              onClick={(e) => handleFriendAccept(e, frd.senderId, false)}
+                              onClick={(e) => handleFriendAccept(e, frd.sender.senderId.id, false)}
                             >
                               <X size="16" />
                             </button>
@@ -258,6 +285,27 @@ export default function DashboardPage() {
                       </li>
                     ))
                   }
+                </ul>
+              </>
+            : navbar == "discussion" &&
+              <>
+                <form
+                  onSubmit={(e: any) => handleSendPrivateMessage(e)}
+                  className="absolute bottom-[-4%] w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
+                >
+                  <input
+                    onChange={(e: any) => setUserMessage(e.target.value)}
+                    value={userMessage}
+                    className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
+                    placeholder="Envoyer un message dans #general"
+                  />
+                </form>
+                <ul>
+                  {privateMessage.map((frd: any, index: number) => (
+                    <li key={index}>
+                      <MessageList message={frd.message} date={frd.createdAt} name={frd.name} />
+                    </li>
+                  ))}
                 </ul>
               </>
             }

@@ -52,7 +52,7 @@ export class UserService {
         sender: {
           select: {
             id: true,
-            name: true
+            name: true,
           }
         }
       }

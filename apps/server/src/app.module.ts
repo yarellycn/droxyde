@@ -17,11 +17,13 @@ import { CategoryService } from './category/category.service';
 import { ChatGateway } from './socket';
 import { NotifyController } from './notify/notify.controller';
 import { NotifyService } from './notify/notify.service';
+import { PrivateMessageController } from './privateMessage/privateMessage.controller';
+import { PrivateMessageService } from './privateMessage/privateMessage.service';
 
 @Module({
   imports: [AuthModule.forRoot({ auth })],
-  controllers: [AppController, NotifyController, UserController, UsersController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
-  providers: [AppService, NotifyService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
+  controllers: [AppController, PrivateMessageController, NotifyController, UserController, UsersController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
+  providers: [AppService, PrivateMessageService, NotifyService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
 })
 export class AppModule {}
 
