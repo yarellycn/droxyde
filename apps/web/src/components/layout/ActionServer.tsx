@@ -33,7 +33,7 @@ export default function ActionServer({
         withCredentials: true,
       });
       onClose();
-      router.push(`/server/${serverId}`)
+      router.push(`/server/${serverId.data.id}`)
     } catch (e) {
       console.log("Erreur", e);
     }

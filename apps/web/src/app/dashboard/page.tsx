@@ -31,18 +31,13 @@ export default function DashboardPage() {
   // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
   // - friend_accept ajoute le receveur dans la liste d'ami du sender
   useNotifySocket(userId, useCallback( async (msg: any) => {
-    if(msg.flag === "friend_request") {
-      setCountNotify(countNotify+1);
-      const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
-      setFriend(friendList.data.friends);
-    } else if(msg.flag === "friend_accept") {
+    if(msg.flag === 'friend_request' || 'friend_accept') {
+      if(msg.flag === "friend_request") {
+        setCountNotify(countNotify+1);
+      }
       const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
       setFriend(friendList.data.friends);
     }
-    // if(msg.flag === 'friend_request' || 'friend_accept') {
-    //   const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
-    //   setFriend(friendList.data.friends);
-    // }
   }, []));
 
   // Mets à jour le join/leave des room au changement de userId
@@ -63,10 +58,11 @@ export default function DashboardPage() {
     e.preventDefault();
     // Ajout du sender et du receveur dans les liste d'amis respectives
     // Suppression de la notification lié à la demande
-    console.log(senderId, accept)
     await axios.post("http://localhost:3001/users/response", { senderId: senderId, accept: accept }, { withCredentials: true })
     await axios.delete(`http://localhost:3001/notify/${userId}`, { withCredentials: true });
     setCountNotify(countNotify-1);
+
+    // Envoi des notifications aux sender et receiver
     socketSendNotify("friend_accept", senderId);
     socketSendNotify("friend_accept", userId);
   }
@@ -80,10 +76,15 @@ export default function DashboardPage() {
     setNavbar("discussion");
   }
 
+  // Envoi des messages privés
   const handleSendPrivateMessage = async (e: Event) => {
     e.preventDefault();
     const userData = await axios.post("http://localhost:3001/messages/private", {receiverId: receiverId, message: userMessage, name: userInfo.name}, { withCredentials: true })
+    
+    // Ajout du message dynamique au sender
     setPrivateMessage((prev: any) => [...prev, userData.data]);
+    
+    // Envoi du message au receiver avec le socket
     socketSendMessage(userData.data, receiverId);
     setUserMessage("");
   }
