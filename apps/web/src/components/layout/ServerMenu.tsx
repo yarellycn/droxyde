@@ -7,12 +7,14 @@ import { ConfigProvider, Dropdown, Space } from "antd";
 
 interface ServerMenuProps {
   serverName?: string;
-  onOpenProfile: () => void;
+  onOpenProfile?: () => void;
+  inviteLink?: () => void;
 }
 
 const ServerMenu: React.FC<ServerMenuProps> = ({
   serverName,
   onOpenProfile,
+  inviteLink,
 }) => {
   const items: MenuProps["items"] = [
     {
@@ -24,8 +26,13 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
       type: "divider",
     },
     {
-      label: "Supprimer serveur",
+      label: "Inviter sur le serveur",
       key: "1",
+      onClick: inviteLink,
+    },
+    {
+      label: "Supprimer le serveur",
+      key: "2",
       danger: true,
     },
   ];

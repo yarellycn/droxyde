@@ -15,6 +15,7 @@ import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
 import { socketJoin, socketSendMessage } from "@/services/socket";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
+import User from "@/components/layout/User";
 
 interface ChatMessage {
   message: string;
@@ -30,13 +31,14 @@ export default function Server() {
   const [invite, setInvite] = useState("");
   const [message, setMessage] = useState<ChatMessage[]>([]);
   const [data, setData] = useState({ message: '' })
-  const params = useParams();
-  const router = useRouter();
   const [username, setUsername] = useState("");
-  const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const [showServerProfile, setShowServerProfile] = useState(false);
   const [roomChannel, setRoomChannel] = useState<string>("");
   const [roomServer, setRoomServer] = useState<string>("");
+  const [userServer, setUserServer] = useState<any>([]);
+  const params = useParams();
+  const router = useRouter();
+  const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   // Mets à jour le join/leave des room au changement de roomChannel
   // Utilisation de flag personnalisé pour savoir quel code à executer
@@ -71,7 +73,7 @@ export default function Server() {
   const handleDeleteChannel = async (idChannel: string) => {
     await axios.delete(`http://localhost:3001/channels/${idChannel}`, {
       withCredentials: true,
-    })!;
+    });
     socketSendMessage({id: idChannel, flag: "channel_delete"}, roomServer)
   }
 
@@ -96,6 +98,11 @@ export default function Server() {
     setData({message: ""})
   }
 
+  const handleCopieInviteLink = async () => {
+    const link = await axios.get(`http://localhost:3001/invite/${id}`, { withCredentials: true });
+    navigator.clipboard.writeText(link.data);
+  }
+
   useEffect(() => {
 
     // Rejoint la room du serveur
@@ -105,6 +112,10 @@ export default function Server() {
 
     const fetcher = async () => {
       try {
+
+        const userToServer = await axios.get(`http://localhost:3001/servers/${id}`, { withCredentials: true });
+        setUserServer(userToServer.data.users);
+
         const resServer = await axios.get("http://localhost:3001/servers", {
           withCredentials: true,
         });
@@ -135,6 +146,7 @@ export default function Server() {
         <ServerMenu
           serverName={currentServer?.name}
           onOpenProfile={() => setShowServerProfile(true)}
+          inviteLink={handleCopieInviteLink}
         />
       </div>
       <div className="flex w-full flex-1">
@@ -305,7 +317,14 @@ export default function Server() {
           </form>
         </div>
 
-        <div className="bg-[#45295b] w-86 h-full"></div>
+        <ul className="bg-[#45295b] w-86 h-full">
+          {userServer.map((usr: any, index: number) => (
+              <li key={index}>
+                <User name={usr.name} />
+              </li>
+            ))
+          }
+        </ul>
 
         {showChannelConfig && id && (
           <ConfigChannel

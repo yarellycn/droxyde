@@ -33,7 +33,7 @@ export class ServersController {
   ): Promise<PostServerForUser> {
     const server = await this.serverService.addServer(addServerDto);
     const addUserDto: AddUserToServerRequeteDto = { serverId: server.id, };
-    return this.serverService.addUserToServer(addUserDto, (req as any).user.id);
+    return this.serverService.addUserToServer(addUserDto.serverId, (req as any).user.id);
   }
 
   @Get()
@@ -59,12 +59,13 @@ export class ServersController {
     this.serverService.deleteServer(params.id);
   }
 
-  @Post(':id/join')
+  @Get(':id/join')
   async addUserToServer(
-    @Param() addUserToServerRequeteDto: AddUserToServerRequeteDto,
+    @Param() params: AddUserToServerRequeteDto,
     @Req() req: Request,
   ) {
-    this.serverService.addUserToServer(addUserToServerRequeteDto, (req as any).user.id);
+    console.log(params.serverId, "\n", (req as any).user.id)
+    this.serverService.addUserToServer(params.serverId, (req as any).user.id);
   }
 
   @Post(':id/leave')

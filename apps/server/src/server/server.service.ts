@@ -88,9 +88,9 @@ export class ServerService {
   }
 
   // Ajouter un utilisateur à un serveur
-  async addUserToServer(addUserToServerRequeteDto: AddUserToServerRequeteDto, userId: string) {
+  async addUserToServer(serverId: string, userId: string) {
     return await this.prisma.server.update({
-      where: { id: addUserToServerRequeteDto.serverId },
+      where: { id: serverId },
       data: {
         users: {
           connect: { id: userId }
