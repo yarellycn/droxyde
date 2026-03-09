@@ -80,12 +80,12 @@ export type PrismaVersion = {
 }
 
 /**
- * Prisma Client JS version: 7.3.0
- * Query Engine version: 9d6ad21cbbceab97458517b147a6a09ff43aa735
+ * Prisma Client JS version: 7.4.2
+ * Query Engine version: 94a226be1cf2967af2541cca5529f0f7ba866919
  */
 export const prismaVersion: PrismaVersion = {
-  client: "7.3.0",
-  engine: "9d6ad21cbbceab97458517b147a6a09ff43aa735"
+  client: "7.4.2",
+  engine: "94a226be1cf2967af2541cca5529f0f7ba866919"
 }
 
 /**
@@ -394,7 +394,8 @@ export const ModelName = {
   Category: 'Category',
   Message: 'Message',
   Notified: 'Notified',
-  PrivateMessage: 'PrivateMessage'
+  PrivateMessage: 'PrivateMessage',
+  InviteLink: 'InviteLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -410,7 +411,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "account" | "verification" | "server" | "channel" | "friend" | "category" | "message" | "notified" | "privateMessage"
+    modelProps: "user" | "session" | "account" | "verification" | "server" | "channel" | "friend" | "category" | "message" | "notified" | "privateMessage" | "inviteLink"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1228,6 +1229,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    InviteLink: {
+      payload: Prisma.$InviteLinkPayload<ExtArgs>
+      fields: Prisma.InviteLinkFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.InviteLinkFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.InviteLinkFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>
+        }
+        findFirst: {
+          args: Prisma.InviteLinkFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.InviteLinkFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>
+        }
+        findMany: {
+          args: Prisma.InviteLinkFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>[]
+        }
+        create: {
+          args: Prisma.InviteLinkCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>
+        }
+        createMany: {
+          args: Prisma.InviteLinkCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.InviteLinkCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>[]
+        }
+        delete: {
+          args: Prisma.InviteLinkDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>
+        }
+        update: {
+          args: Prisma.InviteLinkUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>
+        }
+        deleteMany: {
+          args: Prisma.InviteLinkDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.InviteLinkUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.InviteLinkUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>[]
+        }
+        upsert: {
+          args: Prisma.InviteLinkUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$InviteLinkPayload>
+        }
+        aggregate: {
+          args: Prisma.InviteLinkAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateInviteLink>
+        }
+        groupBy: {
+          args: Prisma.InviteLinkGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InviteLinkGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.InviteLinkCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.InviteLinkCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1399,6 +1474,15 @@ export const PrivateMessageScalarFieldEnum = {
 } as const
 
 export type PrivateMessageScalarFieldEnum = (typeof PrivateMessageScalarFieldEnum)[keyof typeof PrivateMessageScalarFieldEnum]
+
+
+export const InviteLinkScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  link: 'link'
+} as const
+
+export type InviteLinkScalarFieldEnum = (typeof InviteLinkScalarFieldEnum)[keyof typeof InviteLinkScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1585,6 +1669,7 @@ export type GlobalOmitConfig = {
   message?: Prisma.MessageOmit
   notified?: Prisma.NotifiedOmit
   privateMessage?: Prisma.PrivateMessageOmit
+  inviteLink?: Prisma.InviteLinkOmit
 }
 
 /* Types for Logging */

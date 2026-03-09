@@ -161,3 +161,12 @@ model PrivateMessage {
   name         String
   createdAt DateTime @default(now())
 }
+
+model InviteLink {
+  id    String @id @default(cuid())
+  token String
+  link  String
+
+  @@unique([link])
+  @@unique([token])
+}
