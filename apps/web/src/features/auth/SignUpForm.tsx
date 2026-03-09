@@ -1,36 +1,46 @@
 "use client";
 
-import { authClient } from "@/lib/auth-client";
+import Link from "next/link";
+import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
+import PasswordStrengthBar from "react-password-strength-bar";
+import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { signUpSchema, SignUpValues } from "./schemas";
+import { Eye, EyeOff } from "lucide-react";
+
+const getIdentifier = () => {
+  const random = Math.floor(Math.random() * 10000);
+  return random.toString().padStart(4, "0");
+};
 
 const SignUpForm = () => {
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [passwordConfim, setPasswordConfim] = useState("");
   const router = useRouter();
+  const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
-  const { data: session } = authClient.useSession();
+  const {
+    register,
+    handleSubmit,
+    control,
+    formState: { errors, isSubmitting },
+  } = useForm<SignUpValues>({
+    resolver: zodResolver(signUpSchema),
+  });
 
-  const getIdentifier = () => {
-    const random = Math.floor(Math.random() * 10000);
-    return random.toString().padStart(4, "0");
-  }
+  // Observateur pour la barre de force du mot de passe
+  const password = useWatch({
+    control,
+    name: "password",
+    defaultValue: "",
+  });
 
-  const handleSignUp = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!username || !email || !password || !passwordConfim) {
-      console.error("Tous les champs sont requis");
-      return;
-    }
-
-    if (password !== passwordConfim) {
-      console.error("Les mots de passes ne sont pas identiques");
-      return;
-    }
+  const onSubmit = async (values: SignUpValues) => {
+    setServerError(null);
+    const { username, email, password } = values;
 
     const { data, error } = await authClient.signUp.email({
       email,
@@ -41,74 +51,83 @@ const SignUpForm = () => {
     });
 
     if (error) {
-      console.error("Erreur signup:", error);
+      setServerError(error.message || "Erreur lors de l'inscription");
       return;
     }
 
-    router.push("/dashboard");
+    if (data) {
+      router.push("/dashboard");
+    }
   };
 
   return (
     <form
-      onSubmit={handleSignUp}
-      className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-lg p-12 m-11 gap-4 text-(--text-color-light)"
+      onSubmit={handleSubmit(onSubmit)}
+      className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)"
     >
-      <div className="w-full uppercase">
-        <label className="pl-5 text-xl">
-          Nom d&apos;utilisateur
-          <br />
-          <input
-            placeholder="Ex: SkyGamer, Lina_Art, Max42"
-            onChange={(e) => setUsername(e.target.value)}
-            className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
+      <Input
+        label="Nom d'utilisateur"
+        placeholder="Ex: SkyGamer, Lina_Art, Max42"
+        error={errors.username?.message}
+        {...register("username")}
+      />
+
+      <Input
+        label="Adresse email"
+        type="email"
+        placeholder="exemple@email.com"
+        error={errors.email?.message}
+        {...register("email")}
+      />
+
+      <div className="w-full flex flex-col gap-1">
+        <Input
+          label="Mot de passe"
+          type={showPassword ? "text" : "password"}
+          placeholder="8 caractères minimum"
+          error={errors.password?.message}
+          rightElement={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              className="p-1 hover:bg-white/10 rounded-full transition-colors cursor-pointer text-(--text-color-light)"
+            >
+              {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+            </button>
+          }
+          {...register("password")}
+        />
+        <div className="pt-2">
+          <PasswordStrengthBar
+            password={password}
+            minLength={8}
+            scoreWords={["Très faible", "Faible", "Moyen", "Fort", "Très fort"]}
+            shortScoreWord="Mot de passe bidon..."
           />
-        </label>
+        </div>
       </div>
-      <div className="w-full uppercase">
-        <label className="pl-5 text-xl">
-          Adresse email
-          <br />
-          <input
-            placeholder="exemple@email.com"
-            value={email}
-            type="email"
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          />
-        </label>
-      </div>
-      <div className="w-full uppercase">
-        <label className="pl-5 text-xl">
-          Mot de passe
-          <br />
-          <input
-            placeholder="8 caractères minimum"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          />
-        </label>
-      </div>
-      <div className="w-full uppercase">
-        <label className="pl-5 text-xl">
-          Confirmer mot de passe
-          <br />
-          <input
-            placeholder="Rentre à nouveau ton mot de passe"
-            type="password"
-            value={passwordConfim}
-            onChange={(e) => setPasswordConfim(e.target.value)}
-            className="w-full h-11 rounded-lg pl-4 text-xl focus:outline-2 focus:outline-(--primary-button) text-(--text-color-light) bg-(--input-background) border-(--input-border)"
-          />
-        </label>
-      </div>
-      <Button type="submit">S&apos;inscrire</Button>
+
+      <Input
+        label="Confirmer mot de passe"
+        type="password"
+        placeholder="Rentre à nouveau ton mot de passe"
+        error={errors.passwordConfirm?.message}
+        {...register("passwordConfirm")}
+      />
+
+      {serverError && (
+        <p className="text-red-500 text-sm w-full pl-5">{serverError}</p>
+      )}
+
+      <Button type="submit" loading={isSubmitting}>
+        S&apos;inscrire
+      </Button>
+
       <p className="text-lg">
         Vous avez déjà un compte ?{" "}
-        <a href="/login" className="font-semibold hover:underline">
+        <Link href="/login" className="font-semibold hover:underline">
           Se connecter
-        </a>
+        </Link>
       </p>
     </form>
   );

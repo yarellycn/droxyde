@@ -5,13 +5,24 @@ import Input from "../../components/ui/Input";
 import { authClient } from "../../lib/auth-client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { loginSchema, LoginValues } from "./schemas";
+import Link from "next/link";
+import { Eye, EyeOff } from "lucide-react";
 
 const LoginForm = () => {
   const router = useRouter();
-  const [identifier, setIdentifier] = useState("");
-  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [serverError, setServerError] = useState<string | null>(null);
 
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginValues>({
+    resolver: zodResolver(loginSchema),
+  });
 
   const validateEmail = (email: string) => {
     return String(email)
@@ -21,78 +32,75 @@ const LoginForm = () => {
       );
   };
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const onSubmit = async (values: LoginValues) => {
+    setServerError(null);
+    const { identifier, password } = values;
+    const isEmail = !!validateEmail(identifier);
 
-    const isEmail: boolean = !!validateEmail(identifier);
+    const { data, error } = isEmail 
+      ? await authClient.signIn.email({
+          email: identifier,
+          password,
+          callbackURL: "/dashboard",
+        })
+      : await authClient.signIn.username({
+          username: identifier,
+          password,
+          callbackURL: "/dashboard",
+        });
 
-    if (isEmail) {
-      const { data, error } = await authClient.signIn.email({
-        email: identifier,
-        password,
-        callbackURL: "/dashboard",
-      });
-      if (error) {
-        console.error(error);
-      }
-    } else {
-      const { data, error } = await authClient.signIn.username({
-        username: identifier,
-        password,
-        callbackURL: "/dashboard",
-      });
+    if (error) {
+      setServerError(error.message || "Une erreur est survenue lors de la connexion");
+      return;
+    }
 
-      if (data && !error) {
-        router.push("/dashboard");
-      }
-
-      if (error) {
-        console.error(error);
-      }
+    if (data) {
+      router.push("/dashboard");
     }
   };
 
   return (
     <form
-      onSubmit={handleLogin}
+      onSubmit={handleSubmit(onSubmit)}
       className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)"
     >
-      <div className="w-full uppercase">
-        <label className="pl-5 text-xl">
-          Nom d&apos;utilisateur / adresse email
-          <br />
-          <Input
-            onChange={(e) => setIdentifier(e.target.value)}
-            type="text"
-            placeholder="Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com"
-          />
-        </label>
-      </div>
-      <div className="w-full uppercase">
-        <label className="pl-5 text-xl">
-          Mot de passe
-          <br />
-          <Input
-            onChange={(e) => setPassword(e.target.value)}
-            type={showPassword ? "text" : "password"}
-            placeholder="8 caractères minimum"
-          />
-        </label>
-        <label className="pl-5 mt-2 flex items-center gap-2 text-sm normal-case">
-          <input
-            type="checkbox"
-            checked={showPassword}
-            onChange={(e) => setShowPassword(e.target.checked)}
-          />
-          Afficher le mot de passe
-        </label>
-      </div>
-      <Button type="submit">Se connecter</Button>
+      <Input
+        label="Nom d'utilisateur / adresse email"
+        placeholder="Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com"
+        error={errors.identifier?.message}
+        {...register("identifier")}
+      />
+      
+      <Input
+        label="Mot de passe"
+        type={showPassword ? "text" : "password"}
+        placeholder="8 caractères minimum"
+        error={errors.password?.message}
+        rightElement={
+          <button
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="p-1 hover:bg-white/10 rounded-full transition-colors cursor-pointer text-(--text-color-light)"
+          >
+            {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+          </button>
+        }
+        {...register("password")}
+      />
+
+      {serverError && (
+        <p className="text-red-500 text-sm w-full pl-5">{serverError}</p>
+      )}
+
+      <Button type="submit" loading={isSubmitting}>
+        Se connecter
+      </Button>
+      
       <p className="flex gap-1.5 text-lg">
         Pas encore de compte ?
-        <a href="/register" className="font-semibold underline">
+        <Link href="/register" className="font-semibold underline">
           S&apos;inscrire
-        </a>
+        </Link>
       </p>
     </form>
   );
