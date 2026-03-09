@@ -12,6 +12,7 @@ import { useNotifySocket } from "@/features/hooks/useNotifySocket";
 import axios from "axios";
 import MessageList from "@/components/layout/MessageList";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
+import Texthelper from "@/components/ui/Texthelper";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -40,19 +41,47 @@ export default function DashboardPage() {
     }
   }, []));
 
+
   // Mets à jour le join/leave des room au changement de userId
   useChatSocket(userId, useCallback((msg: any) => {
     setPrivateMessage((prev: any) => [...prev, msg.data]);
   }, []));
 
+
+  // Toaster/Alerte de notification d'erreur ou de succès pour les envoies demandes d'amis
+  const [friendRequestStatus, setFriendRequestStatus] = useState<
+  { type: "success" | "error" | null; message: string }
+  >({ type: null, message: "" });
+
   // Ajoute le sender dans une liste d'attente du receveur
   // Une fois ajouté, on récupère l'id du receveur et on lui envoie une notification
-  const handleFriendRequest = async (e: Event) => {
-    e.preventDefault();
-    const result = await axios.post("http://localhost:3001/users/send", { identifier: encodeURIComponent(identifier) }, { withCredentials: true })
+
+ const handleFriendRequest = async (e: Event) => {
+  e.preventDefault();
+
+  setFriendRequestStatus({ type: null, message: "" });
+
+  try {
+    const result = await axios.post(
+      "http://localhost:3001/users/send",
+      { identifier: encodeURIComponent(identifier) },
+      { withCredentials: true }
+    );
+
     setIdentifier("");
     socketSendNotify("friend_request", result.data.userId);
+
+    setFriendRequestStatus({
+      type: "success",
+      message: "Demande d'ami envoyée avec succès.",
+    });
+  } catch (error) {
+    setFriendRequestStatus({
+      type: "error",
+      message: "Aucun utilisateur trouvé avec cet identifiant.",
+    });
   }
+};
 
   const handleFriendAccept = async (e: React.MouseEvent<HTMLButtonElement>, senderId: string, accept: boolean) => {
     e.preventDefault();
@@ -250,6 +279,14 @@ export default function DashboardPage() {
                     className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
                     placeholder="Tu peux ajouter des amis grâce à leurs noms d'utilisateur Droxyde."
                   />
+                        {friendRequestStatus.type && (
+        <div className="mt-1">
+          <Texthelper
+            type={friendRequestStatus.type}
+            message={friendRequestStatus.message}
+          />
+           </div>
+      )}
                 </form>
                 <ul className="flex flex-col gap-4">
                   {friend
