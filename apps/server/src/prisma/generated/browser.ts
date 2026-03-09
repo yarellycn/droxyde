@@ -72,3 +72,8 @@ export type Notified = Prisma.NotifiedModel
  * 
  */
 export type PrivateMessage = Prisma.PrivateMessageModel
+/**
+ * Model InviteLink
+ * 
+ */
+export type InviteLink = Prisma.InviteLinkModel

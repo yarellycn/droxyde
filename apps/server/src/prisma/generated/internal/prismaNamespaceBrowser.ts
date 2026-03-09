@@ -61,7 +61,8 @@ export const ModelName = {
   Category: 'Category',
   Message: 'Message',
   Notified: 'Notified',
-  PrivateMessage: 'PrivateMessage'
+  PrivateMessage: 'PrivateMessage',
+  InviteLink: 'InviteLink'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -212,6 +213,15 @@ export const PrivateMessageScalarFieldEnum = {
 } as const
 
 export type PrivateMessageScalarFieldEnum = (typeof PrivateMessageScalarFieldEnum)[keyof typeof PrivateMessageScalarFieldEnum]
+
+
+export const InviteLinkScalarFieldEnum = {
+  id: 'id',
+  token: 'token',
+  link: 'link'
+} as const
+
+export type InviteLinkScalarFieldEnum = (typeof InviteLinkScalarFieldEnum)[keyof typeof InviteLinkScalarFieldEnum]
 
 
 export const SortOrder = {
