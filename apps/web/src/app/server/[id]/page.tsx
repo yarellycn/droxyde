@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import MessageList from "@/components/layout/MessageList";
 import ServerMenu from "@/components/layout/ServerMenu";
-import ServerProfile from "@/features/ServerProfile";
+import ServerProfile from "@/features/profile/ServerProfile";
 import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
 import { socketJoin, socketSendMessage } from "@/services/socket";
@@ -39,6 +39,7 @@ export default function Server() {
   const [roomServer, setRoomServer] = useState<string>("");
 
   // Mets à jour le join/leave des room au changement de roomChannel
+  // Utilisation de flag personnalisé pour savoir quel code à executer
   useChatSocket(roomChannel, useCallback((msg: any) => {
     if(msg.data.flag == "message") {
       setMessage((prev) => [...prev, {message: msg.data.message, createdAt: msg.data.createdAt}]);
@@ -46,6 +47,7 @@ export default function Server() {
   }, []));
 
   // Mets à jour le join/leave des room au changement de roomServer
+  // Utilisation de flag personnalisé pour savoir quel code à executer
   useChatSocket(roomServer, useCallback((msg: any) => {
     if(msg.data.flag == "channel_create") {
       setChannelList((prev) => [...prev, {id: msg.data.id, name: msg.data.name, type: msg.data.type }]);
@@ -59,11 +61,13 @@ export default function Server() {
   const handleOpenServer = (id: string) => router.push(`/server/${id}`);
   const handleDashboard = () => router.push(`/dashboard`);
 
+  // Création d'un channel
   const handleCreateChannel = (newChannelRoom: any) => {
     const channelContent = {id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type, flag: "channel_create" }
     socketSendMessage(channelContent, roomServer);
   }
 
+  // Suppression d'un channel
   const handleDeleteChannel = async (idChannel: string) => {
     await axios.delete(`http://localhost:3001/channels/${idChannel}`, {
       withCredentials: true,
@@ -71,14 +75,16 @@ export default function Server() {
     socketSendMessage({id: idChannel, flag: "channel_delete"}, roomServer)
   }
 
+  // Rejoindre un channel
   const handleJoinChannel = async (channelId: string) => {
-    setRoomChannel(channelId);
     if (roomChannel == channelId) {console.log("Vous êtes déjà dans le channel"); return;}
+    setRoomChannel(channelId);
     const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
     setMessage(responseMessage.data);
   }
 
-const handleSendMessage = async (e: React.FormEvent) => {
+  // Envoyer un message dans un channel
+  const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roomChannel) return;
     const responseMessage = await axios.post(`http://localhost:3001/channels/${roomChannel}/messages`, data, {
