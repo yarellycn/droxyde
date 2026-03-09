@@ -20,7 +20,8 @@
     "test:e2e": "jest --config ./test/jest-e2e.json",
     "db:generate": "pnpm exec prisma generate --no-hints",
     "db:migrate": "pnpm exec prisma migrate dev",
-    "db:push": "pnpm exec prisma db push"
+    "db:push": "pnpm exec prisma db push",
+    "db:reset": "pnpm exec prisma migrate reset --force"
   },
   "dependencies": {
     "@nestjs/common": "^11.0.1",
