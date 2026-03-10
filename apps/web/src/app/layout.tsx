@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Genos } from "next/font/google";
 import "./globals.css";
+import { SocketProvider } from "@/providers/SocketProvider";
+import { AuthGate } from "@/providers/AuthGate";
 
 const genos = Genos({
   subsets: ["latin"],
@@ -19,7 +21,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={genos.className}>
       <body className="min-h-screen bg-[radial-gradient(circle,var(--background-light)_0%,var(--background-dark)_100%)]">
-        {children}
+        <AuthGate>
+          <SocketProvider>
+            {children}
+          </SocketProvider>
+        </AuthGate>
       </body>
     </html>
   );

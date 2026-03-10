@@ -7,7 +7,7 @@ import { GetServersResponseDto } from './dto/get-servers.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
-import { GetServerForUser } from './dto/get-ServerForUser2.dto';
+import { GetServerForUser, PostServerForUser } from './dto/get-ServerForUser2.dto';
 
 @Injectable()
 export class ServerService {
@@ -15,19 +15,17 @@ export class ServerService {
   constructor(private prisma: PrismaService){}
 
   // Création d'un serveur
-  async addServer(addServerDto: AddServerRequeteDto) {
-  const server = await this.prisma.server.create({
-    data: {
-      id: uuidv4(),
-      name: addServerDto.name,
-    },
-    select: {
-      id: true,
-    },
-  });
-
-  return server;
-}
+  async addServer(addServerDto: AddServerRequeteDto): Promise<PostServerForUser> {
+    return await this.prisma.server.create({
+      data: {
+        id: uuidv4(),
+        name: addServerDto.name,
+      },
+      select: {
+        id: true,
+      },
+    });
+  }
 
   // Récupérer tout les serveurs
   async getAllServer(): Promise<GetServersResponseDto[]> {
@@ -90,14 +88,17 @@ export class ServerService {
   }
 
   // Ajouter un utilisateur à un serveur
-  async addUserToServer(addUserToServerRequeteDto: AddUserToServerRequeteDto, userId: string) {
+  async addUserToServer(serverId: string, userId: string) {
     return await this.prisma.server.update({
-      where: { id: addUserToServerRequeteDto.serverId },
+      where: { id: serverId },
       data: {
         users: {
           connect: { id: userId }
         },
       },
+      select: {
+        id: true
+      }
     });
   }
 

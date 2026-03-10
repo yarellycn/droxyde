@@ -3,7 +3,7 @@ import { auth } from './auth';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from '@thallesp/nestjs-better-auth';
-import { UserController } from './user/user.controller';
+import { UserController, UsersController } from './user/user.controller';
 import { UserService } from './user/user.service';
 import { PrismaService } from './prisma/prisma.service';
 import { ServerService } from './server/server.service';
@@ -15,11 +15,17 @@ import { MessageChannelsController, MessageController } from './message/message.
 import { CategoryController } from './category/category.controller';
 import { CategoryService } from './category/category.service';
 import { ChatGateway } from './socket';
+import { NotifyController } from './notify/notify.controller';
+import { NotifyService } from './notify/notify.service';
+import { PrivateMessageController } from './privateMessage/privateMessage.controller';
+import { PrivateMessageService } from './privateMessage/privateMessage.service';
+import { InviteLinkService } from './invite/invite.service';
+import { InviteLinkController } from './invite/invite.controller';
 
 @Module({
   imports: [AuthModule.forRoot({ auth })],
-  controllers: [AppController, UserController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
-  providers: [AppService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
+  controllers: [AppController, InviteLinkController, PrivateMessageController, NotifyController, UserController, UsersController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
+  providers: [AppService, InviteLinkService, PrivateMessageService, NotifyService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
 })
 export class AppModule {}
 

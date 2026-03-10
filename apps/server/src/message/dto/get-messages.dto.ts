@@ -2,7 +2,7 @@ import { IsString } from "class-validator";
 
 export class GetMessagesResponseDto {
   id: string
-  idUser: string;
+  userId: string;
   message: string;
   createdAt: Date
 }

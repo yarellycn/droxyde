@@ -1,5 +1,3 @@
-// TODO: Reimplementer le schema de Sam
-
 generator client {
   provider     = "prisma-client"
   output       = "../src/prisma/generated"
@@ -11,23 +9,32 @@ datasource db {
 }
 
 model User {
-  id            String    @id
-  name          String
-  email         String
-  emailVerified Boolean   @default(false)
-  avatar        String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  sessions      Session[]
-  accounts      Account[]
-  servers       Server[]
-  messages      Message[]
+  id             String    @id
+  name           String
+  email          String
+  emailVerified  Boolean   @default(false)
+  avatar         String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  userIdentifier String?   @default("")
+  sessions       Session[]
+  accounts       Account[]
+  servers        Server[]
+  messages       Message[]
+  notified       Notified[]
+  roles          Role[]
+
+  sentRequests     Friend[] @relation("FriendSender")
+  receivedRequests Friend[] @relation("FriendReceiver")
 
   username        String?
   displayUsername String?
 
+  image String?
+
   @@unique([email])
   @@unique([username])
+  @@unique([userIdentifier])
   @@map("user")
 }
 
@@ -40,7 +47,8 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])
@@ -52,7 +60,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -62,6 +69,8 @@ model Account {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("account")
@@ -80,43 +89,102 @@ model Verification {
 }
 
 model Server {
-  id         String     @id @default(cuid())
-  avatar     String?
-  name       String
-  createdAt  DateTime   @default(now())
+  id        String   @id @default(cuid())
+  avatar    String?
+  name      String
+  createdAt DateTime @default(now())
 
   channels   Channel[]
   categories Category[]
-  users       User[]
+  users      User[]
+  roles      Role[]
 }
 
 model Channel {
-  id         String     @id @default(cuid())
-  idServer   String
-  name       String
-  type       Boolean
+  id       String  @id @default(cuid())
+  idServer String
+  name     String
+  type     Boolean
 
-  server     Server     @relation(fields: [idServer], references: [id])
+  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+
   messages   Message[]
   categories Category[]
 }
 
-model Category {
-  id        String     @id @default(cuid())
-  idServer  String
-  name      String
+model Friend {
+  id     String  @id @default(cuid())
+  accept Boolean @default(false)
 
-  server    Server     @relation(fields: [idServer], references: [id])
-  channels  Channel[]
+  senderId String
+  userId   String
+
+  sender   User @relation("FriendSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("FriendReceiver", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@unique([senderId, userId])
+}
+
+model Category {
+  id       String @id @default(cuid())
+  idServer String
+  name     String
+
+  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+
+  channels Channel[]
 }
 
 model Message {
-  id        String     @id @default(cuid())
-  idUser    String
+  id        String   @id @default(cuid())
+  userId    String
   idChannel String
   message   String
-  createdAt DateTime   @default(now())
+  createdAt DateTime @default(now())
 
-  user      User       @relation(fields: [idUser], references: [id])
-  channel   Channel    @relation(fields: [idChannel], references: [id])
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+}
+
+model Notified {
+  id             String @id @default(cuid())
+  notificationId String
+  userId         String
+  type           String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PrivateMessage {
+  id           String   @id @default(cuid())
+  firstUserId  String
+  secondUserId String
+  message      String
+  name         String
+  createdAt    DateTime @default(now())
+}
+
+model InviteLink {
+  id    String @id @default(cuid())
+  token String
+  link  String
+
+  @@unique([link])
+  @@unique([token])
+}
+
+model Role {
+  id       String @id @default(cuid())
+  role     String
+  idServer String
+  userId   String
+
+  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([idServer])
+  @@index([userId])
 }

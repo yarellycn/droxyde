@@ -6,7 +6,7 @@ export class GetChannelResponseDto {
   type: Boolean;
   messages: {
     id: string;
-    idUser: string;
+    userId: string;
     message: string;
   }[];
 }

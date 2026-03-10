@@ -6,7 +6,7 @@ export class GetChannelsResponseDto {
   type: Boolean;
   messages: {
     id: string;
-    idUser: string;
+    userId: string;
     message: string;
   }[];
 }
@@ -14,4 +14,10 @@ export class GetChannelsResponseDto {
 export class GetChannelsParamDto {
   @IsString()
   readonly serverId: string;
+}
+
+export class PostChannelsResponseDto {
+  id: string;
+  name: string;
+  type: Boolean;
 }
