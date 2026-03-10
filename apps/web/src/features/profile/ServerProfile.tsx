@@ -1,8 +1,8 @@
 "use client";
 
 import Button from "../../components/ui/Button";
-import { Pencil, LogOut, Check } from "lucide-react";
 import Input from "../../components/ui/Input";
+import { Pencil, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import axios from "axios";

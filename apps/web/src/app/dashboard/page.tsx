@@ -338,9 +338,11 @@ export default function DashboardPage() {
                   />
                 </form>
                 <ul>
-                  {privateMessage.map((frd: any, index: number) => (
+                  {privateMessage.sort((frd1: any, frd2: any) => (
+                      frd1.createdAt > frd2.createdAt
+                  )).map((frd: any, index: number) => (
                     <li key={index}>
-                      <MessageList message={frd.message} date={frd.createdAt} name={frd.name} />
+                      <MessageList currentMessage={frd.message} date={frd.createdAt} name={frd.name} messageId={frd.id}/>
                     </li>
                   ))}
                 </ul>
