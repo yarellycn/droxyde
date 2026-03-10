@@ -1,0 +1,48 @@
+import { Body, Controller, Delete, Get, Param, Post, Req } from '@nestjs/common';
+import { RoleService } from './role.service';
+import { AssignRoleDto, ParamRoleDto } from './dto/add-role.dto';
+import { UserService } from 'src/user/user.service';
+
+
+@Controller('role')
+export class RolesController {
+  constructor(private readonly roleService: RoleService) {}
+
+  @Delete(':id')
+  async deleteRole(@Param() params: ParamRoleDto) {
+    this.roleService.deleteRole(params.id);
+  }
+}
+
+@Controller('roles')
+export class RoleController {
+  constructor(
+    private readonly roleService: RoleService,
+    private readonly userService: UserService
+  ) {}
+
+  @Post(':serverId')
+  async assignRole(
+    @Param() params: ParamRoleDto,
+    @Body() body: AssignRoleDto,
+    @Req() req: Request
+  ) {
+
+    // Récupération du name du user pour le passer dans le role
+    const user = await this.userService.getUser((req as any).user.id);
+    
+    if(user == null) return;
+    console.log("USER NAME", user.name);
+    return this.roleService.assignRole(params.serverId, user.name, body.role);
+  }
+
+  @Get(':serverId')
+  async getAllRoles(@Param() params: ParamRoleDto) {
+    return this.roleService.getAllRoles(params.serverId);
+  }
+
+  @Delete(':serverId')
+  async deleteAllRoles(@Param() params: ParamRoleDto) {
+    this.roleService.deleteAllRoles(params.serverId);
+  }
+}
