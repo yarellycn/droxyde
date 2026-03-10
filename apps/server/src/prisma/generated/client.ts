@@ -99,3 +99,8 @@ export type PrivateMessage = Prisma.PrivateMessageModel
  * 
  */
 export type InviteLink = Prisma.InviteLinkModel
+/**
+ * Model Role
+ * 
+ */
+export type Role = Prisma.RoleModel
