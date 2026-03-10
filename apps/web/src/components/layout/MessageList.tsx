@@ -1,3 +1,5 @@
+import { Ellipsis } from 'lucide-react';
+
 export default function MessageList({message, name, date}: {message: string, name: string, date: string | Date}) {
   const dateObj = new Date(date);
 
@@ -12,6 +14,9 @@ export default function MessageList({message, name, date}: {message: string, nam
             </div>
             <div className="text-[rgb(224,224,224)] text-[16px] overflow-hidden wrap-break-word whitespace-normal">{message}</div>
           </div>
+          <button className="hover:cursor-pointer bg-white">
+            {/* <Ellipsis/> */}Edit
+          </button>
         </div>
       </div>
     </div>
