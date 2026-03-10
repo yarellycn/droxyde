@@ -113,16 +113,13 @@ export default function Server() {
     const fetcher = async () => {
       try {
 
-        const userToServer = await axios.get(`http://localhost:3001/servers/${id}`, { withCredentials: true });
-        setUserServer(userToServer.data.users);
+        const userToServer = await axios.get(`http://localhost:3001/roles/${id}`, { withCredentials: true });
+        setUserServer(userToServer.data);
 
         const resServer = await axios.get("http://localhost:3001/servers", {
           withCredentials: true,
         });
-        const resChannel = await axios.get(
-          `http://localhost:3001/servers/${id}/channels`,
-          { withCredentials: true },
-        );
+        const resChannel = await axios.get(`http://localhost:3001/servers/${id}/channels`, { withCredentials: true });
         const foundServer = resServer.data.find(
           (server: any) => server.id === id,
         );
@@ -317,13 +314,20 @@ export default function Server() {
           </form>
         </div>
 
-        <ul className="bg-[#45295b] w-86 h-full">
-          {userServer.map((usr: any, index: number) => (
-              <li key={index}>
-                <User name={usr.name} />
-              </li>
-            ))
-          }
+        <ul className="bg-[#45295b] w-86 h-full pl-2 pt-2">
+          {Object.entries(userServer).map(([role, users]: any, index: number) => (
+            <div key={index}>
+              <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
+                {role} - {users.length}
+              </h2>
+
+              {users.map((usr: any, i: number) => (
+                <li key={i}>
+                  <User name={usr.name} />
+                </li>
+              ))}
+            </div>
+          ))}
         </ul>
 
         {showChannelConfig && id && (

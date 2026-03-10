@@ -21,11 +21,42 @@ import { PrivateMessageController } from './privateMessage/privateMessage.contro
 import { PrivateMessageService } from './privateMessage/privateMessage.service';
 import { InviteLinkService } from './invite/invite.service';
 import { InviteLinkController } from './invite/invite.controller';
+import { RoleController, RolesController } from './role/role.controller';
+import { RoleService } from './role/role.service';
 
 @Module({
   imports: [AuthModule.forRoot({ auth })],
-  controllers: [AppController, InviteLinkController, PrivateMessageController, NotifyController, UserController, UsersController, ServerController, ServersController, ChannelController, ChannelServerController,  MessageChannelsController, MessageController, CategoryController, UserController],
-  providers: [AppService, InviteLinkService, PrivateMessageService, NotifyService, UserService, ServerService, ChannelService, MessageService, CategoryService, PrismaService, ChatGateway],
+  controllers: [
+    AppController,
+    InviteLinkController,
+    PrivateMessageController,
+    NotifyController,
+    UserController,
+    UsersController,
+    ServerController,
+    ServersController,
+    ChannelController,
+    ChannelServerController,
+    MessageChannelsController,
+    MessageController,
+    CategoryController,
+    RolesController,
+    RoleController
+  ],
+  providers: [
+    AppService,
+    InviteLinkService,
+    PrivateMessageService,
+    NotifyService,
+    UserService,
+    ServerService,
+    ChannelService,
+    MessageService,
+    CategoryService,
+    PrismaService,
+    ChatGateway,
+    RoleService,
+  ],
 })
 export class AppModule {}
 

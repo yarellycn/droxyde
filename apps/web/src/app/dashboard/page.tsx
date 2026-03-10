@@ -98,7 +98,6 @@ export default function DashboardPage() {
 
   // Afficher la discussion avec un utilisateur
   const handleUserDiscussion = async (frd: any) => {
-    console.log(frd.sender.id)
     const res = await axios.get(`http://localhost:3001/messages/private/${frd.sender.id}`, { withCredentials: true });
     setPrivateMessage(res.data);
     setReceiverId(frd.sender.id);
