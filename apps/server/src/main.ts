@@ -12,9 +12,12 @@ async function bootstrap() {
     bodyParser: false, // Requis pour fonctionner avec betterAuth
   });
 
+  // Set global prefix to /api
+  app.setGlobalPrefix('api');
+
   // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
-    origin: 'http://localhost:3000',
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
     credentials: true,
   });
 
