@@ -33,6 +33,8 @@ COPY --from=builder /app/apps/server/node_modules ./apps/server/node_modules
 COPY --from=builder /app/apps/server/prisma ./apps/server/prisma
 
 EXPOSE 3001
-CMD ["pnpm", "--filter", "api", "start:prod"]
+
+# Applique dernier schéma prisma et lance le serveur
+CMD npx prisma migrate deploy && pnpm --filter api start:prod
 
 
