@@ -4,7 +4,7 @@ import { Headphones, HeadphoneOff, Settings, MicOff, Mic } from "lucide-react";
 import { useEffect, useState } from "react";
 import UserProfile from "../../features/profile/UserProfile";
 import ButtonSwitch from "../ui/ButtonSwitch";
-import Popup from "./Popup";
+import Popup from "../ui/Popup";
 import axios from "axios";
 
 export default function UserPanel() {
