@@ -13,11 +13,14 @@ export default function ChannelList({ name }: { name: string }) {
   useEffect(() => {
     const channels = async () => {
       try {
-        const response = await axios.get("/api/channels");
-        setList(response.data);
-      } catch (error) {
-        addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
-      }
+        const response = await axios.get("/api/channels-BROKEN");
+      console.log(">>> FRONT channels OK", response);
+      setList(response.data);
+    } catch (error) {
+      console.error(">>> FRONT ERREUR CHANNELS", error);
+      addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
+    }
+    
     };
     channels();
   }, [addToast]);
