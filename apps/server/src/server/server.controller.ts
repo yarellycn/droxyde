@@ -9,6 +9,8 @@ import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto'
 import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
+import { RoleService } from 'src/role/role.service';
+import { UserService } from 'src/user/user.service';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -24,15 +26,24 @@ export class ServerController {
 
 @Controller('servers')
 export class ServersController {
-  constructor(private readonly serverService: ServerService) {}
+  constructor(
+    private readonly serverService: ServerService,
+    private readonly roleService: RoleService,
+    private readonly userService: UserService,
+  ) {}
 
   @Post()
   async addServer(
     @Body() addServerDto: AddServerRequeteDto,
     @Req() req: Request,
-  ): Promise<PostServerForUser> {
+  ) {
     const server = await this.serverService.addServer(addServerDto);
     const addUserDto: AddUserToServerRequeteDto = { serverId: server.id, };
+    const user = await this.userService.getUser((req as any).user.id);
+    
+    if(user == null) return;
+    
+    this.roleService.assignRole(server.id, user.name, "Admin");
     return this.serverService.addUserToServer(addUserDto.serverId, (req as any).user.id);
   }
 
@@ -59,12 +70,16 @@ export class ServersController {
     this.serverService.deleteServer(params.id);
   }
 
-  @Get(':id/join')
+  @Post(':serverId/join')
   async addUserToServer(
     @Param() params: AddUserToServerRequeteDto,
     @Req() req: Request,
   ) {
-    console.log(params.serverId, "\n", (req as any).user.id)
+    const user = await this.userService.getUser((req as any).user.id);
+    
+    if(user == null) return;
+
+    this.roleService.assignRole(params.serverId, user.name, "Membre");
     this.serverService.addUserToServer(params.serverId, (req as any).user.id);
   }
 
@@ -73,6 +88,7 @@ export class ServersController {
     @Param() params: RemoveUserFromServerRequeteDto,
     @Req() req: Request,
   ) {
+    this.roleService.deleteAllRoles(params.serverId);
     this.serverService.removeUserFromServer(params.serverId, (req as any).user.id);
   }
 
