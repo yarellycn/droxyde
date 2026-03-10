@@ -177,6 +177,7 @@ export type ServerWhereInput = {
   channels?: Prisma.ChannelListRelationFilter
   categories?: Prisma.CategoryListRelationFilter
   users?: Prisma.UserListRelationFilter
+  roles?: Prisma.RoleListRelationFilter
 }
 
 export type ServerOrderByWithRelationInput = {
@@ -187,6 +188,7 @@ export type ServerOrderByWithRelationInput = {
   channels?: Prisma.ChannelOrderByRelationAggregateInput
   categories?: Prisma.CategoryOrderByRelationAggregateInput
   users?: Prisma.UserOrderByRelationAggregateInput
+  roles?: Prisma.RoleOrderByRelationAggregateInput
 }
 
 export type ServerWhereUniqueInput = Prisma.AtLeast<{
@@ -200,6 +202,7 @@ export type ServerWhereUniqueInput = Prisma.AtLeast<{
   channels?: Prisma.ChannelListRelationFilter
   categories?: Prisma.CategoryListRelationFilter
   users?: Prisma.UserListRelationFilter
+  roles?: Prisma.RoleListRelationFilter
 }, "id">
 
 export type ServerOrderByWithAggregationInput = {
@@ -230,6 +233,7 @@ export type ServerCreateInput = {
   channels?: Prisma.ChannelCreateNestedManyWithoutServerInput
   categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
   users?: Prisma.UserCreateNestedManyWithoutServersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateInput = {
@@ -240,6 +244,7 @@ export type ServerUncheckedCreateInput = {
   channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutServerInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerUpdateInput = {
@@ -250,6 +255,7 @@ export type ServerUpdateInput = {
   channels?: Prisma.ChannelUpdateManyWithoutServerNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
   users?: Prisma.UserUpdateManyWithoutServersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateInput = {
@@ -260,6 +266,7 @@ export type ServerUncheckedUpdateInput = {
   channels?: Prisma.ChannelUncheckedUpdateManyWithoutServerNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateManyInput = {
@@ -385,6 +392,20 @@ export type ServerUpdateOneRequiredWithoutCategoriesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ServerUpdateToOneWithWhereWithoutCategoriesInput, Prisma.ServerUpdateWithoutCategoriesInput>, Prisma.ServerUncheckedUpdateWithoutCategoriesInput>
 }
 
+export type ServerCreateNestedOneWithoutRolesInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutRolesInput, Prisma.ServerUncheckedCreateWithoutRolesInput>
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutRolesInput
+  connect?: Prisma.ServerWhereUniqueInput
+}
+
+export type ServerUpdateOneRequiredWithoutRolesNestedInput = {
+  create?: Prisma.XOR<Prisma.ServerCreateWithoutRolesInput, Prisma.ServerUncheckedCreateWithoutRolesInput>
+  connectOrCreate?: Prisma.ServerCreateOrConnectWithoutRolesInput
+  upsert?: Prisma.ServerUpsertWithoutRolesInput
+  connect?: Prisma.ServerWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ServerUpdateToOneWithWhereWithoutRolesInput, Prisma.ServerUpdateWithoutRolesInput>, Prisma.ServerUncheckedUpdateWithoutRolesInput>
+}
+
 export type ServerCreateWithoutUsersInput = {
   id?: string
   avatar?: string | null
@@ -392,6 +413,7 @@ export type ServerCreateWithoutUsersInput = {
   createdAt?: Date | string
   channels?: Prisma.ChannelCreateNestedManyWithoutServerInput
   categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
+  roles?: Prisma.RoleCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutUsersInput = {
@@ -401,6 +423,7 @@ export type ServerUncheckedCreateWithoutUsersInput = {
   createdAt?: Date | string
   channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutServerInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutUsersInput = {
@@ -441,6 +464,7 @@ export type ServerCreateWithoutChannelsInput = {
   createdAt?: Date | string
   categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
   users?: Prisma.UserCreateNestedManyWithoutServersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutChannelsInput = {
@@ -450,6 +474,7 @@ export type ServerUncheckedCreateWithoutChannelsInput = {
   createdAt?: Date | string
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutChannelsInput = {
@@ -475,6 +500,7 @@ export type ServerUpdateWithoutChannelsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
   users?: Prisma.UserUpdateManyWithoutServersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutChannelsInput = {
@@ -484,6 +510,7 @@ export type ServerUncheckedUpdateWithoutChannelsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerCreateWithoutCategoriesInput = {
@@ -493,6 +520,7 @@ export type ServerCreateWithoutCategoriesInput = {
   createdAt?: Date | string
   channels?: Prisma.ChannelCreateNestedManyWithoutServerInput
   users?: Prisma.UserCreateNestedManyWithoutServersInput
+  roles?: Prisma.RoleCreateNestedManyWithoutServerInput
 }
 
 export type ServerUncheckedCreateWithoutCategoriesInput = {
@@ -502,6 +530,7 @@ export type ServerUncheckedCreateWithoutCategoriesInput = {
   createdAt?: Date | string
   channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutServerInput
   users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
+  roles?: Prisma.RoleUncheckedCreateNestedManyWithoutServerInput
 }
 
 export type ServerCreateOrConnectWithoutCategoriesInput = {
@@ -527,6 +556,7 @@ export type ServerUpdateWithoutCategoriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   channels?: Prisma.ChannelUpdateManyWithoutServerNestedInput
   users?: Prisma.UserUpdateManyWithoutServersNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutCategoriesInput = {
@@ -535,6 +565,63 @@ export type ServerUncheckedUpdateWithoutCategoriesInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   channels?: Prisma.ChannelUncheckedUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutServerNestedInput
+}
+
+export type ServerCreateWithoutRolesInput = {
+  id?: string
+  avatar?: string | null
+  name: string
+  createdAt?: Date | string
+  channels?: Prisma.ChannelCreateNestedManyWithoutServerInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutServerInput
+  users?: Prisma.UserCreateNestedManyWithoutServersInput
+}
+
+export type ServerUncheckedCreateWithoutRolesInput = {
+  id?: string
+  avatar?: string | null
+  name: string
+  createdAt?: Date | string
+  channels?: Prisma.ChannelUncheckedCreateNestedManyWithoutServerInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutServerInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutServersInput
+}
+
+export type ServerCreateOrConnectWithoutRolesInput = {
+  where: Prisma.ServerWhereUniqueInput
+  create: Prisma.XOR<Prisma.ServerCreateWithoutRolesInput, Prisma.ServerUncheckedCreateWithoutRolesInput>
+}
+
+export type ServerUpsertWithoutRolesInput = {
+  update: Prisma.XOR<Prisma.ServerUpdateWithoutRolesInput, Prisma.ServerUncheckedUpdateWithoutRolesInput>
+  create: Prisma.XOR<Prisma.ServerCreateWithoutRolesInput, Prisma.ServerUncheckedCreateWithoutRolesInput>
+  where?: Prisma.ServerWhereInput
+}
+
+export type ServerUpdateToOneWithWhereWithoutRolesInput = {
+  where?: Prisma.ServerWhereInput
+  data: Prisma.XOR<Prisma.ServerUpdateWithoutRolesInput, Prisma.ServerUncheckedUpdateWithoutRolesInput>
+}
+
+export type ServerUpdateWithoutRolesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  channels?: Prisma.ChannelUpdateManyWithoutServerNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
+  users?: Prisma.UserUpdateManyWithoutServersNestedInput
+}
+
+export type ServerUncheckedUpdateWithoutRolesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  avatar?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  channels?: Prisma.ChannelUncheckedUpdateManyWithoutServerNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
   users?: Prisma.UserUncheckedUpdateManyWithoutServersNestedInput
 }
 
@@ -545,6 +632,7 @@ export type ServerUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   channels?: Prisma.ChannelUpdateManyWithoutServerNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutServerNestedInput
+  roles?: Prisma.RoleUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateWithoutUsersInput = {
@@ -554,6 +642,7 @@ export type ServerUncheckedUpdateWithoutUsersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   channels?: Prisma.ChannelUncheckedUpdateManyWithoutServerNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutServerNestedInput
+  roles?: Prisma.RoleUncheckedUpdateManyWithoutServerNestedInput
 }
 
 export type ServerUncheckedUpdateManyWithoutUsersInput = {
@@ -572,12 +661,14 @@ export type ServerCountOutputType = {
   channels: number
   categories: number
   users: number
+  roles: number
 }
 
 export type ServerCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   channels?: boolean | ServerCountOutputTypeCountChannelsArgs
   categories?: boolean | ServerCountOutputTypeCountCategoriesArgs
   users?: boolean | ServerCountOutputTypeCountUsersArgs
+  roles?: boolean | ServerCountOutputTypeCountRolesArgs
 }
 
 /**
@@ -611,6 +702,13 @@ export type ServerCountOutputTypeCountUsersArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.UserWhereInput
 }
 
+/**
+ * ServerCountOutputType without action
+ */
+export type ServerCountOutputTypeCountRolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoleWhereInput
+}
+
 
 export type ServerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -620,6 +718,7 @@ export type ServerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   channels?: boolean | Prisma.Server$channelsArgs<ExtArgs>
   categories?: boolean | Prisma.Server$categoriesArgs<ExtArgs>
   users?: boolean | Prisma.Server$usersArgs<ExtArgs>
+  roles?: boolean | Prisma.Server$rolesArgs<ExtArgs>
   _count?: boolean | Prisma.ServerCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["server"]>
 
@@ -649,6 +748,7 @@ export type ServerInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   channels?: boolean | Prisma.Server$channelsArgs<ExtArgs>
   categories?: boolean | Prisma.Server$categoriesArgs<ExtArgs>
   users?: boolean | Prisma.Server$usersArgs<ExtArgs>
+  roles?: boolean | Prisma.Server$rolesArgs<ExtArgs>
   _count?: boolean | Prisma.ServerCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ServerIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -660,6 +760,7 @@ export type $ServerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     channels: Prisma.$ChannelPayload<ExtArgs>[]
     categories: Prisma.$CategoryPayload<ExtArgs>[]
     users: Prisma.$UserPayload<ExtArgs>[]
+    roles: Prisma.$RolePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1063,6 +1164,7 @@ export interface Prisma__ServerClient<T, Null = never, ExtArgs extends runtime.T
   channels<T extends Prisma.Server$channelsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$channelsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChannelPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   categories<T extends Prisma.Server$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   users<T extends Prisma.Server$usersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$usersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  roles<T extends Prisma.Server$rolesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Server$rolesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RolePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1553,6 +1655,30 @@ export type Server$usersArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.UserScalarFieldEnum | Prisma.UserScalarFieldEnum[]
+}
+
+/**
+ * Server.roles
+ */
+export type Server$rolesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Role
+   */
+  select?: Prisma.RoleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Role
+   */
+  omit?: Prisma.RoleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoleInclude<ExtArgs> | null
+  where?: Prisma.RoleWhereInput
+  orderBy?: Prisma.RoleOrderByWithRelationInput | Prisma.RoleOrderByWithRelationInput[]
+  cursor?: Prisma.RoleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoleScalarFieldEnum | Prisma.RoleScalarFieldEnum[]
 }
 
 /**

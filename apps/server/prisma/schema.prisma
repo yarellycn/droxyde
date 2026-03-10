@@ -1,5 +1,3 @@
-// TODO: Reimplementer le schema de Sam
-
 generator client {
   provider     = "prisma-client"
   output       = "../src/prisma/generated"
@@ -24,7 +22,8 @@ model User {
   servers        Server[]
   messages       Message[]
   notified       Notified[]
-  
+  roles          Role[]
+
   sentRequests     Friend[] @relation("FriendSender")
   receivedRequests Friend[] @relation("FriendReceiver")
 
@@ -48,7 +47,8 @@ model Session {
   ipAddress String?
   userAgent String?
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])
@@ -60,7 +60,6 @@ model Account {
   accountId             String
   providerId            String
   userId                String
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   accessToken           String?
   refreshToken          String?
   idToken               String?
@@ -70,6 +69,8 @@ model Account {
   password              String?
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@map("account")
@@ -96,6 +97,7 @@ model Server {
   channels   Channel[]
   categories Category[]
   users      User[]
+  roles      Role[]
 }
 
 model Channel {
@@ -104,14 +106,15 @@ model Channel {
   name     String
   type     Boolean
 
-  server     Server     @relation(fields: [idServer], references: [id])
+  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+
   messages   Message[]
   categories Category[]
 }
 
 model Friend {
-  id       String @id @default(cuid())
-  accept   Boolean @default(false)
+  id     String  @id @default(cuid())
+  accept Boolean @default(false)
 
   senderId String
   userId   String
@@ -128,7 +131,8 @@ model Category {
   idServer String
   name     String
 
-  server   Server    @relation(fields: [idServer], references: [id])
+  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+
   channels Channel[]
 }
 
@@ -139,27 +143,28 @@ model Message {
   message   String
   createdAt DateTime @default(now())
 
-  user    User    @relation(fields: [userId], references: [id])
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   channel Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
 }
 
 model Notified {
-  id      String @id @default(cuid())
-  notificationId  String
-  userId          String
-  type            String
+  id             String @id @default(cuid())
+  notificationId String
+  userId         String
+  type           String
 
-  user    User    @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId])
 }
 
 model PrivateMessage {
-  id        String   @id @default(cuid())
+  id           String   @id @default(cuid())
   firstUserId  String
   secondUserId String
   message      String
   name         String
-  createdAt DateTime @default(now())
+  createdAt    DateTime @default(now())
 }
 
 model InviteLink {
@@ -169,4 +174,17 @@ model InviteLink {
 
   @@unique([link])
   @@unique([token])
+}
+
+model Role {
+  id       String @id @default(cuid())
+  role     String
+  idServer String
+  userId   String
+
+  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([idServer])
+  @@index([userId])
 }
