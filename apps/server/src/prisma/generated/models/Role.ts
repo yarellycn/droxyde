@@ -27,22 +27,22 @@ export type AggregateRole = {
 export type RoleMinAggregateOutputType = {
   id: string | null
   role: string | null
+  name: string | null
   idServer: string | null
-  userId: string | null
 }
 
 export type RoleMaxAggregateOutputType = {
   id: string | null
   role: string | null
+  name: string | null
   idServer: string | null
-  userId: string | null
 }
 
 export type RoleCountAggregateOutputType = {
   id: number
   role: number
+  name: number
   idServer: number
-  userId: number
   _all: number
 }
 
@@ -50,22 +50,22 @@ export type RoleCountAggregateOutputType = {
 export type RoleMinAggregateInputType = {
   id?: true
   role?: true
+  name?: true
   idServer?: true
-  userId?: true
 }
 
 export type RoleMaxAggregateInputType = {
   id?: true
   role?: true
+  name?: true
   idServer?: true
-  userId?: true
 }
 
 export type RoleCountAggregateInputType = {
   id?: true
   role?: true
+  name?: true
   idServer?: true
-  userId?: true
   _all?: true
 }
 
@@ -144,8 +144,8 @@ export type RoleGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type RoleGroupByOutputType = {
   id: string
   role: string
+  name: string
   idServer: string
-  userId: string
   _count: RoleCountAggregateOutputType | null
   _min: RoleMinAggregateOutputType | null
   _max: RoleMaxAggregateOutputType | null
@@ -172,19 +172,17 @@ export type RoleWhereInput = {
   NOT?: Prisma.RoleWhereInput | Prisma.RoleWhereInput[]
   id?: Prisma.StringFilter<"Role"> | string
   role?: Prisma.StringFilter<"Role"> | string
+  name?: Prisma.StringFilter<"Role"> | string
   idServer?: Prisma.StringFilter<"Role"> | string
-  userId?: Prisma.StringFilter<"Role"> | string
   server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
 
 export type RoleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
   server?: Prisma.ServerOrderByWithRelationInput
-  user?: Prisma.UserOrderByWithRelationInput
 }
 
 export type RoleWhereUniqueInput = Prisma.AtLeast<{
@@ -193,17 +191,16 @@ export type RoleWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.RoleWhereInput[]
   NOT?: Prisma.RoleWhereInput | Prisma.RoleWhereInput[]
   role?: Prisma.StringFilter<"Role"> | string
+  name?: Prisma.StringFilter<"Role"> | string
   idServer?: Prisma.StringFilter<"Role"> | string
-  userId?: Prisma.StringFilter<"Role"> | string
   server?: Prisma.XOR<Prisma.ServerScalarRelationFilter, Prisma.ServerWhereInput>
-  user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
 
 export type RoleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
   _count?: Prisma.RoleCountOrderByAggregateInput
   _max?: Prisma.RoleMaxOrderByAggregateInput
   _min?: Prisma.RoleMinOrderByAggregateInput
@@ -215,55 +212,56 @@ export type RoleScalarWhereWithAggregatesInput = {
   NOT?: Prisma.RoleScalarWhereWithAggregatesInput | Prisma.RoleScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"Role"> | string
   role?: Prisma.StringWithAggregatesFilter<"Role"> | string
+  name?: Prisma.StringWithAggregatesFilter<"Role"> | string
   idServer?: Prisma.StringWithAggregatesFilter<"Role"> | string
-  userId?: Prisma.StringWithAggregatesFilter<"Role"> | string
 }
 
 export type RoleCreateInput = {
   id?: string
   role: string
+  name: string
   server: Prisma.ServerCreateNestedOneWithoutRolesInput
-  user: Prisma.UserCreateNestedOneWithoutRolesInput
 }
 
 export type RoleUncheckedCreateInput = {
   id?: string
   role: string
+  name: string
   idServer: string
-  userId: string
 }
 
 export type RoleUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   server?: Prisma.ServerUpdateOneRequiredWithoutRolesNestedInput
-  user?: Prisma.UserUpdateOneRequiredWithoutRolesNestedInput
 }
 
 export type RoleUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type RoleCreateManyInput = {
   id?: string
   role: string
+  name: string
   idServer: string
-  userId: string
 }
 
 export type RoleUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type RoleUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
   idServer?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type RoleListRelationFilter = {
@@ -279,64 +277,22 @@ export type RoleOrderByRelationAggregateInput = {
 export type RoleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type RoleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
 }
 
 export type RoleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   role?: Prisma.SortOrder
+  name?: Prisma.SortOrder
   idServer?: Prisma.SortOrder
-  userId?: Prisma.SortOrder
-}
-
-export type RoleCreateNestedManyWithoutUserInput = {
-  create?: Prisma.XOR<Prisma.RoleCreateWithoutUserInput, Prisma.RoleUncheckedCreateWithoutUserInput> | Prisma.RoleCreateWithoutUserInput[] | Prisma.RoleUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.RoleCreateOrConnectWithoutUserInput | Prisma.RoleCreateOrConnectWithoutUserInput[]
-  createMany?: Prisma.RoleCreateManyUserInputEnvelope
-  connect?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-}
-
-export type RoleUncheckedCreateNestedManyWithoutUserInput = {
-  create?: Prisma.XOR<Prisma.RoleCreateWithoutUserInput, Prisma.RoleUncheckedCreateWithoutUserInput> | Prisma.RoleCreateWithoutUserInput[] | Prisma.RoleUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.RoleCreateOrConnectWithoutUserInput | Prisma.RoleCreateOrConnectWithoutUserInput[]
-  createMany?: Prisma.RoleCreateManyUserInputEnvelope
-  connect?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-}
-
-export type RoleUpdateManyWithoutUserNestedInput = {
-  create?: Prisma.XOR<Prisma.RoleCreateWithoutUserInput, Prisma.RoleUncheckedCreateWithoutUserInput> | Prisma.RoleCreateWithoutUserInput[] | Prisma.RoleUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.RoleCreateOrConnectWithoutUserInput | Prisma.RoleCreateOrConnectWithoutUserInput[]
-  upsert?: Prisma.RoleUpsertWithWhereUniqueWithoutUserInput | Prisma.RoleUpsertWithWhereUniqueWithoutUserInput[]
-  createMany?: Prisma.RoleCreateManyUserInputEnvelope
-  set?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  disconnect?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  delete?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  connect?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  update?: Prisma.RoleUpdateWithWhereUniqueWithoutUserInput | Prisma.RoleUpdateWithWhereUniqueWithoutUserInput[]
-  updateMany?: Prisma.RoleUpdateManyWithWhereWithoutUserInput | Prisma.RoleUpdateManyWithWhereWithoutUserInput[]
-  deleteMany?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
-}
-
-export type RoleUncheckedUpdateManyWithoutUserNestedInput = {
-  create?: Prisma.XOR<Prisma.RoleCreateWithoutUserInput, Prisma.RoleUncheckedCreateWithoutUserInput> | Prisma.RoleCreateWithoutUserInput[] | Prisma.RoleUncheckedCreateWithoutUserInput[]
-  connectOrCreate?: Prisma.RoleCreateOrConnectWithoutUserInput | Prisma.RoleCreateOrConnectWithoutUserInput[]
-  upsert?: Prisma.RoleUpsertWithWhereUniqueWithoutUserInput | Prisma.RoleUpsertWithWhereUniqueWithoutUserInput[]
-  createMany?: Prisma.RoleCreateManyUserInputEnvelope
-  set?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  disconnect?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  delete?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  connect?: Prisma.RoleWhereUniqueInput | Prisma.RoleWhereUniqueInput[]
-  update?: Prisma.RoleUpdateWithWhereUniqueWithoutUserInput | Prisma.RoleUpdateWithWhereUniqueWithoutUserInput[]
-  updateMany?: Prisma.RoleUpdateManyWithWhereWithoutUserInput | Prisma.RoleUpdateManyWithWhereWithoutUserInput[]
-  deleteMany?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
 }
 
 export type RoleCreateNestedManyWithoutServerInput = {
@@ -381,64 +337,16 @@ export type RoleUncheckedUpdateManyWithoutServerNestedInput = {
   deleteMany?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
 }
 
-export type RoleCreateWithoutUserInput = {
-  id?: string
-  role: string
-  server: Prisma.ServerCreateNestedOneWithoutRolesInput
-}
-
-export type RoleUncheckedCreateWithoutUserInput = {
-  id?: string
-  role: string
-  idServer: string
-}
-
-export type RoleCreateOrConnectWithoutUserInput = {
-  where: Prisma.RoleWhereUniqueInput
-  create: Prisma.XOR<Prisma.RoleCreateWithoutUserInput, Prisma.RoleUncheckedCreateWithoutUserInput>
-}
-
-export type RoleCreateManyUserInputEnvelope = {
-  data: Prisma.RoleCreateManyUserInput | Prisma.RoleCreateManyUserInput[]
-  skipDuplicates?: boolean
-}
-
-export type RoleUpsertWithWhereUniqueWithoutUserInput = {
-  where: Prisma.RoleWhereUniqueInput
-  update: Prisma.XOR<Prisma.RoleUpdateWithoutUserInput, Prisma.RoleUncheckedUpdateWithoutUserInput>
-  create: Prisma.XOR<Prisma.RoleCreateWithoutUserInput, Prisma.RoleUncheckedCreateWithoutUserInput>
-}
-
-export type RoleUpdateWithWhereUniqueWithoutUserInput = {
-  where: Prisma.RoleWhereUniqueInput
-  data: Prisma.XOR<Prisma.RoleUpdateWithoutUserInput, Prisma.RoleUncheckedUpdateWithoutUserInput>
-}
-
-export type RoleUpdateManyWithWhereWithoutUserInput = {
-  where: Prisma.RoleScalarWhereInput
-  data: Prisma.XOR<Prisma.RoleUpdateManyMutationInput, Prisma.RoleUncheckedUpdateManyWithoutUserInput>
-}
-
-export type RoleScalarWhereInput = {
-  AND?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
-  OR?: Prisma.RoleScalarWhereInput[]
-  NOT?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
-  id?: Prisma.StringFilter<"Role"> | string
-  role?: Prisma.StringFilter<"Role"> | string
-  idServer?: Prisma.StringFilter<"Role"> | string
-  userId?: Prisma.StringFilter<"Role"> | string
-}
-
 export type RoleCreateWithoutServerInput = {
   id?: string
   role: string
-  user: Prisma.UserCreateNestedOneWithoutRolesInput
+  name: string
 }
 
 export type RoleUncheckedCreateWithoutServerInput = {
   id?: string
   role: string
-  userId: string
+  name: string
 }
 
 export type RoleCreateOrConnectWithoutServerInput = {
@@ -467,52 +375,38 @@ export type RoleUpdateManyWithWhereWithoutServerInput = {
   data: Prisma.XOR<Prisma.RoleUpdateManyMutationInput, Prisma.RoleUncheckedUpdateManyWithoutServerInput>
 }
 
-export type RoleCreateManyUserInput = {
-  id?: string
-  role: string
-  idServer: string
-}
-
-export type RoleUpdateWithoutUserInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  server?: Prisma.ServerUpdateOneRequiredWithoutRolesNestedInput
-}
-
-export type RoleUncheckedUpdateWithoutUserInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  idServer?: Prisma.StringFieldUpdateOperationsInput | string
-}
-
-export type RoleUncheckedUpdateManyWithoutUserInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  role?: Prisma.StringFieldUpdateOperationsInput | string
-  idServer?: Prisma.StringFieldUpdateOperationsInput | string
+export type RoleScalarWhereInput = {
+  AND?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
+  OR?: Prisma.RoleScalarWhereInput[]
+  NOT?: Prisma.RoleScalarWhereInput | Prisma.RoleScalarWhereInput[]
+  id?: Prisma.StringFilter<"Role"> | string
+  role?: Prisma.StringFilter<"Role"> | string
+  name?: Prisma.StringFilter<"Role"> | string
+  idServer?: Prisma.StringFilter<"Role"> | string
 }
 
 export type RoleCreateManyServerInput = {
   id?: string
   role: string
-  userId: string
+  name: string
 }
 
 export type RoleUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
-  user?: Prisma.UserUpdateOneRequiredWithoutRolesNestedInput
+  name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type RoleUncheckedUpdateWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type RoleUncheckedUpdateManyWithoutServerInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   role?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -520,62 +414,55 @@ export type RoleUncheckedUpdateManyWithoutServerInput = {
 export type RoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   role?: boolean
+  name?: boolean
   idServer?: boolean
-  userId?: boolean
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["role"]>
 
 export type RoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   role?: boolean
+  name?: boolean
   idServer?: boolean
-  userId?: boolean
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["role"]>
 
 export type RoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   role?: boolean
+  name?: boolean
   idServer?: boolean
-  userId?: boolean
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["role"]>
 
 export type RoleSelectScalar = {
   id?: boolean
   role?: boolean
+  name?: boolean
   idServer?: boolean
-  userId?: boolean
 }
 
-export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "idServer" | "userId", ExtArgs["result"]["role"]>
+export type RoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "role" | "name" | "idServer", ExtArgs["result"]["role"]>
 export type RoleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type RoleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 export type RoleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   server?: boolean | Prisma.ServerDefaultArgs<ExtArgs>
-  user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
 
 export type $RolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Role"
   objects: {
     server: Prisma.$ServerPayload<ExtArgs>
-    user: Prisma.$UserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     role: string
+    name: string
     idServer: string
-    userId: string
   }, ExtArgs["result"]["role"]>
   composites: {}
 }
@@ -971,7 +858,6 @@ readonly fields: RoleFieldRefs;
 export interface Prisma__RoleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   server<T extends Prisma.ServerDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ServerDefaultArgs<ExtArgs>>): Prisma.Prisma__ServerClient<runtime.Types.Result.GetResult<Prisma.$ServerPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1003,8 +889,8 @@ export interface Prisma__RoleClient<T, Null = never, ExtArgs extends runtime.Typ
 export interface RoleFieldRefs {
   readonly id: Prisma.FieldRef<"Role", 'String'>
   readonly role: Prisma.FieldRef<"Role", 'String'>
+  readonly name: Prisma.FieldRef<"Role", 'String'>
   readonly idServer: Prisma.FieldRef<"Role", 'String'>
-  readonly userId: Prisma.FieldRef<"Role", 'String'>
 }
     
 

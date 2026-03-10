@@ -1563,8 +1563,8 @@ export type InviteLinkScalarFieldEnum = (typeof InviteLinkScalarFieldEnum)[keyof
 export const RoleScalarFieldEnum = {
   id: 'id',
   role: 'role',
-  idServer: 'idServer',
-  userId: 'userId'
+  name: 'name',
+  idServer: 'idServer'
 } as const
 
 export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof RoleScalarFieldEnum]
