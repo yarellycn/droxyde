@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useState, useCallback, ReactNode } from "react";
+import ToastContainer from "./ToastContainer";
 
 // ToastContext pour gérer les notifications toast dans l'application
 
@@ -28,6 +29,8 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+
+
 // Fonction pour supprimer un toast après un délai ou manuellement
 
   const removeToast = useCallback((id: number) => {
@@ -41,14 +44,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => removeToast(id), 4000);
   }, [removeToast]);
-
   
   return (
     
-    // Fournit les fonctions addToast, removeToast et la liste des toasts à tous les composants enfants via le contexte
-
+    // Fournit les fonctions addToast, removeToast et la liste des toasts aux composants enfants via le contexte
     <ToastContext.Provider value={{ addToast, removeToast, toasts }}>
-      {children}
+        {children}
+        <ToastContainer />
     </ToastContext.Provider>
   );
 }
