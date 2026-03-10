@@ -20,6 +20,7 @@ import User from "@/components/layout/User";
 interface ChatMessage {
   message: string;
   createdAt: string;
+  id: string;
 }
 
 export default function Server() {
@@ -44,7 +45,7 @@ export default function Server() {
   // Utilisation de flag personnalisé pour savoir quel code à executer
   useChatSocket(roomChannel, useCallback((msg: any) => {
     if(msg.data.flag == "message") {
-      setMessage((prev) => [...prev, {message: msg.data.message, createdAt: msg.data.createdAt}]);
+      setMessage((prev) => [...prev, {message: msg.data.message, createdAt: msg.data.createdAt, id: msg.data.id}]);
     }
   }, []));
 
@@ -294,7 +295,7 @@ export default function Server() {
             <ul className="flex flex-col gap-2">
               {message.map((msg: any, index) => (
                 <li key={index}>
-                  <MessageList message={msg.message} date={msg.createdAt} name={username} />
+                  <MessageList currentMessage={msg.message} date={msg.createdAt} name={username} messageId={msg.id}/>
                 </li>
               ))}
             </ul>

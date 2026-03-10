@@ -1,8 +1,8 @@
 import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { AddMessageBodyDto, AddMessageParamDto } from './dto/add-message.dto';
 import { GetMessagesParamDto, GetMessagesResponseDto } from './dto/get-messages.dto';
-import { MessageService } from './message.service';
 import { DeleteMessageParamDto } from './dto/delete-message.dto';
+import { MessageService } from './message.service';
 
 // Controller permettant la vérification des données avant le traitement
 

@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, Param, Post, Req } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
 import { PrivateMessageService } from './privateMessage.service';
 import { AddPrivateMessageDTO } from './dto/add-privateMessage.dto';
 import { GetPrivateMessageDTO } from './dto/get-privateMessage.dto';
+import { UpdatePrivateMessageParamDto, UpdatePrivateMessageRequeteDto } from './dto/update-privateMessage.dto';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('messages/private')
@@ -22,6 +23,14 @@ export class PrivateMessageController {
     @Req() req: Request
   ) {
     return await this.privateMessageService.getPrivateMessage((req as any).user.id, params.receiverId);
+  }
+  
+  @Patch(":id")
+  async updatePrivateMessage(
+    @Body() body: UpdatePrivateMessageRequeteDto,
+    @Param() params: UpdatePrivateMessageParamDto,
+  ) {
+    this.privateMessageService.updatePrivateMessage(params.id, body.message);
   }
 
   @Delete()
