@@ -23,7 +23,7 @@ interface ToastContextValue {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 
-//Provider pour envelopper l'application et fournir les fonctions de gestion des toasts
+// Provider pour envelopper l'application et fournir les fonctions de gestion des toasts
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
