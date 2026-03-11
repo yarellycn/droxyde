@@ -13,7 +13,7 @@ async function bootstrap() {
   });
 
   // Set global prefix to /api
-  // app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api');
 
   // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
@@ -41,7 +41,7 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, config);
 
   // Active Swagger sur l'URL : http://localhost:3001/api
-  SwaggerModule.setup('api', app, document);
+  SwaggerModule.setup('docs', app, document);
 
   // Lance le serveur sur le port défini dans .env
 
@@ -52,6 +52,8 @@ async function bootstrap() {
   console.log(
     `Application is running on: http://localhost:${process.env.PORT ?? 3001}`,
   );
-  console.log(`Swagger UI: http://localhost:${process.env.PORT ?? 3001}/api`);
+  console.log(
+    `Swagger UI: http://localhost:${process.env.PORT ?? 3001}/api/doc`,
+  );
 }
 bootstrap();

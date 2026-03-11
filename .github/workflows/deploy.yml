@@ -2,7 +2,7 @@ name: CD - Build & Deploy Droxyde
 
 on:
   push:
-    branches: ["main"]
+    branches: ["deploy"]
 
 env:
   REGISTRY: ghcr.io
