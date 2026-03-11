@@ -11,11 +11,11 @@ WORKDIR /usr/src/app
 # Cache pnpm pour accélérer les builds futurs
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-RUN pnpm --filter api db:generate
-RUN pnpm --filter api build
+RUN pnpm --filter backend db:generate
+RUN pnpm --filter backend build
 
-# pnpm deploy crée un dossier contenant uniquement 'api' et ses dépendances de prod
-RUN pnpm --filter api --prod --legacy deploy /out/full
+# pnpm deploy crée un dossier contenant uniquement 'backend' et ses dépendances de prod
+RUN pnpm --filter backend --prod --legacy deploy /out/full
 
 FROM base AS runner
 WORKDIR /app

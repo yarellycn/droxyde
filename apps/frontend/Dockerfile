@@ -16,7 +16,7 @@ ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
 # Génération du client Prisma (nécessaire car le frontend importe des types du backend)
-RUN pnpm --filter api db:generate
+RUN pnpm --filter backend db:generate
 
 # Build Next.js
 RUN pnpm --filter frontend build
@@ -36,4 +36,4 @@ COPY --from=build /usr/src/app/apps/frontend/.next ./apps/frontend/.next
 EXPOSE 3000
 
 # Lancement direct via pnpm
-CMD ["pnpm", "--filter", "frontend", "start"]
+CMD ["pnpm", "start"]
