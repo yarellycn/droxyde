@@ -6,8 +6,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  SERVER_IMAGE: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/server:latest
-  WEB_IMAGE: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/web:latest
+  BACKEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/server:latest
+  FRONTEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/web:latest
 
 jobs:
   build-and-push:
@@ -36,7 +36,7 @@ jobs:
           context: .
           file: apps/server/Dockerfile
           push: true
-          tags: ${{ env.SERVER_IMAGE }}
+          tags: ${{ env.BACKEND }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -46,7 +46,7 @@ jobs:
           context: .
           file: apps/web/Dockerfile
           push: true
-          tags: ${{ env.WEB_IMAGE }}
+          tags: ${{ env.FRONTEND }}
           build-args: |
             NEXT_PUBLIC_API_URL=https://droxyde.feat-tech.fr/api
           cache-from: type=gha
@@ -72,8 +72,8 @@ jobs:
       - name: Update containers via SSH
         uses: appleboy/ssh-action@master
         env:                                # var d'env de la partie update ssh
-          SERVER_IMAGE: ${{ env.SERVER_IMAGE }}
-          WEB_IMAGE: ${{ env.WEB_IMAGE }}
+          BACKEND: ${{ env.BACKEND }}
+          FRONTEND: ${{ env.FRONTEND }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_ACTOR: ${{ github.actor }}
         with:
@@ -81,7 +81,7 @@ jobs:
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
-          envs: SERVER_IMAGE,WEB_IMAGE,GITHUB_TOKEN,GITHUB_ACTOR #On précise à l'action de charger l'env
+          envs: BACKEND,FRONTEND,GITHUB_TOKEN,GITHUB_ACTOR #On précise à l'action de charger l'env
           script: |
             set -e
             PROJECT_DIR="/home/${{ secrets.SSH_USER }}/droxyde"
@@ -93,8 +93,8 @@ jobs:
             # Verification si connection
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
-            export SERVER_IMAGE=$SERVER_IMAGE
-            export WEB_IMAGE=$WEB_IMAGE
+            export BACKEND=$BACKEND
+            export FRONTEND=$FRONTEND
 
             docker compose pull
             docker compose up -d --remove-orphans
