@@ -26,6 +26,10 @@ export const TOAST_MESSAGES = {
     "Demande d'ami acceptée ! Un nouvel allié rejoint ton équipe.",
      FRIEND_REJECT_SUCCESS:
     "Demande d'ami refusée. La quête continue...",
+    SERVER_UPDATE_SUCCESS:
+    "Serveur mis à jour avec succès ! T'avais un nom pourri ? .",
+    SERVER_UPDATE_ERROR:
+    "Impossible de mettre à jour le serveur. euillez contactez le SAV .",
 } as const;
 
     
