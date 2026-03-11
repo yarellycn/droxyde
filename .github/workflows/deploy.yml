@@ -6,8 +6,8 @@ on:
 
 env:
   REGISTRY: ghcr.io
-  BACKEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/server:latest
-  FRONTEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/web:latest
+  BACKEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/backend:latest
+  FRONTEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/frontend:latest
 
 jobs:
   build-and-push:
@@ -30,21 +30,21 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Server
+      - name: Build and push backend (NestJS)
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: apps/server/Dockerfile
+          file: apps/backend/Dockerfile
           push: true
           tags: ${{ env.BACKEND }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Build and push Web
+      - name: Build and push frontend (NextJS)
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: apps/web/Dockerfile
+          file: apps/frontend/Dockerfile
           push: true
           tags: ${{ env.FRONTEND }}
           build-args: |
