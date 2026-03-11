@@ -13,7 +13,7 @@ async function bootstrap() {
   });
 
   // Set global prefix to /api
-  app.setGlobalPrefix('api');
+  // app.setGlobalPrefix('api');
 
   // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
