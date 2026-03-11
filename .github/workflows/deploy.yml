@@ -71,11 +71,17 @@ jobs:
 
       - name: Update containers via SSH
         uses: appleboy/ssh-action@master
+        env:                                # var d'env de la partie update ssh
+          SERVER_IMAGE: ${{ env.SERVER_IMAGE }}
+          WEB_IMAGE: ${{ env.WEB_IMAGE }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
+          envs: SERVER_IMAGE,WEB_IMAGE,GITHUB_TOKEN,GITHUB_ACTOR #On précise à l'action de charger l'env
           script: |
             set -e
             PROJECT_DIR="/home/${{ secrets.SSH_USER }}/droxyde"
@@ -86,6 +92,9 @@ jobs:
 
             # Verification si connection
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            export SERVER_IMAGE=$SERVER_IMAGE
+            export WEB_IMAGE=$WEB_IMAGE
 
             docker compose pull
             docker compose up -d --remove-orphans
