@@ -8,32 +8,28 @@ FROM base AS build
 COPY . /usr/src/app
 WORKDIR /usr/src/app
 
-# Cache pnpm pour accélérer les builds futurs
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-# ARG pour passer les variables d'environnement au build (obligatoire pour Next.js côté client)
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-# Génération du client Prisma (nécessaire car le frontend importe des types du backend)
+# On génère Prisma 
 RUN pnpm --filter backend db:generate
 
-# Build Next.js
+# Le build génére un dossier "standalone"
 RUN pnpm --filter frontend build
-
-# Extraction isolée pour la production (contient les dépendances de prod)
-RUN pnpm --filter frontend --prod --legacy deploy /out/full
 
 FROM base AS runner
 WORKDIR /app
+ENV NODE_ENV=production
 
-# On ne récupère que le déploiement isolé (contient node_modules de prod)
-COPY --from=build /out/full .
+# On copie les dossiers publics et statiques
+COPY --from=build /usr/src/app/apps/frontend/public ./apps/frontend/public
+COPY --from=build /usr/src/app/apps/frontend/.next/static ./apps/frontend/.next/static
 
-# On récupère aussi le dossier .next qui est nécessaire au runtime (pnpm deploy ne le prend pas par défaut)
-COPY --from=build /usr/src/app/apps/frontend/.next ./apps/frontend/.next
+# On copie le mini server généré par le mode standalone
+COPY --from=build /usr/src/app/apps/frontend/.next/standalone ./
 
 EXPOSE 3000
 
-# Lancement direct via pnpm
-CMD ["pnpm", "start"]
+CMD ["node", "apps/frontend/server.js"]

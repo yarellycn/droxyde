@@ -17,6 +17,7 @@ jobs:
       packages: write
 
     steps:
+      # Cette opération download toutes les actions requise pour ce workflow
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -29,7 +30,7 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
+ 
       - name: Build and push backend (NestJS)
         uses: docker/build-push-action@v5
         with:
