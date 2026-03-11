@@ -19,10 +19,10 @@ ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN pnpm --filter api db:generate
 
 # Build Next.js
-RUN pnpm --filter web build
+RUN pnpm --filter frontend build
 
 # Extraction isolée pour la production (contient les dépendances de prod)
-RUN pnpm --filter web --prod --legacy deploy /out/full
+RUN pnpm --filter frontend --prod --legacy deploy /out/full
 
 FROM base AS runner
 WORKDIR /app
@@ -31,9 +31,9 @@ WORKDIR /app
 COPY --from=build /out/full .
 
 # On récupère aussi le dossier .next qui est nécessaire au runtime (pnpm deploy ne le prend pas par défaut)
-COPY --from=build /usr/src/app/apps/web/.next ./apps/web/.next
+COPY --from=build /usr/src/app/apps/frontend/.next ./apps/frontend/.next
 
 EXPOSE 3000
 
 # Lancement direct via pnpm
-CMD ["pnpm", "--filter", "web", "start"]
+CMD ["pnpm", "--filter", "frontend", "start"]
