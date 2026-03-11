@@ -1,0 +1,11 @@
+node_modules
+.next
+dist
+.turbo
+apps/**/node_modules
+apps/**/dist
+packages/**/node_modules
+packages/**/dist
+apps/server/src/prisma/generated
+.git
+.env
