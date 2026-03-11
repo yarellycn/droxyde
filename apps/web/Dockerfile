@@ -1,38 +1,39 @@
-# Stage 1: Build
-FROM node:20-alpine AS builder
-RUN corepack enable && corepack prepare pnpm@latest --activate
-WORKDIR /app
+FROM node:20-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+ENV CI=true
+RUN corepack enable && corepack prepare pnpm@10.28.2 --activate
 
-# Copy root config files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-# Copy app-specific and workspace-shared files
-COPY apps/web/package.json ./apps/web/
-COPY packages ./packages/
+FROM base AS build
+COPY . /usr/src/app
+WORKDIR /usr/src/app
 
-# Install dependencies
-RUN pnpm install --frozen-lockfile
+# Cache pnpm pour accélérer les builds futurs
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
 
-# Copy source code
-COPY apps/web ./apps/web/
-
-# Set env for build (Next.js needs them at build time for client-side)
+# ARG pour passer les variables d'environnement au build (obligatoire pour Next.js côté client)
 ARG NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 
-# Build the frontend
+# Génération du client Prisma (nécessaire car le frontend importe des types du backend)
+RUN pnpm --filter api db:generate
+
+# Build Next.js
 RUN pnpm --filter web build
 
-# Stage 2: Production
-FROM node:20-alpine AS runner
-RUN corepack enable && corepack prepare pnpm@latest --activate
+# Extraction isolée pour la production (contient les dépendances de prod)
+RUN pnpm --filter web --prod --legacy deploy /out/full
+
+FROM base AS runner
 WORKDIR /app
 
-COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/apps/web/package.json ./apps/web/
-COPY --from=builder /app/apps/web/.next ./apps/web/.next
-COPY --from=builder /app/apps/web/public ./apps/web/public
-COPY --from=builder /app/apps/web/node_modules ./apps/web/node_modules
+# On ne récupère que le déploiement isolé (contient node_modules de prod)
+COPY --from=build /out/full .
+
+# On récupère aussi le dossier .next qui est nécessaire au runtime (pnpm deploy ne le prend pas par défaut)
+COPY --from=build /usr/src/app/apps/web/.next ./apps/web/.next
 
 EXPOSE 3000
+
+# Lancement direct via pnpm
 CMD ["pnpm", "--filter", "web", "start"]
