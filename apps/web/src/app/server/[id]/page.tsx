@@ -16,6 +16,10 @@ import UserPanel from "@/components/layout/UserPanel";
 import { socketJoin, socketSendMessage } from "@/services/socket";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
 import User from "@/components/layout/User";
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
+import { tr } from "zod/locales";
+
 
 interface ChatMessage {
   message: string;
@@ -40,6 +44,8 @@ export default function Server() {
   const params = useParams();
   const router = useRouter();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
+  const { addToast } = useToast();
+
 
   // Mets à jour le join/leave des room au changement de roomChannel
   // Utilisation de flag personnalisé pour savoir quel code à executer
@@ -66,30 +72,40 @@ export default function Server() {
 
   // Création d'un channel
   const handleCreateChannel = (newChannelRoom: any) => {
+    
     const channelContent = {id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type, flag: "channel_create" }
     socketSendMessage(channelContent, roomServer);
   }
 
   // Suppression d'un channel
   const handleDeleteChannel = async (idChannel: string) => {
+     try {
     await axios.delete(`http://localhost:3001/channels/${idChannel}`, {
       withCredentials: true,
     });
     socketSendMessage({id: idChannel, flag: "channel_delete"}, roomServer)
-  }
+    }catch (error) {
+      addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
+    }
+  };
 
   // Rejoindre un channel
   const handleJoinChannel = async (channelId: string) => {
     if (roomChannel == channelId) {console.log("Vous êtes déjà dans le channel"); return;}
+    try {
     setRoomChannel(channelId);
     const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
     setMessage(responseMessage.data);
-  }
+    }catch (error) {
+      addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
+    }
+  };
 
   // Envoyer un message dans un channel
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roomChannel) return;
+    try {
     const responseMessage = await axios.post(`http://localhost:3001/channels/${roomChannel}/messages`, data, {
       withCredentials: true,
     });
@@ -97,12 +113,20 @@ export default function Server() {
     const messageContent = {message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message"};
     socketSendMessage(messageContent, roomChannel);
     setData({message: ""})
+  }catch (error) {
+    addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
   }
+};
 
   const handleCopieInviteLink = async () => {
     const link = await axios.get(`http://localhost:3001/invite/${id}`, { withCredentials: true });
-    navigator.clipboard.writeText(link.data);
+    try {
+    await navigator.clipboard.writeText(link.data);
+    addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
+  } catch (error) {
+    addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
   }
+};
 
   useEffect(() => {
 
@@ -132,7 +156,7 @@ export default function Server() {
         setChannelList(resChannel.data);
         setCurrentServer(foundServer || null);
       } catch (error) {
-        console.error("Erreur lors de la récupération des serveurs:", error);
+        addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
       }
     };
     fetcher();
