@@ -1,10 +1,10 @@
 
 export const TOAST_MESSAGES = {
-  CHANNEL_LOAD_ERROR:
+    CHANNEL_LOAD_ERROR:
     "Impossible de charger les channels! Crez-en un pour commencer l'aventure !",
-  CHANNEL_CREATE_SUCCESS:
+    CHANNEL_CREATE_SUCCESS:
     "Channel créé avec succès ! A vos gifs et vos memes !",
-  CHANNEL_CREATE_ERROR:
+    CHANNEL_CREATE_ERROR:
     "Création du channel impossible. Transformation en super sayain requis !",
     SERVER_CREATE_SUCCESS:
     "Serveur créé avec succès ! Le début de l'aventure du roi des streamers !",
@@ -18,5 +18,15 @@ export const TOAST_MESSAGES = {
     "Session expirée. Recharge ton ki ! ou la page..",
     UNAUTHORIZED:
     "Accès non autorisé. Vous ne passerez pas !",
-}
-as const;
+    FRIEND_REQUEST_SUCCESS:
+    "Demande d'ami envoyée avec succès ! Nouveau compagnon de bataille en vue !",
+    FRIEND_REQUEST_ERROR:
+    "Aucun utilisateur trouvé avec cet identifiant. Technique ratée...",
+     FRIEND_ACCEPT_SUCCESS:
+    "Demande d'ami acceptée ! Un nouvel allié rejoint ton équipe.",
+     FRIEND_REJECT_SUCCESS:
+    "Demande d'ami refusée. La quête continue...",
+} as const;
+
+    
+
