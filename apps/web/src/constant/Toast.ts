@@ -29,7 +29,15 @@ export const TOAST_MESSAGES = {
     SERVER_UPDATE_SUCCESS:
     "Serveur mis à jour avec succès ! T'avais un nom pourri ? .",
     SERVER_UPDATE_ERROR:
-    "Impossible de mettre à jour le serveur. euillez contactez le SAV .",
+    "Impossible de mettre à jour le serveur. Veuillez contactez le SAV .",
+    USER_UPDATE_SUCCESS:
+    "Profil mis à jour avec succès ! Beau Pseudo !",
+    USER_UPDATE_ERROR:
+    "Impossible de mettre à jour ton profil pour le moment.Trop de monde à la boutique du coin !",
+    USER_FIELDS_REQUIRED:
+    "Aucun changement effectué. Proposition de pseudo Xx_Killer64_xX  ",
+    LOGOUT_SUCCESS:
+    "Déconnexion réussie. À bientôt !",
 } as const;
 
     
