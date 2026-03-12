@@ -26,6 +26,6 @@ export const auth = betterAuth({
     },
   },
   plugins: [username()],
-  baseURL: process.env.BETTER_AUTH_URL,
+  baseURL: process.env.BETTER_AUTH_URL || "http://localhost:3001/api/auth",
   secret: process.env.BETTER_AUTH_SECRET,
 });
