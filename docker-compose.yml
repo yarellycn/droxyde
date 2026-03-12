@@ -1,7 +1,8 @@
-version: "3.8"
-
 services:
   backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
     image: ${BACKEND}
     ports:
       - "5001:3001"
@@ -13,13 +14,15 @@ services:
     restart: always
 
   frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
     image: ${FRONTEND}
     ports:
       - "5000:3000"
     env_file: .env
     restart: always
 
-  droxyde-db:
     image: postgres:15-alpine
     restart: always
     environment:
