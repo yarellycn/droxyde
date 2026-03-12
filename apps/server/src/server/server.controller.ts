@@ -20,7 +20,7 @@ export class ServerController {
 
   @Get(':id')
   async getServer(@Param() params: GetServerResponseDto): Promise<GetServerResponseDto | null> {
-    return this.serverService.getServer(params);
+    return await this.serverService.getServer(params);
   }
 }
 
@@ -43,18 +43,18 @@ export class ServersController {
     
     if(user == null) return;
     
-    this.roleService.assignRole(server.id, user.name, "Admin");
-    return this.serverService.addUserToServer(addUserDto.serverId, (req as any).user.id);
+    this.roleService.assignRole(server.id, (req as any).user.id, user.name, "Admin");
+    return await this.serverService.addUserToServer(addUserDto.serverId, (req as any).user.id);
   }
 
   @Get()
   async getServerForUser(@Req() req: Request): Promise<GetServerForUser[]> {
-    return this.serverService.getServerForUser((req as any).user.id);
+    return await this.serverService.getServerForUser((req as any).user.id);
   }
   
   @Get()
   async getAllServers(): Promise<GetServersResponseDto[]> {
-    return this.serverService.getAllServer();
+    return await this.serverService.getAllServer();
   }
 
   @Patch(':id')
@@ -62,12 +62,12 @@ export class ServersController {
     @Body() updateServerRequeteDto: Partial<UpdateServerRequeteDto>,
     @Param() params: UpdateServerParamDto,
   ) {
-    this.serverService.updateServer(params.id, updateServerRequeteDto);
+    await this.serverService.updateServer(params.id, updateServerRequeteDto);
   }
 
   @Delete(':id')
   async deleteServer(@Param() params: DeleteServerParamDto) {
-    this.serverService.deleteServer(params.id);
+    await this.serverService.deleteServer(params.id);
   }
 
   @Post(':serverId/join')
@@ -79,8 +79,8 @@ export class ServersController {
     
     if(user == null) return;
 
-    this.roleService.assignRole(params.serverId, user.name, "Membre");
-    this.serverService.addUserToServer(params.serverId, (req as any).user.id);
+    await this.roleService.assignRole(params.serverId, (req as any).user.id, user.name, "Membre");
+    await this.serverService.addUserToServer(params.serverId, (req as any).user.id);
   }
 
   @Post(':id/leave')
@@ -88,12 +88,12 @@ export class ServersController {
     @Param() params: RemoveUserFromServerRequeteDto,
     @Req() req: Request,
   ) {
-    this.roleService.deleteAllRoles(params.serverId);
-    this.serverService.removeUserFromServer(params.serverId, (req as any).user.id);
+    await this.roleService.deleteAllRoles(params.id, (req as any).user.id);
+    await this.serverService.removeUserFromServer(params.id, (req as any).user.id);
   }
 
   @Get(':id')
   async getUsersToServer(@Param() params: GetUsersToServerResponseDto): Promise<GetUsersToServerResponseDto | null> {
-    return this.serverService.getUsersToServer(params.id);
+    return await this.serverService.getUsersToServer(params.id);
   }
 }

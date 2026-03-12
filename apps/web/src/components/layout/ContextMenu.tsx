@@ -3,13 +3,14 @@
 import React, { useState, useEffect, useRef } from "react";
 
 export interface MenuOption {
-  label: string;
-  onClick: () => void;
+  condition?: boolean;
+  label?: string;
+  onClick?: () => void;
 }
 
 interface ContextMenuProps {
   children: React.ReactNode;
-  options: MenuOption[];
+  options?: MenuOption[];
   className?: string;
 }
 
@@ -70,11 +71,13 @@ export default function ContextMenu({
           className="fixed z-9999 bg-[#2f1c3d] border border-[rgba(121,121,121,0.3)] rounded-lg shadow-lg min-w-37.5 text-white"
           style={{ top: `${menu.y}px`, left: `${menu.x}px` }}
         >
-          {options.map((opt, idx) => (
+          {options?.filter((item: any) => (item.condition) || (item.condition == undefined))
+          .map((opt, idx) => (
             <li
               key={idx}
               className="px-4 py-2 hover:bg-[#3e2550] cursor-pointer first:rounded-t-lg last:rounded-b-lg text-[rgb(224,224,224)]"
               onClick={() => {
+                if(opt.onClick)
                 opt.onClick();
                 setMenu({ ...menu, visible: false });
               }}

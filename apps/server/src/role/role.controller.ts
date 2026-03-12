@@ -33,7 +33,15 @@ export class RoleController {
     
     if(user == null) return;
     console.log("USER NAME", user.name);
-    return this.roleService.assignRole(params.serverId, user.name, body.role);
+    return this.roleService.assignRole(params.serverId, (req as any).user.id, user.name, body.role);
+  }
+
+  @Get('user/:serverId')
+  async getUserRoles(
+    @Param() params: ParamRoleDto,
+    @Req() req: Request
+  ) {
+    return this.roleService.getUserRoles(params.serverId, (req as any).user.id);
   }
 
   @Get(':serverId')
@@ -42,7 +50,10 @@ export class RoleController {
   }
 
   @Delete(':serverId')
-  async deleteAllRoles(@Param() params: ParamRoleDto) {
-    this.roleService.deleteAllRoles(params.serverId);
+  async deleteAllRoles(
+    @Param() params: ParamRoleDto,
+    @Req() req: Request,
+  ) {
+    this.roleService.deleteAllRoles(params.serverId, (req as any).user.id);
   }
 }

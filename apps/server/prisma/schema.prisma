@@ -22,6 +22,7 @@ model User {
   servers        Server[]
   messages       Message[]
   notified       Notified[]
+  roles      Role[]
 
   sentRequests     Friend[] @relation("FriendSender")
   receivedRequests Friend[] @relation("FriendReceiver")
@@ -178,10 +179,13 @@ model InviteLink {
 model Role {
   id       String @id @default(cuid())
   role     String
-  name   String
+  name     String
   idServer String
+  userId   String
 
   server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([idServer])
+  @@index([userId])
 }

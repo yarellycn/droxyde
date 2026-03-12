@@ -3,11 +3,11 @@
 import { Resizable } from "re-resizable";
 import { Check, Plus, Users, X } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
 import User from "@/components/layout/User";
-import { socketJoin, socketSendMessage, socketSendNotify } from "@/services/socket";
+import { socketSendMessage, socketSendNotify } from "@/services/socket";
 import { useNotifySocket } from "@/features/hooks/useNotifySocket";
 import axios from "axios";
 import MessageList from "@/components/layout/MessageList";
@@ -15,10 +15,11 @@ import { useChatSocket } from "@/features/hooks/useChatSocket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 
+import Texthelper from "@/components/ui/Texthelper";
+import { useServerList } from "@/hooks/useServerList";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
-  const [serverList, setServerList] = useState([]);
   const [navbar, setNavbar] = useState("online");
   const [identifier, setIdentifier] = useState("");
   const [friend, setFriend] = useState<any>([]);
@@ -31,6 +32,12 @@ export default function DashboardPage() {
   const { addToast } = useToast();
   const router = useRouter();
   
+  const [kickUser, setKickUser] = useState(false);
+  const { serverList, setServerList } = useServerList();
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const url = `${pathname}?${searchParams.toString()}`;
 
   // Ecoute les notifications :
   // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
@@ -134,14 +141,6 @@ const handleSendPrivateMessage = async (
   useEffect(() => {
     const fetcherServer = async () => {
 
-      // Charger la liste des serveurs de l'utilisateur
-      try {
-        const res = await axios.get("http://localhost:3001/servers", { withCredentials: true });
-        setServerList(res.data);
-      } catch (error) {
-        console.error("Erreur lors de la récupération des serveurs:", error);
-      }
-
       // Charger la liste d'ami
       try {
         const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
@@ -158,10 +157,15 @@ const handleSendPrivateMessage = async (
         console.error("Erreur lors de la récupération des notifications:", error);
       }
       
+      // Vérification de l'url pour afficher la popup de kick
+      if(url == "/dashboard?state=kick") {
+        router.push("/dashboard");
+        setKickUser(true);
+      }
+
       // Récupération des informations de l'utilisateur
       const res = await axios.get("http://localhost:3001/me", { withCredentials: true });
       setUserInfo(res.data);
-      socketJoin(res.data.id);
       setUserId(res.data.id);
     };
   
@@ -170,6 +174,20 @@ const handleSendPrivateMessage = async (
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
+      {kickUser &&
+        <>
+          <div
+              className="fixed inset-0 bg-black/60 z-40"
+              onClick={() => setKickUser(false)}
+            ></div>
+          <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
+          <div className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
+            <h1 className="text-red-700 text-[24px]">Vous avez été kick du serveur !!</h1>
+            <p className="">Ouf pas loin du ban comportez vous bien la prochaine fois ...</p>
+          </div>
+          </section>
+        </>
+      }
       {actionServer !== "" && (
         <ActionServer
           action={actionServer}
@@ -196,7 +214,7 @@ const handleSendPrivateMessage = async (
                 className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-3"
               />
             </li>
-            {serverList.map((item: any, index) => (
+            {serverList.map((item: any, index: number) => (
               <li key={item.id} className={index === 0 ? "mt-3" : ""}>
                 <button onClick={() => router.push(`/server/${item.id}`)}>
                   <img
