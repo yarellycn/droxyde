@@ -1,13 +1,8 @@
 "use client";
 
-import Button from "../../components/ui/Button";
-<<<<<<<< HEAD:apps/frontend/src/features/profile/profile/ServerProfile.tsx
-import { Pencil, LogOut, Check } from "lucide-react";
-import Input from "../../components/ui/Input";
-========
-import Input from "../../components/ui/Input";
+import Button from "@/components/ui/Button";
+import Input from "@/components/ui/Input";
 import { Pencil, Check } from "lucide-react";
->>>>>>>> f6116c407e0a8484b7488b5c67a2d1066271a5ad:apps/frontend/src/features/profile/ServerProfile.tsx
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { api } from "@/lib/axios";
