@@ -28,4 +28,4 @@ COPY --from=build /out/full .
 EXPOSE 3001
 
 # Lancement direct avec node pour plus de légèreté
-CMD ["node", "dist/main"]
+CMD ["node", "dist/src/main"]
