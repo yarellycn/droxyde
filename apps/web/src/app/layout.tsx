@@ -3,6 +3,7 @@ import { Genos } from "next/font/google";
 import "./globals.css";
 import { SocketProvider } from "@/providers/SocketProvider";
 import { AuthGate } from "@/providers/AuthGate";
+import { ServerListProvider } from "@/hooks/useServerList";
 
 const genos = Genos({
   subsets: ["latin"],
@@ -23,7 +24,9 @@ export default function RootLayout({
       <body className="min-h-screen bg-[radial-gradient(circle,var(--background-light)_0%,var(--background-dark)_100%)]">
         <AuthGate>
           <SocketProvider>
-            {children}
+            <ServerListProvider>
+              {children}
+            </ServerListProvider>
           </SocketProvider>
         </AuthGate>
       </body>
