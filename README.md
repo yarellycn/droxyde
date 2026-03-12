@@ -34,14 +34,14 @@ The project uses a local Supabase instance.
 turbo db:start
 ```
 
-The database will be available on port 54322, and the Supabase Studio will be accessible at http://127.0.0.1:54323.
+The database will be available on port 54332, and the Supabase Studio will be accessible at http://127.0.0.1:54323.
 
 ### 3. Environment Variables
 
 Create a .env file in apps/backend with the following variables:
 
 ```env
-DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
+DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54332/postgres"
 BETTER_AUTH_SECRET=your_secret_here
 BETTER_AUTH_URL=http://localhost:3001
 FRONTEND_URL=http://localhost:3000
