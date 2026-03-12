@@ -20,9 +20,12 @@ services:
     image: ${FRONTEND}
     ports:
       - "5000:3000"
+    environment:
+      - PORT=3000
     env_file: .env
     restart: always
 
+  droxyde-db:
     image: postgres:15-alpine
     restart: always
     environment:
