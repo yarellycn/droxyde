@@ -5,6 +5,7 @@ import { authClient } from "@/lib/auth-client";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import { useRouter } from "next/navigation";
+import { api } from "@/lib/axios";
 
 export default function ActionServer({
   action,
@@ -29,11 +30,11 @@ export default function ActionServer({
   const handleSubmitServer = async (e: Event) => {
     e.preventDefault();
     try {
-      const serverId = await axios.post("http://localhost:3001/servers", data, {
+      const serverId = await api.post("/servers", data, {
         withCredentials: true,
       });
       onClose();
-      router.push(`/server/${serverId.data.id}`)
+      router.push(`/server/${serverId.data.id}`);
     } catch (e) {
       console.log("Erreur", e);
     }

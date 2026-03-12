@@ -1,4 +1,4 @@
-import axios from "axios";
+import { api } from "@/lib/axios";
 import { Hash, Megaphone } from "lucide-react";
 import { useState } from "react";
 
@@ -18,11 +18,9 @@ export default function ConfigChannel({
 
   const handleChannel = async (e: React.FormEvent) => {
     e.preventDefault();
-    const channelId = await axios.post(
-      `http://localhost:3001/servers/${idServer}/channels`,
-      data,
-      { withCredentials: true },
-    );
+    const channelId = await api.post(`/servers/${idServer}/channels`, data, {
+      withCredentials: true,
+    });
     handleChannelConfig();
     handleCreateChannel(channelId.data);
   };

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/axios";
 import { ChevronDown, Plus } from "lucide-react";
 
 export default function ChannelList({ name }: { name: string }) {
@@ -9,7 +9,7 @@ export default function ChannelList({ name }: { name: string }) {
 
   useEffect(() => {
     const channels = async () => {
-      const response = await axios.get("/api/channels").then((response) => {
+      const response = await api.get("/channels").then((response) => {
         setList(response.data);
       });
     };

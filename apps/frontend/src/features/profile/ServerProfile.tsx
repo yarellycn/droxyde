@@ -5,7 +5,7 @@ import Input from "../../components/ui/Input";
 import { Pencil, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import axios from "axios";
+import { api } from "@/lib/axios";
 
 interface ServerProfileProps {
   onClose: () => void;
@@ -35,8 +35,8 @@ export default function ServerProfile({
     }
 
     try {
-      await axios.patch(
-        `http://localhost:3001/servers/${serverId}`,
+      await api.patch(
+        `/servers/${serverId}`,
         { name: serverName },
         { withCredentials: true },
       );

@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import UserProfile from "../../features/profile/UserProfile";
 import ButtonSwitch from "../ui/ButtonSwitch";
 import Popup from "../ui/Popup";
-import axios from "axios";
+import { api } from "@/lib/axios";
 
 export default function UserPanel() {
   const [isSettingsActive, setIsSettingsActive] = useState(false);
@@ -15,13 +15,12 @@ export default function UserPanel() {
 
   useEffect(() => {
     const fetcher = async () => {
-
       // Récupération des informations de l'utilisateur
-      const res = await axios.get("http://localhost:3001/me", { withCredentials: true });
+      const res = await api.get("/me", { withCredentials: true });
       setUsername(res.data.name);
-      setIdentifier(res.data.userIdentifier)
-    }
-    
+      setIdentifier(res.data.userIdentifier);
+    };
+
     fetcher();
   }, []);
 
@@ -30,7 +29,7 @@ export default function UserPanel() {
   };
   return (
     <>
-      <div 
+      <div
         className="flex items-center gap-4 pl-1 pr-1 bg-(--container-background) h-14 text-[14px] rounded-md"
         onMouseEnter={() => setHiddenState(true)}
         onMouseLeave={() => setHiddenState(false)}
@@ -42,11 +41,7 @@ export default function UserPanel() {
               {username}
             </h1>
             <div className="flex flex-col h-4 overflow-hidden text-[rgb(167,168,177)] text-[14px]">
-              {hiddenState ?
-                <span>{identifier}</span>
-              :
-                <span>Invisible</span>
-              }
+              {hiddenState ? <span>{identifier}</span> : <span>Invisible</span>}
             </div>
           </div>
         </div>
@@ -61,7 +56,10 @@ export default function UserPanel() {
             iconDisable={<HeadphoneOff size="22" />}
           />
 
-          <p className="p-1.5 cursor-pointer hover:bg-[rgb(77,56,100)] rounded-lg" onClick={() => handleSettings(true)}>
+          <p
+            className="p-1.5 cursor-pointer hover:bg-[rgb(77,56,100)] rounded-lg"
+            onClick={() => handleSettings(true)}
+          >
             <Settings size={22} />
           </p>
         </div>
