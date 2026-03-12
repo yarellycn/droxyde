@@ -8,7 +8,7 @@ export class RoleService {
   constructor(private prisma: PrismaService){}
 
   // Assigner un role à un utilisateur
-  async assignRole(serverId: string, name: string, role: string) {
+  async assignRole(serverId: string, userId: string, name: string, role: string) {
     const roleExist = await this.prisma.role.findFirst({
       where: { 
         idServer: serverId,
@@ -23,10 +23,23 @@ export class RoleService {
         id: uuidv4(),
         role: role,
         name: name,
-        idServer: serverId
+        idServer: serverId,
+        userId: userId,
       },
       select: {
         id: true
+      }
+    });
+  }
+
+  async getUserRoles(serverId: string, userId: string) {
+    return await this.prisma.role.findMany({
+      where: {
+        idServer: serverId,
+        userId: userId
+      },
+      select: {
+        role: true,
       }
     });
   }
@@ -58,6 +71,7 @@ export class RoleService {
         role: true,
         name: true,
         idServer: true,
+        userId: true,
       }
     });
 
@@ -73,6 +87,7 @@ export class RoleService {
       // Push les informations associés au role dans le catégorie item.role
       acc[item.role].push({
         name: item.name,
+        userId: item.userId,
         serverId: item.idServer,
       });
       
@@ -85,7 +100,7 @@ export class RoleService {
       //     serverId: string
       //   }[]
       // }
-    }, {} as Record<string, { name: string; serverId: string }[]>);
+    }, {} as Record<string, { name: string; userId: string, serverId: string }[]>);
 
   return dict;
   }
@@ -98,9 +113,12 @@ export class RoleService {
   }
 
   // Supprimer tout les roles d'un utilisateur d'un serveur
-  async deleteAllRoles(serverId: string) {
+  async deleteAllRoles(serverId: string, userId: string) {
     return await this.prisma.role.deleteMany({
-      where: { idServer: serverId }
+      where: {
+        idServer: serverId,
+        userId: userId,
+       }
     });
   }
 }

@@ -229,7 +229,8 @@ export const RoleScalarFieldEnum = {
   id: 'id',
   role: 'role',
   name: 'name',
-  idServer: 'idServer'
+  idServer: 'idServer',
+  userId: 'userId'
 } as const
 
 export type RoleScalarFieldEnum = (typeof RoleScalarFieldEnum)[keyof typeof RoleScalarFieldEnum]

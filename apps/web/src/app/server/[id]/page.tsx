@@ -13,13 +13,14 @@ import ServerMenu from "@/components/layout/ServerMenu";
 import ServerProfile from "@/features/profile/ServerProfile";
 import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
-import { socketJoin, socketSendMessage } from "@/services/socket";
+import { socketJoin, socketKickUser, socketSendMessage } from "@/services/socket";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
 import User from "@/components/layout/User";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import { tr } from "zod/locales";
 
+import { usePathname } from "next/navigation";
+import { useServerList } from "@/hooks/useServerList";
 
 interface ChatMessage {
   message: string;
@@ -29,20 +30,22 @@ interface ChatMessage {
 
 export default function Server() {
   const [actionServer, setActionServer] = useState("");
-  const [serverList, setServerList] = useState([]);
   const [showChannelConfig, setShowChannelConfig] = useState(false);
   const [currentServer, setCurrentServer] = useState<any>(null);
   const [channelList, setChannelList] = useState<any[]>([]);
   const [invite, setInvite] = useState("");
   const [message, setMessage] = useState<ChatMessage[]>([]);
   const [data, setData] = useState({ message: '' })
-  const [username, setUsername] = useState("");
+  const [dataUser, setDataUser] = useState<any>([]);
   const [showServerProfile, setShowServerProfile] = useState(false);
   const [roomChannel, setRoomChannel] = useState<string>("");
   const [roomServer, setRoomServer] = useState<string>("");
   const [userServer, setUserServer] = useState<any>([]);
+  const [userRole, setUserRole] = useState<any>([]);
+  const { serverList, setServerList } = useServerList();
   const params = useParams();
   const router = useRouter();
+  const pathname = usePathname();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const { addToast } = useToast();
 
@@ -62,6 +65,48 @@ export default function Server() {
       setChannelList((prev) => [...prev, {id: msg.data.id, name: msg.data.name, type: msg.data.type }]);
     } else if(msg.data.flag == "channel_delete") {
       setChannelList(prev => prev.filter(channel => channel.id !== msg.data.id));
+    } if (msg.data.flag == "update_server_userList") {
+
+      // Les données de "msg.data.role" ressembles à ça :
+      // Admin: [
+      //   user: "user1",
+      //   user: "user5"
+      // ]
+      // Membre: [
+      //   user: "user8",
+      //   user: "user2"
+      // ]
+      setUserServer(
+        Object.fromEntries(
+          // Object.entries permet déconstuire l'objet "msg.data.role" en tableau soit :
+          // [Admin, [user1, user2, ...]], [Mod, [user9, user6, ...]]
+          // cela permet de mapper les éléments en séparant les roles des users
+          Object.entries(msg.data.role).map(([roles, users]: any) => {
+
+            // On va ensuite filtrer uniquement les roles dans notre tableau pour garder
+            // uniquement les utilisateur ayant un id différent de "msg.data.userId"
+            // à cette étape les roles restent intactes
+            return [
+              roles,
+              users.filter((u: any) => u.userId === msg.data.userId)
+            ]
+          // Une fois que l'utilisateur ciblé est supprimé, on a plus cas vérifier si des roles
+          // ne possèdent plus d'utilisateur dans ce cas la on supprime également les roles concernés
+          }).filter(([_, users]: any) => users.length > 0)
+
+          // Une fois tout le traitement terminé, Object.fromEntries va permettre de reconstruire le tableau à
+          // sont état d'origine avec les données mis à jours on retrouve alors cette structure :
+          // Les données de "msg.data.role" ressembles à ça :
+          // Admin: [
+          //   user: "user1",
+          //   user: "user5"
+          // ]
+          // Membre: [
+          //   user: "user8",
+          //   user: "user2"
+          // ]
+        )
+      )
     }
   }, []));
 
@@ -118,6 +163,7 @@ export default function Server() {
   }
 };
 
+  // Permet de copier le lien d'invitation du serveur
   const handleCopieInviteLink = async () => {
     const link = await axios.get(`http://localhost:3001/invite/${id}`, { withCredentials: true });
     try {
@@ -127,6 +173,12 @@ export default function Server() {
     addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
   }
 };
+
+  // Permet d'expulser un utilisateur du serveur
+  const handleKickUser = (kickUserId: string) => {
+    socketKickUser(kickUserId, {id: id, url: pathname});
+    socketSendMessage({flag: "update_server_userList", userId: dataUser.id, role: userServer}, String(id));
+  }
 
   useEffect(() => {
 
@@ -138,23 +190,38 @@ export default function Server() {
     const fetcher = async () => {
       try {
 
+        // Récupération des utilisateurs d'un serveur sous la forme :
+        // Admin: [
+        //   user: "user1",
+        //   user: "user5"
+        // ]
+        // Membre: [
+        //   user: "user8",
+        //   user: "user2"
+        // ]
         const userToServer = await axios.get(`http://localhost:3001/roles/${id}`, { withCredentials: true });
         setUserServer(userToServer.data);
 
-        const resServer = await axios.get("http://localhost:3001/servers", {
-          withCredentials: true,
-        });
+        // Récupération de la liste des channels
         const resChannel = await axios.get(`http://localhost:3001/servers/${id}/channels`, { withCredentials: true });
-        const foundServer = resServer.data.find(
-          (server: any) => server.id === id,
-        );
-
-        const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
-        setUsername(nameUser.data.name);
-
-        setServerList(resServer.data);
         setChannelList(resChannel.data);
-        setCurrentServer(foundServer || null);
+
+        // Permet de stocker le serveur actuel de l'utilisateur
+        const foundServer = await axios.get(`http://localhost:3001/server/${id}`, { withCredentials: true });
+        setCurrentServer(foundServer);
+
+        // Permet de stocker le nom de l'utilisateur
+        const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
+        setDataUser(nameUser.data);
+
+        // Permet de récupérer les rôles de l'utilisateur
+        const roles = await axios.get(`http://localhost:3001/roles/user/${id}`, { withCredentials: true });
+        const allRole = [];
+        for(let role of roles.data) {
+          allRole.push(role.role);
+        }
+        setUserRole(allRole)
+
       } catch (error) {
         addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
       }
@@ -182,7 +249,7 @@ export default function Server() {
               />
             </button>
           </li>
-          {serverList.map((item: any, index) => (
+          {serverList.map((item: any, index: number) => (
             <li key={item.id} className={index === 0 ? "mt-3" : ""}>
               <button onClick={() => handleOpenServer(item.id)}>
                 <img
@@ -269,7 +336,7 @@ export default function Server() {
                         onMouseEnter={() => handleShowInvite(channel.id)}
                         onMouseLeave={() => handleShowInvite("")}
                       >
-                        
+
                         <button className="flex items-center gap-2 cursor-pointer">
                           {channel.type ? (
                             <Hash size="20" />
@@ -278,7 +345,7 @@ export default function Server() {
                           )}{" "}
                           {channel.name}
                         </button>
-                    
+
                         {invite === channel.id && (
                           <UserRoundPlus
                             size="28"
@@ -319,7 +386,7 @@ export default function Server() {
             <ul className="flex flex-col gap-2">
               {message.map((msg: any, index) => (
                 <li key={index}>
-                  <MessageList currentMessage={msg.message} date={msg.createdAt} name={username} messageId={msg.id}/>
+                  <MessageList currentMessage={msg.message} date={msg.createdAt} name={dataUser.username} messageId={msg.id}/>
                 </li>
               ))}
             </ul>
@@ -345,12 +412,21 @@ export default function Server() {
               <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
                 {role} - {users.length}
               </h2>
-
-              {users.map((usr: any, i: number) => (
-                <li key={i}>
-                  <User name={usr.name} />
-                </li>
-              ))}
+                {users.map((usr: any, i: number) => (
+                  <ContextMenu
+                    options={[
+                      {
+                        condition: dataUser.username !== usr.name && userRole.includes("Admin"),
+                        label: `Expulser .${usr.name}`,
+                        onClick: () => handleKickUser(usr.userId),
+                      }
+                    ]}
+                  >
+                    <li key={i}>
+                      <User name={usr.name} />
+                    </li>
+                  </ContextMenu>
+                ))}
             </div>
           ))}
         </ul>
