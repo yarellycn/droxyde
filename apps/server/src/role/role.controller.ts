@@ -32,7 +32,6 @@ export class RoleController {
     const user = await this.userService.getUser((req as any).user.id);
     
     if(user == null) return;
-    console.log("USER NAME", user.name);
     return this.roleService.assignRole(params.serverId, (req as any).user.id, user.name, body.role);
   }
 

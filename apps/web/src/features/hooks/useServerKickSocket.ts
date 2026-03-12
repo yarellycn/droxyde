@@ -6,7 +6,7 @@ type KickMessage = {
   data: any;
 };
 
-export function useKickSocket(
+export function useServerKickSocket(
   kickUser: string | null,
   onMessage: (msg: KickMessage) => void
 ) {

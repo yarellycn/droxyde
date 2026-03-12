@@ -1,13 +1,13 @@
 "use client"
 
-import { useKickSocket } from "@/features/hooks/useKickSocket";
+import { useServerKickSocket } from "@/features/hooks/useServerKickSocket";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 const ServerListContext = createContext<any>(null);
 
-export const ServerListProvider = ({ children }: any) => {
+export const ServerProvider = ({ children }: any) => {
     const [serverList, setServerList] = useState<any[]>([]);
     const [userData, setUserData] = useState<any>([]);
     const router = useRouter();
@@ -25,13 +25,12 @@ export const ServerListProvider = ({ children }: any) => {
         fetcherServer();
     }, []);
 
-    useKickSocket(userData.id, useCallback( async (msg: any) => {
+    useServerKickSocket(userData.id, useCallback( async (msg: any) => {
         await axios.post(`http://localhost:3001/servers/${msg.data.id}/leave`, {}, { withCredentials: true });
         setServerList((prev: any) => prev.filter((prv: any) => prv.id !== msg.data.id));
         if(msg.data.url == `/server/${msg.data.id}`) {
             router.push("/dashboard?state=kick");
         }
-        console.log(msg.data.url)
     }, [serverList]));
 
   return (

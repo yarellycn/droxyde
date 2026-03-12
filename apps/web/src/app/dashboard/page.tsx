@@ -16,7 +16,7 @@ import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 
 import Texthelper from "@/components/ui/Texthelper";
-import { useServerList } from "@/hooks/useServerList";
+import { useServerList } from "@/hooks/useServer";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -29,9 +29,7 @@ export default function DashboardPage() {
   const [userMessage, setUserMessage] = useState("");
   const [userInfo, setUserInfo] = useState<any>({});
   const [userId, setUserId] = useState(""); 
-  const { addToast } = useToast();
-  const router = useRouter();
-  
+  const { addToast } = useToast();  
   const [kickUser, setKickUser] = useState(false);
   const { serverList, setServerList } = useServerList();
   const router = useRouter();

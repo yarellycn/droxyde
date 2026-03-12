@@ -20,7 +20,7 @@ import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 
 import { usePathname } from "next/navigation";
-import { useServerList } from "@/hooks/useServerList";
+import { useServerList } from "@/hooks/useServer";
 
 interface ChatMessage {
   message: string;
@@ -186,7 +186,7 @@ export default function Server() {
     // pour l'ajout et la suppresion de channel en socket
     setRoomServer(String(id));
     socketJoin(String(id))
-
+    
     const fetcher = async () => {
       try {
 
@@ -208,7 +208,7 @@ export default function Server() {
 
         // Permet de stocker le serveur actuel de l'utilisateur
         const foundServer = await axios.get(`http://localhost:3001/server/${id}`, { withCredentials: true });
-        setCurrentServer(foundServer);
+        setCurrentServer(foundServer.data);
 
         // Permet de stocker le nom de l'utilisateur
         const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
