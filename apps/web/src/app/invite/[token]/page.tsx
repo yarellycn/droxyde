@@ -4,16 +4,20 @@ import axios from "axios";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
 
 export default function InviteToken() {
-
     const router = useRouter();
     const params = useParams();
+    const { addToast } = useToast();
+
     const token = Array.isArray(params.token) ? params.token[0] : params.token;
 
     useEffect(() => {
         // redirection de l'utilisateur vers le serveur et ajout de l'utilisateur au serveur
         const redirect = async () => {
+          try {
             // récupération du serveur avec le token
             const findServer = await axios.get(`http://localhost:3001/invite/token/${token}`, { withCredentials: true });
 
@@ -21,9 +25,17 @@ export default function InviteToken() {
             await axios.post(`http://localhost:3001/servers/${findServer.data.link}/join`, {}, { withCredentials: true });
 
             // redirection vers le serveur
-            router.push(`/server/${findServer.data.link}`)
-        }
+            addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
+            router.push(`/server/${findServer.data.link}`);
+         } catch (error) {
+        addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
+        router.push("/dashboard");
+         }   
+  };
 
-        redirect();
-    })
+    if (token) {
+      redirect();
+    }
+  }, [token, router, addToast]);
+ return null;
 }

@@ -6,6 +6,9 @@ import { Pencil, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import axios from "axios";
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
+
 
 interface ServerProfileProps {
   onClose: () => void;
@@ -21,6 +24,7 @@ export default function ServerProfile({
   const [serverName, setServerName] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
+  const { addToast } = useToast();
 
   useEffect(() => {
     setServerName(initialName);
@@ -30,7 +34,7 @@ export default function ServerProfile({
     e.preventDefault();
 
     if (!serverName) {
-      console.error("Tous les champs sont requis");
+      addToast(TOAST_MESSAGES.UNAUTHORIZED, "error"); 
       return;
     }
 
@@ -41,9 +45,10 @@ export default function ServerProfile({
         { withCredentials: true },
       );
 
-      setIsEditing(false);
+    addToast(TOAST_MESSAGES.SERVER_UPDATE_SUCCESS, "success");
+    setIsEditing(false);
     } catch (error) {
-      console.error("Error updating server", error);
+      addToast(TOAST_MESSAGES.SERVER_UPDATE_ERROR, "error");     
     }
   };
 
@@ -79,10 +84,10 @@ export default function ServerProfile({
         </Button>
         <Button
           type="button"
-          variant="text"
+          variant="primary"
           onClick={() => {
             if (isEditing) {
-              setIsEditing(false);
+              setIsEditing(true);
             } else {
               onClose();
             }

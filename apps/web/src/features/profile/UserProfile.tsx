@@ -6,6 +6,9 @@ import Input from "../../components/ui/Input";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
+
 
 interface UserProfileProps {
   onClose: () => void;
@@ -17,6 +20,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const [email, setEmail] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
+  const { addToast } = useToast();
 
   useEffect(() => {
     if (session?.user) {
@@ -34,7 +38,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
     e.preventDefault();
 
     if (!username || !email) {
-      console.error("Tous les champs sont requis");
+      addToast(TOAST_MESSAGES.USER_FIELDS_REQUIRED, "error");
       return;
     }
 
@@ -45,9 +49,10 @@ export default function UserProfile({ onClose }: UserProfileProps) {
       await authClient.changeEmail({
         newEmail: email,
       });
+      addToast(TOAST_MESSAGES.USER_UPDATE_SUCCESS, "success");   
       setIsEditing(false);
     } catch (error) {
-      console.error("Error updating user", error);
+      addToast(TOAST_MESSAGES.USER_UPDATE_ERROR, "error");
     }
   };
 
