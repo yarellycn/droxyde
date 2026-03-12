@@ -1,20 +1,27 @@
-version: '3.8'
-
 services:
-  server:
-    image: ${SERVER_IMAGE}
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    image: ${BACKEND}
     ports:
       - "5001:3001"
     env_file: .env
+    command: sh -c "npx prisma migrate deploy && node dist/src/main"
     depends_on:
       droxyde-db:
         condition: service_healthy
     restart: always
 
-  web:
-    image: ${WEB_IMAGE}
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    image: ${FRONTEND}
     ports:
       - "5000:3000"
+    environment:
+      - PORT=3000
     env_file: .env
     restart: always
 
@@ -23,7 +30,7 @@ services:
     restart: always
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
-      # Lu depuis ton .env manuel sur le serveur
+      # Lu depuis .env setup manuel sur le serveur
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     ports:
@@ -54,7 +61,5 @@ services:
       droxyde-db:
         condition: service_healthy # Attends que la BDD soit prête avant de démarrer
 
-
 volumes:
   droxyde_postgres_data:
-    external: true

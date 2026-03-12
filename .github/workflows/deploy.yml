@@ -2,12 +2,12 @@ name: CD - Build & Deploy Droxyde
 
 on:
   push:
-    branches: ["main"]
+    branches: ["deploy"]
 
 env:
   REGISTRY: ghcr.io
-  SERVER_IMAGE: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/server:latest
-  WEB_IMAGE: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/web:latest
+  BACKEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/backend:latest
+  FRONTEND: ghcr.io/epitechmscpropromo2028/t-jsf-600-mpl_1/frontend:latest
 
 jobs:
   build-and-push:
@@ -17,6 +17,7 @@ jobs:
       packages: write
 
     steps:
+      # Cette opération download toutes les actions requise pour ce workflow
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -29,24 +30,24 @@ jobs:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Build and push Server
+ 
+      - name: Build and push backend (NestJS)
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: apps/server/Dockerfile
+          file: apps/backend/Dockerfile
           push: true
-          tags: ${{ env.SERVER_IMAGE }}
+          tags: ${{ env.BACKEND }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-      - name: Build and push Web
+      - name: Build and push frontend (NextJS)
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: apps/web/Dockerfile
+          file: apps/frontend/Dockerfile
           push: true
-          tags: ${{ env.WEB_IMAGE }}
+          tags: ${{ env.FRONTEND }}
           build-args: |
             NEXT_PUBLIC_API_URL=https://droxyde.feat-tech.fr/api
           cache-from: type=gha
@@ -56,6 +57,9 @@ jobs:
     needs: build-and-push
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
       - name: Copy docker-compose.yml to VPS
         uses: appleboy/scp-action@master
         with:
@@ -68,11 +72,17 @@ jobs:
 
       - name: Update containers via SSH
         uses: appleboy/ssh-action@master
+        env:                                # var d'env de la partie update ssh
+          BACKEND: ${{ env.BACKEND }}
+          FRONTEND: ${{ env.FRONTEND }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
           port: ${{ secrets.SSH_PORT || 22 }}
+          envs: BACKEND,FRONTEND,GITHUB_TOKEN,GITHUB_ACTOR #On précise à l'action de charger l'env
           script: |
             set -e
             PROJECT_DIR="/home/${{ secrets.SSH_USER }}/droxyde"
@@ -83,6 +93,9 @@ jobs:
 
             # Verification si connection
             echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+            export BACKEND=$BACKEND
+            export FRONTEND=$FRONTEND
 
             docker compose pull
             docker compose up -d --remove-orphans
