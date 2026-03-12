@@ -63,7 +63,7 @@ export default function DashboardPage() {
   useChatSocket(
     userId,
     useCallback((msg: SocketChatMessage) => {
-      setPrivateMessage((prev) => [...prev, msg.data]);
+      setPrivateMessage((prev) => [...prev, msg.data as PrivateMessage]);
     }, []),
   );
 
