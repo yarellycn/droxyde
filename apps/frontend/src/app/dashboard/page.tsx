@@ -147,7 +147,7 @@ export default function DashboardPage() {
     );
 
     // Ajout du message dynamique au sender
-    setPrivateMessage((prev) => [...prev, userData.data]);
+    setPrivateMessage((prev) => [...prev, userData.data as PrivateMessage]);
 
     // Envoi du message au receiver avec le socket
     socketSendMessage(userData.data, receiverId);
