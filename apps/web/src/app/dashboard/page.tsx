@@ -12,7 +12,9 @@ import { useNotifySocket } from "@/features/hooks/useNotifySocket";
 import axios from "axios";
 import MessageList from "@/components/layout/MessageList";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
-import Texthelper from "@/components/ui/Texthelper";
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
+
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -20,13 +22,15 @@ export default function DashboardPage() {
   const [navbar, setNavbar] = useState("online");
   const [identifier, setIdentifier] = useState("");
   const [friend, setFriend] = useState<any>([]);
-  const [userId, setUserId] = useState('');
-  const [userInfo, setUserInfo] = useState<any>([])
   const [countNotify, setCountNotify] = useState(0);
   const [privateMessage, setPrivateMessage] = useState<any>([]);
-  const [userMessage, setUserMessage] = useState("");
   const [receiverId, setReceiverId] = useState("");
+  const [userMessage, setUserMessage] = useState("");
+  const [userInfo, setUserInfo] = useState<any>({});
+  const [userId, setUserId] = useState(""); 
+  const { addToast } = useToast();
   const router = useRouter();
+  
 
   // Ecoute les notifications :
   // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
@@ -48,53 +52,61 @@ export default function DashboardPage() {
   }, []));
 
 
-  // Toaster/Alerte de notification d'erreur ou de succès pour les envoies demandes d'amis
-  const [friendRequestStatus, setFriendRequestStatus] = useState<
-  { type: "success" | "error" | null; message: string }
-  >({ type: null, message: "" });
 
-  // Ajoute le sender dans une liste d'attente du receveur
-  // Une fois ajouté, on récupère l'id du receveur et on lui envoie une notification
+  // Toaster/Alerte de notification d'erreur ou de succès pour les envois de demandes d'amis
+  const handleFriendRequest = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
 
- const handleFriendRequest = async (e: Event) => {
+    try {
+      const result = await axios.post(
+        "http://localhost:3001/users/send",
+        { identifier: encodeURIComponent(identifier) },
+        { withCredentials: true }
+      );
+
+      setIdentifier("");
+      socketSendNotify("friend_request", result.data.userId);
+
+      addToast(TOAST_MESSAGES.FRIEND_REQUEST_SUCCESS, "success");
+    } catch (error) {
+      addToast(TOAST_MESSAGES.FRIEND_REQUEST_ERROR, "error");
+    }
+  };
+
+
+// Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket, 
+// puis affiche une notification toast de succès ou d'erreur selon le résultat
+
+  const handleFriendAccept = async (
+  e: React.MouseEvent<HTMLButtonElement>,
+  senderId: string,
+  accept: boolean
+) => {
   e.preventDefault();
-
-  setFriendRequestStatus({ type: null, message: "" });
-
   try {
-    const result = await axios.post(
-      "http://localhost:3001/users/send",
-      { identifier: encodeURIComponent(identifier) },
+    await axios.post(
+      "http://localhost:3001/users/response",
+      { senderId, accept },
       { withCredentials: true }
     );
-
-    setIdentifier("");
-    socketSendNotify("friend_request", result.data.userId);
-
-    setFriendRequestStatus({
-      type: "success",
-      message: "Demande d'ami envoyée avec succès.",
+    await axios.delete(`http://localhost:3001/notify/${userId}`, {
+      withCredentials: true,
     });
-  } catch (error) {
-    setFriendRequestStatus({
-      type: "error",
-      message: "Aucun utilisateur trouvé avec cet identifiant.",
-    });
-  }
-};
-
-  const handleFriendAccept = async (e: React.MouseEvent<HTMLButtonElement>, senderId: string, accept: boolean) => {
-    e.preventDefault();
-    // Ajout du sender et du receveur dans les liste d'amis respectives
-    // Suppression de la notification lié à la demande
-    await axios.post("http://localhost:3001/users/response", { senderId: senderId, accept: accept }, { withCredentials: true })
-    await axios.delete(`http://localhost:3001/notify/${userId}`, { withCredentials: true });
-    setCountNotify(countNotify-1);
-
-    // Envoi des notifications aux sender et receiver
+    setCountNotify(countNotify - 1);
     socketSendNotify("friend_accept", senderId);
     socketSendNotify("friend_accept", userId);
+
+    if (accept) {
+      addToast(TOAST_MESSAGES.FRIEND_ACCEPT_SUCCESS, "success");
+    } else {
+      addToast(TOAST_MESSAGES.FRIEND_REJECT_SUCCESS, "success");
+    }
+  } catch (error) {
+    addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
   }
+};
 
   // Afficher la discussion avec un utilisateur
   const handleUserDiscussion = async (frd: any) => {
@@ -105,7 +117,9 @@ export default function DashboardPage() {
   }
 
   // Envoi des messages privés
-  const handleSendPrivateMessage = async (e: Event) => {
+const handleSendPrivateMessage = async (
+  e: React.FormEvent<HTMLFormElement>
+) => {
     e.preventDefault();
     const userData = await axios.post("http://localhost:3001/messages/private", {receiverId: receiverId, message: userMessage, name: userInfo.name}, { withCredentials: true })
     
@@ -136,7 +150,7 @@ export default function DashboardPage() {
         console.error("Erreur lors de la récupération de la liste d'ami:", error);
       }
 
-      // Charger le nombre de notification de demande d'amis
+      // Charger le nombre de notifications de type friend_request
       try {
         const res = await axios.get("http://localhost:3001/notify/type/friend_request", { withCredentials: true })
         setCountNotify(res.data.length);
@@ -271,22 +285,14 @@ export default function DashboardPage() {
               <>
                 <h1 className="font-medium text-3xl text-white mt-4">Ajouter</h1>
                 <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>
-                <form onSubmit={(e: any) => handleFriendRequest(e)}>
-                  <input
-                    onChange={(e) => setIdentifier(e.target.value)}
-                    value={identifier}
-                    className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-                    placeholder="Tu peux ajouter des amis grâce à leurs noms d'utilisateur Droxyde."
-                  />
-                        {friendRequestStatus.type && (
-        <div className="mt-1">
-          <Texthelper
-            type={friendRequestStatus.type}
-            message={friendRequestStatus.message}
-          />
-           </div>
-      )}
-                </form>
+                <form onSubmit={handleFriendRequest}>
+                <input
+                  onChange={(e) => setIdentifier(e.target.value)}
+                  value={identifier}
+                  className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
+                  placeholder="Tu peux ajouter des amis grâce à leurs noms d'utilisateur Droxyde."
+                />
+              </form>
                 <ul className="flex flex-col gap-4">
                   {friend
                     .filter((item: any) => !item.accept)

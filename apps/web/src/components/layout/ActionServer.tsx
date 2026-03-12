@@ -1,3 +1,5 @@
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { Link2 } from "lucide-react";
@@ -18,6 +20,7 @@ export default function ActionServer({
   const [data, setData] = useState({ name: "" });
   const [username, setUsername] = useState("");
   const { data: session } = authClient.useSession();
+  const { addToast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
@@ -32,10 +35,11 @@ export default function ActionServer({
       const serverId = await axios.post("http://localhost:3001/servers", data, {
         withCredentials: true,
       });
+      addToast(TOAST_MESSAGES.SERVER_CREATE_SUCCESS, "success");
       onClose();
       router.push(`/server/${serverId.data.id}`)
-    } catch (e) {
-      console.log("Erreur", e);
+    } catch (error) {
+    addToast(TOAST_MESSAGES.SERVER_CREATE_ERROR, "error");
     }
   };
 

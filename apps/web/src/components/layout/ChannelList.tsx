@@ -1,20 +1,29 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import { ChevronDown, Plus } from "lucide-react";
+import { useToast } from "@/components/ui/ToastContext";
+import { TOAST_MESSAGES } from "@/constant/Toast";
 
 export default function ChannelList({ name }: { name: string }) {
   const [list, setList] = useState([]);
   const [showChannels, setShowChannels] = useState(true);
   const [rotate, setRotate] = useState(false);
+  const { addToast } = useToast();
 
   useEffect(() => {
     const channels = async () => {
-      const response = await axios.get("/api/channels").then((response) => {
-        setList(response.data);
-      });
+      try {
+        const response = await axios.get("/api/channels-BROKEN");
+      console.log(">>> FRONT channels OK", response);
+      setList(response.data);
+    } catch (error) {
+      console.error(">>> FRONT ERREUR CHANNELS", error);
+      addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
+    }
+    
     };
     channels();
-  }, []);
+  }, [addToast]);
 
   const handleShow = () => {
     setShowChannels(!showChannels);
@@ -43,6 +52,7 @@ export default function ChannelList({ name }: { name: string }) {
       {showChannels && (
         <div>
           {list.map((channel) => (
+          
             <div
               key={channel}
               className="text-gray-300 px-2 py-1 hover:bg-gray-700 rounded"
