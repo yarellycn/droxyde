@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
-import User from "@/components/layout/User";
+import UserComponent from "@/components/layout/User";
 import {
   socketJoin,
   socketSendMessage,
@@ -17,17 +17,26 @@ import { api } from "@/lib/axios";
 import MessageList from "@/components/layout/MessageList";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
 import Texthelper from "@/components/ui/Texthelper";
+import Image from "next/image";
+import {
+  User,
+  Friend,
+  Server,
+  PrivateMessage,
+  SocketNotifyMessage,
+  SocketChatMessage,
+} from "@/types";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
-  const [serverList, setServerList] = useState([]);
+  const [serverList, setServerList] = useState<Server[]>([]);
   const [navbar, setNavbar] = useState("online");
   const [identifier, setIdentifier] = useState("");
-  const [friend, setFriend] = useState<any>([]);
+  const [friend, setFriend] = useState<Friend[]>([]);
   const [userId, setUserId] = useState("");
-  const [userInfo, setUserInfo] = useState<any>([]);
+  const [userInfo, setUserInfo] = useState<User | null>(null);
   const [countNotify, setCountNotify] = useState(0);
-  const [privateMessage, setPrivateMessage] = useState<any>([]);
+  const [privateMessage, setPrivateMessage] = useState<PrivateMessage[]>([]);
   const [userMessage, setUserMessage] = useState("");
   const [receiverId, setReceiverId] = useState("");
   const router = useRouter();
@@ -37,10 +46,10 @@ export default function DashboardPage() {
   // - friend_accept ajoute le receveur dans la liste d'ami du sender
   useNotifySocket(
     userId,
-    useCallback(async (msg: any) => {
-      if (msg.flag === "friend_request" || "friend_accept") {
+    useCallback(async (msg: SocketNotifyMessage) => {
+      if (msg.flag === "friend_request" || msg.flag === "friend_accept") {
         if (msg.flag === "friend_request") {
-          setCountNotify(countNotify + 1);
+          setCountNotify((prev) => prev + 1);
         }
         const friendList = await api.get("/users", {
           withCredentials: true,
@@ -53,8 +62,8 @@ export default function DashboardPage() {
   // Mets à jour le join/leave des room au changement de userId
   useChatSocket(
     userId,
-    useCallback((msg: any) => {
-      setPrivateMessage((prev: any) => [...prev, msg.data]);
+    useCallback((msg: SocketChatMessage) => {
+      setPrivateMessage((prev) => [...prev, msg.data]);
     }, []),
   );
 
@@ -67,7 +76,7 @@ export default function DashboardPage() {
   // Ajoute le sender dans une liste d'attente du receveur
   // Une fois ajouté, on récupère l'id du receveur et on lui envoie une notification
 
-  const handleFriendRequest = async (e: Event) => {
+  const handleFriendRequest = async (e: React.FormEvent) => {
     e.preventDefault();
 
     setFriendRequestStatus({ type: null, message: "" });
@@ -89,7 +98,7 @@ export default function DashboardPage() {
     } catch (error) {
       setFriendRequestStatus({
         type: "error",
-        message: "Aucun utilisateur trouvé avec cet identifiant.",
+        message: `Aucun utilisateur trouvé avec cet identifiant: ${error}`,
       });
     }
   };
@@ -110,7 +119,7 @@ export default function DashboardPage() {
     await api.delete(`/notify/${userId}`, {
       withCredentials: true,
     });
-    setCountNotify(countNotify - 1);
+    setCountNotify((prev) => prev - 1);
 
     // Envoi des notifications aux sender et receiver
     socketSendNotify("friend_accept", senderId);
@@ -118,7 +127,7 @@ export default function DashboardPage() {
   };
 
   // Afficher la discussion avec un utilisateur
-  const handleUserDiscussion = async (frd: any) => {
+  const handleUserDiscussion = async (frd: Friend) => {
     const res = await api.get(`/messages/private/${frd.sender.id}`, {
       withCredentials: true,
     });
@@ -128,8 +137,9 @@ export default function DashboardPage() {
   };
 
   // Envoi des messages privés
-  const handleSendPrivateMessage = async (e: Event) => {
+  const handleSendPrivateMessage = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!userInfo) return;
     const userData = await api.post(
       "/messages/private",
       { receiverId: receiverId, message: userMessage, name: userInfo.name },
@@ -137,7 +147,7 @@ export default function DashboardPage() {
     );
 
     // Ajout du message dynamique au sender
-    setPrivateMessage((prev: any) => [...prev, userData.data]);
+    setPrivateMessage((prev) => [...prev, userData.data]);
 
     // Envoi du message au receiver avec le socket
     socketSendMessage(userData.data, receiverId);
@@ -200,7 +210,7 @@ export default function DashboardPage() {
         <ActionServer
           action={actionServer}
           onClose={() => setActionServer("")}
-          onSwitch={(value: any) => setActionServer(value)}
+          onSwitch={(value: string) => setActionServer(value)}
         />
       )}
       <div className="w-full h-10 flex justify-center items-center text-white text-2xl">
@@ -217,17 +227,23 @@ export default function DashboardPage() {
         >
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
             <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-              <img
+              <Image
                 src="/logo.png"
                 className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-3"
+                width={48}
+                height={48}
+                alt="Logo"
               />
             </li>
-            {serverList.map((item: any, index) => (
+            {serverList.map((item, index) => (
               <li key={item.id} className={index === 0 ? "mt-3" : ""}>
                 <button onClick={() => router.push(`/server/${item.id}`)}>
-                  <img
+                  <Image
                     src="/logo.png"
                     className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+                    width={48}
+                    height={48}
+                    alt={item.name}
                   />
                 </button>
               </li>
@@ -258,10 +274,10 @@ export default function DashboardPage() {
               </h2>
               <ul>
                 {friend
-                  .filter((item: any) => item.accept)
-                  .map((frd: any, index: number) => (
+                  .filter((item) => item.accept)
+                  .map((frd, index) => (
                     <li key={index} onClick={() => handleUserDiscussion(frd)}>
-                      <User name={frd.sender.name} />
+                      <UserComponent name={frd.sender.name} />
                     </li>
                   ))}
               </ul>
@@ -314,10 +330,10 @@ export default function DashboardPage() {
                   Ajouter
                 </h1>
                 <h2 className="text-white text-xl">
-                  Tu peux ajouter des amis grâce à leurs noms d'utilisateur
+                  Tu peux ajouter des amis grâce à leurs noms d&apos;utilisateur
                   Discord.
                 </h2>
-                <form onSubmit={(e: any) => handleFriendRequest(e)}>
+                <form onSubmit={handleFriendRequest}>
                   <input
                     onChange={(e) => setIdentifier(e.target.value)}
                     value={identifier}
@@ -335,8 +351,8 @@ export default function DashboardPage() {
                 </form>
                 <ul className="flex flex-col gap-4">
                   {friend
-                    .filter((item: any) => !item.accept)
-                    .map((frd: any, index: number) => (
+                    .filter((item) => !item.accept)
+                    .map((frd, index) => (
                       <li
                         key={index}
                         className="flex items-center gap-2 w-full hover:bg-[rgb(67,48,87)] rounded-lg p-1"
@@ -365,11 +381,7 @@ export default function DashboardPage() {
                               type="button"
                               className="flex items-center justify-center cursor-pointer text-[rgb(199,0,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
                               onClick={(e) =>
-                                handleFriendAccept(
-                                  e,
-                                  frd.sender.senderId.id,
-                                  false,
-                                )
+                                handleFriendAccept(e, frd.sender.id, false)
                               }
                             >
                               <X size="16" />
@@ -384,11 +396,11 @@ export default function DashboardPage() {
               navbar == "discussion" && (
                 <>
                   <form
-                    onSubmit={(e: any) => handleSendPrivateMessage(e)}
+                    onSubmit={handleSendPrivateMessage}
                     className="absolute bottom-[-4%] w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
                   >
                     <input
-                      onChange={(e: any) => setUserMessage(e.target.value)}
+                      onChange={(e) => setUserMessage(e.target.value)}
                       value={userMessage}
                       className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
                       placeholder="Envoyer un message dans #general"
@@ -396,15 +408,14 @@ export default function DashboardPage() {
                   </form>
                   <ul>
                     {privateMessage
-                      .sort(
-                        (frd1: any, frd2: any) =>
-                          frd1.createdAt > frd2.createdAt,
+                      .sort((frd1, frd2) =>
+                        frd1.createdAt > frd2.createdAt ? 1 : -1,
                       )
-                      .map((frd: any, index: number) => (
+                      .map((frd, index) => (
                         <li key={index}>
                           <MessageList
                             currentMessage={frd.message}
-                            date={frd.createdAt}
+                            date={frd.createdAt as string}
                             name={frd.name}
                             messageId={frd.id}
                           />

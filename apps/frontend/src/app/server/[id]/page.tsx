@@ -23,29 +23,31 @@ import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
 import { socketJoin, socketSendMessage } from "@/services/socket";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
-import User from "@/components/layout/User";
+import UserComponent from "@/components/layout/User";
 import { api } from "@/lib/axios";
+import Image from "next/image";
+import {
+  Server as ServerType,
+  Channel,
+  Message,
+  User,
+  SocketChatMessage,
+} from "@/types";
 
-interface ChatMessage {
-  message: string;
-  createdAt: string;
-  id: string;
-}
-
-export default function Server() {
+export default function ServerPage() {
   const [actionServer, setActionServer] = useState("");
-  const [serverList, setServerList] = useState([]);
+  const [serverList, setServerList] = useState<ServerType[]>([]);
   const [showChannelConfig, setShowChannelConfig] = useState(false);
-  const [currentServer, setCurrentServer] = useState<any>(null);
-  const [channelList, setChannelList] = useState<any[]>([]);
+  const [currentServer, setCurrentServer] = useState<ServerType | null>(null);
+  const [channelList, setChannelList] = useState<Channel[]>([]);
   const [invite, setInvite] = useState("");
-  const [message, setMessage] = useState<ChatMessage[]>([]);
+  const [message, setMessage] = useState<Message[]>([]);
   const [data, setData] = useState({ message: "" });
   const [username, setUsername] = useState("");
   const [showServerProfile, setShowServerProfile] = useState(false);
   const [roomChannel, setRoomChannel] = useState<string>("");
   const [roomServer, setRoomServer] = useState<string>("");
-  const [userServer, setUserServer] = useState<any>([]);
+  const [userServer, setUserServer] = useState<Record<string, User[]>>({});
   const params = useParams();
   const router = useRouter();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -54,47 +56,51 @@ export default function Server() {
   // Utilisation de flag personnalisé pour savoir quel code à executer
   useChatSocket(
     roomChannel,
-    useCallback((msg: any) => {
-      if (msg.data.flag == "message") {
+    useCallback((msg: SocketChatMessage) => {
+      const msgData = msg.data as any; // Temporary cast for flag checking
+      if (msgData.flag === "message") {
         setMessage((prev) => [
           ...prev,
           {
-            message: msg.data.message,
-            createdAt: msg.data.createdAt,
-            id: msg.data.id,
+            id: msgData.id,
+            userId: msgData.userId,
+            idChannel: roomChannel,
+            message: msgData.message,
+            createdAt: msgData.createdAt,
           },
         ]);
       }
-    }, []),
+    }, [roomChannel]),
   );
 
   // Mets à jour le join/leave des room au changement de roomServer
   // Utilisation de flag personnalisé pour savoir quel code à executer
   useChatSocket(
     roomServer,
-    useCallback((msg: any) => {
-      if (msg.data.flag == "channel_create") {
+    useCallback((msg: SocketChatMessage) => {
+      const msgData = msg.data as any; // Temporary cast for flag checking
+      if (msgData.flag === "channel_create") {
         setChannelList((prev) => [
           ...prev,
-          { id: msg.data.id, name: msg.data.name, type: msg.data.type },
+          { id: msgData.id, name: msgData.name, type: msgData.type, idServer: roomServer },
         ]);
-      } else if (msg.data.flag == "channel_delete") {
+      } else if (msgData.flag === "channel_delete") {
         setChannelList((prev) =>
-          prev.filter((channel) => channel.id !== msg.data.id),
+          prev.filter((channel) => channel.id !== msgData.id),
         );
       }
-    }, []),
+    }, [roomServer]),
   );
 
   const handleChannelConfig = () => {
     setShowChannelConfig(!showChannelConfig);
   };
   const handleShowInvite = (state: string) => setInvite(state);
-  const handleOpenServer = (id: string) => router.push(`/server/${id}`);
+  const handleOpenServer = (serverId: string) => router.push(`/server/${serverId}`);
   const handleDashboard = () => router.push(`/dashboard`);
 
   // Création d'un channel
-  const handleCreateChannel = (newChannelRoom: any) => {
+  const handleCreateChannel = (newChannelRoom: Channel) => {
     const channelContent = {
       id: newChannelRoom.id,
       name: newChannelRoom.name,
@@ -114,12 +120,12 @@ export default function Server() {
 
   // Rejoindre un channel
   const handleJoinChannel = async (channelId: string) => {
-    if (roomChannel == channelId) {
+    if (roomChannel === channelId) {
       console.log("Vous êtes déjà dans le channel");
       return;
     }
     setRoomChannel(channelId);
-    const responseMessage = await api.get<ChatMessage[]>(
+    const responseMessage = await api.get<Message[]>(
       `/channels/${channelId}/messages`,
       { withCredentials: true },
     );
@@ -139,6 +145,7 @@ export default function Server() {
     );
 
     const messageContent = {
+      id: responseMessage.data.id,
       message: responseMessage.data.message,
       createdAt: responseMessage.data.createdAt,
       flag: "message",
@@ -157,6 +164,7 @@ export default function Server() {
   useEffect(() => {
     // Rejoint la room du serveur
     // pour l'ajout et la suppresion de channel en socket
+    if (!id) return;
     setRoomServer(String(id));
     socketJoin(String(id));
 
@@ -167,14 +175,14 @@ export default function Server() {
         });
         setUserServer(userToServer.data);
 
-        const resServer = await api.get("/servers", {
+        const resServer = await api.get<ServerType[]>("/servers", {
           withCredentials: true,
         });
-        const resChannel = await api.get(`/servers/${id}/channels`, {
+        const resChannel = await api.get<Channel[]>(`/servers/${id}/channels`, {
           withCredentials: true,
         });
         const foundServer = resServer.data.find(
-          (server: any) => server.id === id,
+          (server) => server.id === id,
         );
 
         const nameUser = await api.get("/me", {
@@ -196,7 +204,7 @@ export default function Server() {
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
       <div className="h-10 flex justify-center items-center text-white text-2xl">
         <ServerMenu
-          serverName={currentServer?.name}
+          serverName={currentServer?.name || ""}
           onOpenProfile={() => setShowServerProfile(true)}
           inviteLink={handleCopieInviteLink}
         />
@@ -206,18 +214,24 @@ export default function Server() {
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center overflow-y-auto">
             <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
               <button onClick={handleDashboard}>
-                <img
+                <Image
                   src="/logo.png"
                   className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
+                  width={48}
+                  height={48}
+                  alt="Dashboard"
                 />
               </button>
             </li>
-            {serverList.map((item: any, index) => (
+            {serverList.map((item, index) => (
               <li key={item.id} className={index === 0 ? "mt-3" : ""}>
                 <button onClick={() => handleOpenServer(item.id)}>
-                  <img
+                  <Image
                     src="/logo.png"
                     className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+                    width={48}
+                    height={48}
+                    alt={item.name}
                   />
                 </button>
               </li>
@@ -261,7 +275,7 @@ export default function Server() {
               <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl p-2.5">
                 <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
                   <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
-                    Pré-MSC
+                    {currentServer?.name}
                   </button>
                   <UserRoundPlus
                     size="30"
@@ -277,7 +291,7 @@ export default function Server() {
 
                 <div className="pt-2.5 flex-1 overflow-y-auto">
                   <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
-                    {channelList.map((channel: any, index) => (
+                    {channelList.map((channel, index) => (
                       <ContextMenu
                         key={index}
                         className="flex w-full"
@@ -346,11 +360,11 @@ export default function Server() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {message.map((msg: any, index) => (
+              {message.map((msg, index) => (
                 <li key={index}>
                   <MessageList
                     currentMessage={msg.message}
-                    date={msg.createdAt}
+                    date={msg.createdAt as string}
                     name={username}
                     messageId={msg.id}
                   />
@@ -375,15 +389,15 @@ export default function Server() {
 
         <ul className="bg-[#45295b] w-86 h-full pl-2 pt-2">
           {Object.entries(userServer).map(
-            ([role, users]: any, index: number) => (
+            ([role, users], index) => (
               <div key={index}>
                 <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
                   {role} - {users.length}
                 </h2>
 
-                {users.map((usr: any, i: number) => (
+                {users.map((usr, i) => (
                   <li key={i}>
-                    <User name={usr.name} />
+                    <UserComponent name={usr.name} />
                   </li>
                 ))}
               </div>
@@ -393,7 +407,7 @@ export default function Server() {
 
         {showChannelConfig && id && (
           <ConfigChannel
-            idServer={id}
+            idServer={String(id)}
             handleChannelConfig={handleChannelConfig}
             handleCreateChannel={handleCreateChannel}
           />
@@ -408,7 +422,7 @@ export default function Server() {
           <ActionServer
             action={actionServer}
             onClose={() => setActionServer("")}
-            onSwitch={(value: any) => setActionServer(value)}
+            onSwitch={(value: string) => setActionServer(value)}
           />
         )}
         {showServerProfile && currentServer && id && (
@@ -421,7 +435,7 @@ export default function Server() {
             <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
               <div className="pointer-events-auto">
                 <ServerProfile
-                  serverId={id}
+                  serverId={String(id)}
                   initialName={currentServer?.name || ""}
                   onClose={() => setShowServerProfile(false)}
                 />

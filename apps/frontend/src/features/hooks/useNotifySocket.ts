@@ -1,34 +1,24 @@
 import { getSocket } from "@/services/socket";
 import { useEffect, useRef } from "react";
-
-type ChatNotify = {
-  id?: string;
-  room: string;
-  sender: string;
-  content: string;
-};
+import { SocketNotifyMessage } from "@/types";
 
 export function useNotifySocket(
   userId: string | null,
-  onNotify: (msg: ChatNotify) => void
+  onNotify: (msg: SocketNotifyMessage) => void | Promise<void>
 ) {
   const socket = getSocket();
 
-  // Ref stable pour éviter de re-déclencher le useEffect
-  // si le parent redéfinit la fonction onNotify à chaque render
   const onNotifyRef = useRef(onNotify);
   useEffect(() => {
     onNotifyRef.current = onNotify;
   }, [onNotify]);
 
   useEffect(() => {
-    // Pas de room -> on n'écoute rien
     if (!userId) return;
 
-    // Join immédiat, synchrone, avant d'enregistrer le listener
     socket.emit("joinRoom", userId);
 
-    const handleNotify = (msg: ChatNotify) => {
+    const handleNotify = (msg: SocketNotifyMessage) => {
       if (msg.room === userId) {
         onNotifyRef.current(msg);
       }
@@ -40,6 +30,5 @@ export function useNotifySocket(
       socket.emit("leaveRoom", userId);
       socket.off("chatToNotifyClient", handleNotify);
     };
-    // onNotify intentionnellement absent des deps (géré via ref)
   }, [socket, userId]);
 }
