@@ -17,6 +17,8 @@ RUN pnpm --filter backend build
 # pnpm deploy crée un dossier contenant uniquement 'backend' et ses dépendances de prod
 RUN pnpm --filter backend --prod --legacy deploy /out/full
 
+RUN cp -r apps/backend/dist /out/full/dist && cp -r apps/backend/prisma /out/full/prisma
+
 FROM base AS runner
 WORKDIR /app
 
