@@ -1,0 +1,86 @@
+{
+    "login": {
+        "title": "Connexion",
+        "subtitle": "Connecte-toi pour retrouver ta communauté."
+    },
+    
+    "loginForm": {
+        "identifier": "Nom d'utilisateur / adresse email",
+        "identifierPlaceholder": "Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com",
+        "password": "Mot de passe",
+        "passwordPlaceholder": "Entre ton mot de passe.",
+        "submit": "Se connecter",
+        "loginSubtitle": "Pas encore de compte ?",
+        "login": "Se connecter",
+        "error": "Une erreur est survenue lors de la connexion. Vérifie tes informations et réessaie."
+    },
+
+    "register": {
+        "title": "Viens discuter",
+        "subtitle": "Rejoins notre communauté en créant un compte."
+    },
+
+    "registerForm": {
+        "username": "Nom d'utilisateur",
+        "email": "Adresse email",
+        "emailPlaceholder": "exemple@email.com",
+        "password": "Mot de passe",
+        "passwordPlaceholder": "8 caractères minimum.",
+        "scoreWords": {
+            "0": "Très faible",
+            "1": "Faible",
+            "2": "Moyen",
+            "3": "Fort",
+            "4": "Très fort"
+        },
+        "shortScoreWord": "Mot de passe bidon...",
+        "confirmPassword": "Confirmer le mot de passe",
+        "confirmPasswordPlaceholder": "Entre à nouveau ton mot de passe.",
+        "submit": "S'inscrire",
+        "registerSubtitle": "T'as déjà un compte ?",
+        "register": "Se connecter",
+        "error": "Une erreur est survenue lors de l'inscription. Veuillez vérifier vos informations et réessayer."
+    },
+
+    "toastMessages": {
+        "sessionExpired": "Session expirée. Recharge ton ki ! Ou la page...",
+        "unauthorized": "Action non autorisée. Tu n'as pas les permissions nécessaires pour faire ça. Vous ne passerez pas !",
+
+        "serverLoadingError": "Une erreur est survenue lors du chargement des serveurs. Recharge la page pour réessayer ! On a des serveuses sinon ?",
+        "serverCreationSuccess": "Serveur créé avec succès ! Le début de l'aventure du roi des streamers !",
+        "serverCreationError": "Une erreur est survenue lors de la création du serveur. Transformation en super sayain requis !",
+        "serverUpdateSuccess": "Serveur mis à jour avec succès ! Le serveur gagne +1000 Aura !",
+        "serverUpdateError": "Une erreur est survenue lors de la mise à jour du serveur. T'es sûr ton pote ne t'as pas kick ?",
+        "serverDeleteSuccess": "Serveur supprimé avec succès ! Un serveur de moins pour les trolls !",
+        "serverDeleteError": "Une erreur est survenue lors de la suppression du serveur.",
+        "serverJoinSuccess": "Rejoint le serveur avec succès ! Bienvenue chez les chti !",
+        "serverJoinError": "Une erreur est survenue lors de la tentative de rejoindre le serveur. Vérifie le code d'invitation et réessaye !",
+
+        "channelLoadingError": "Une erreur est survenue lors du chargement des channels. Les salons sont morts ce soir... AHOUUU !",
+        "channelCreationSuccess": "Channel créé avec succès ! A vos gifs et vos memes !",
+        "channelCreationError": "Une erreur est survenue lors de la création du channel. Transformation en super sayain requis !",
+        "channelUpdateSuccess": "Channel mis à jour avec succès ! Le channel gagne +1000 Aura !",
+        "channelUpdateError": "Une erreur est survenue lors de la mise à jour du channel. Tout le monde veut être le roi des streamers !",
+        "channelDeleteSuccess": "Channel supprimé avec succès ! Un channel de moins pour les trolls !",
+        "channelDeleteError": "Une erreur est survenue lors de la suppression du channel.",
+        "channelJoinSuccess": "Rejoint le channel avec succès ! Que la discussion commence !",
+        "channelJoinError": "Une erreur est survenue lors de la tentative de rejoindre le channel. Âge minimum requis pour entrer dans ce salon : 9000 ans !",
+
+        "friendRequestSuccess": "Demande d'ami envoyée avec succès ! Nouveau compagnon d'équipage en vue !",
+        "friendRequestError": "Aucun utilisateur trouvé avec cet identifiant. Vérifie les informations et réessaye !",
+        "friendRequestAccepted": "Demande d'ami acceptée ! Un nouvel allié rejoint ton équipage.",
+        "friendRequestDeclined": "Demande d'ami refusée. C'est un espion !",
+
+        "messageSendSuccess": "Message envoyé avec succès ! Que la discussion commence !",
+        "messageSendError": "Une erreur est survenue lors de l'envoi du message",
+
+        "userUpdateSuccess": "Profil mis à jour avec succès ! Tu gagne +1000 d'Aura !",
+        "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
+        "identifierFieldRequired": "Oups ! Ajoute un nom d'utilisateur ou un email.",
+
+        "usernameFieldRequired": "Un identifiant est requis. Entre ton nom d'utilisateur ou ton adresse email pour continuer !",
+        "emailFieldRequired": "Une adresse email est requise. Entre ton adresse email pour continuer !",
+        "passwordFieldRequired": "Un mot de passe est requis. Entre ton mot de passe pour continuer !",
+        "logoutSuccess": "Déconnexion réussie ! A bientôt pour de nouvelles aventures !"
+    }
+}
