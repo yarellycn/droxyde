@@ -13,19 +13,10 @@ export class ChatGateway implements OnGatewayInit {
         this.logger.log('Initialized');
     }
 
-    @SubscribeMessage('kickToUser')
+    @SubscribeMessage('userToServer')
     handleKick(client: Socket, message: any) {
-        this.wss.to(message.room).emit('kickToClient', message);
-    }
-
-    @SubscribeMessage('chatToServer')
-    handleMessage(client: Socket, message: any) {
-        this.wss.to(message.room).emit('chatToClient', message);
-    }
-
-    @SubscribeMessage('chatToNotifyServer')
-    handleNotify(client: Socket, message: any) {
-        this.wss.to(message.room).emit('chatToNotifyClient', message, message.data);
+        console.log(message);
+        this.wss.to(message.room).emit('serverToUser', message);
     }
 
     @SubscribeMessage('joinRoom')

@@ -4,7 +4,8 @@ import "./globals.css";
 import { SocketProvider } from "@/providers/SocketProvider";
 import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
-import { ServerListProvider } from "@/hooks/useServerList";
+import { ServerProvider } from "@/hooks/useServerSocket";
+import { UserProvider } from "@/hooks/useUserSocket";
 
 const genos = Genos({
   subsets: ["latin"],
@@ -28,9 +29,11 @@ export default function RootLayout({
       <ToastProvider>
         <AuthGate>
           <SocketProvider>
-            <ServerListProvider>
-              {children}
-            </ServerListProvider>
+            <ServerProvider>
+              <UserProvider>
+                {children}
+              </UserProvider>
+            </ServerProvider>
           </SocketProvider>
         </AuthGate>
       </ToastProvider>

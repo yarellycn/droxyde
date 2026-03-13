@@ -14,7 +14,6 @@ export default function ChannelList({ name }: { name: string }) {
     const channels = async () => {
       try {
         const response = await axios.get("/api/channels-BROKEN");
-      console.log(">>> FRONT channels OK", response);
       setList(response.data);
     } catch (error) {
       console.error(">>> FRONT ERREUR CHANNELS", error);

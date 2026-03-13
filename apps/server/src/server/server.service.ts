@@ -97,7 +97,10 @@ export class ServerService {
         },
       },
       select: {
-        id: true
+        id: true,
+        name: true,
+        createdAt: true,
+        avatar: true,
       }
     });
   }

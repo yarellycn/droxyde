@@ -26,7 +26,6 @@ export default function MessageList({currentMessage, name, date, messageId}: {cu
           { withCredentials: true },
         );
         
-        console.log(messageId),
         setIsEditing(false);
       } catch (error) {
         console.error("Error updating server", error);

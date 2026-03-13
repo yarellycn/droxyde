@@ -25,14 +25,6 @@ export const socketJoin = async (id: string) => {
   getSocket().emit('joinRoom', id);
 };
 
-export const socketSendMessage = async (data: {}, room: string) => {
-  getSocket().emit('chatToServer', {data, room});
-};
-
-export const socketKickUser = async (room: string, data: any) => {
-  getSocket().emit('kickToUser', {room, data});
-};
-
-export const socketSendNotify = async (flag: string, room: string, data?: {}) => {
-  getSocket().emit('chatToNotifyServer', {flag, room, data});
+export const socketSendUser = async (room: string, flag: string, data?: any) => {
+  getSocket().emit('userToServer', {room, flag, data});
 };

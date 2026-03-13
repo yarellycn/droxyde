@@ -7,6 +7,7 @@ import { authClient } from "@/lib/auth-client";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import { useRouter } from "next/navigation";
+import { useUser } from "@/hooks/useUserSocket";
 
 export default function ActionServer({
   action,
@@ -19,6 +20,7 @@ export default function ActionServer({
 }) {
   const [data, setData] = useState({ name: "" });
   const [username, setUsername] = useState("");
+  const { serverList, setServerList } = useUser();
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
   const router = useRouter();
@@ -32,12 +34,13 @@ export default function ActionServer({
   const handleSubmitServer = async (e: Event) => {
     e.preventDefault();
     try {
-      const serverId = await axios.post("http://localhost:3001/servers", data, {
+      const serverData = await axios.post("http://localhost:3001/servers", data, {
         withCredentials: true,
       });
       addToast(TOAST_MESSAGES.SERVER_CREATE_SUCCESS, "success");
       onClose();
-      router.push(`/server/${serverId.data.id}`)
+      setServerList((prev: any) => [...prev, serverData.data]);
+      router.push(`/server/${serverData.data.id}`);
     } catch (error) {
     addToast(TOAST_MESSAGES.SERVER_CREATE_ERROR, "error");
     }

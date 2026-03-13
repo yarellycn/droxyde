@@ -2,7 +2,7 @@
 
 import { Resizable } from "re-resizable";
 import { Bell, CalendarClock, Hash, Megaphone, Pin, Plus, UserRoundPlus, Users } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import ContextMenu from "@/components/layout/ContextMenu";
 import ConfigChannel from "@/components/layout/ConfigChannel";
@@ -13,14 +13,13 @@ import ServerMenu from "@/components/layout/ServerMenu";
 import ServerProfile from "@/features/profile/ServerProfile";
 import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
-import { socketJoin, socketKickUser, socketSendMessage } from "@/services/socket";
-import { useChatSocket } from "@/features/hooks/useChatSocket";
+import { socketJoin, socketSendUser } from "@/services/socket";
 import User from "@/components/layout/User";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-
 import { usePathname } from "next/navigation";
-import { useServerList } from "@/hooks/useServerList";
+import { useServer } from "@/hooks/useServerSocket";
+import { useUser } from "@/hooks/useUserSocket";
 
 interface ChatMessage {
   message: string;
@@ -32,83 +31,22 @@ export default function Server() {
   const [actionServer, setActionServer] = useState("");
   const [showChannelConfig, setShowChannelConfig] = useState(false);
   const [currentServer, setCurrentServer] = useState<any>(null);
-  const [channelList, setChannelList] = useState<any[]>([]);
   const [invite, setInvite] = useState("");
-  const [message, setMessage] = useState<ChatMessage[]>([]);
   const [data, setData] = useState({ message: '' })
   const [dataUser, setDataUser] = useState<any>([]);
   const [showServerProfile, setShowServerProfile] = useState(false);
-  const [roomChannel, setRoomChannel] = useState<string>("");
-  const [roomServer, setRoomServer] = useState<string>("");
-  const [userServer, setUserServer] = useState<any>([]);
   const [userRole, setUserRole] = useState<any>([]);
-  const { serverList, setServerList } = useServerList();
+  const { message, setMessage } = useServer();
+  const { serverList, setServerList } = useUser();
+  const { channelList, setChannelList } = useServer();
+  const { userServer, setUserServer } = useServer();
+  const { roomChannel, setRoomChannel } = useServer();
+  const { roomServer, setRoomServer } = useServer();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const { addToast } = useToast();
-
-
-  // Mets à jour le join/leave des room au changement de roomChannel
-  // Utilisation de flag personnalisé pour savoir quel code à executer
-  useChatSocket(roomChannel, useCallback((msg: any) => {
-    if(msg.data.flag == "message") {
-      setMessage((prev) => [...prev, {message: msg.data.message, createdAt: msg.data.createdAt, id: msg.data.id}]);
-    }
-  }, []));
-
-  // Mets à jour le join/leave des room au changement de roomServer
-  // Utilisation de flag personnalisé pour savoir quel code à executer
-  useChatSocket(roomServer, useCallback((msg: any) => {
-    if(msg.data.flag == "channel_create") {
-      setChannelList((prev) => [...prev, {id: msg.data.id, name: msg.data.name, type: msg.data.type }]);
-    } else if(msg.data.flag == "channel_delete") {
-      setChannelList(prev => prev.filter(channel => channel.id !== msg.data.id));
-    } if (msg.data.flag == "update_server_userList") {
-
-      // Les données de "msg.data.role" ressembles à ça :
-      // Admin: [
-      //   user: "user1",
-      //   user: "user5"
-      // ]
-      // Membre: [
-      //   user: "user8",
-      //   user: "user2"
-      // ]
-      setUserServer(
-        Object.fromEntries(
-          // Object.entries permet déconstuire l'objet "msg.data.role" en tableau soit :
-          // [Admin, [user1, user2, ...]], [Mod, [user9, user6, ...]]
-          // cela permet de mapper les éléments en séparant les roles des users
-          Object.entries(msg.data.role).map(([roles, users]: any) => {
-
-            // On va ensuite filtrer uniquement les roles dans notre tableau pour garder
-            // uniquement les utilisateur ayant un id différent de "msg.data.userId"
-            // à cette étape les roles restent intactes
-            return [
-              roles,
-              users.filter((u: any) => u.userId === msg.data.userId)
-            ]
-          // Une fois que l'utilisateur ciblé est supprimé, on a plus cas vérifier si des roles
-          // ne possèdent plus d'utilisateur dans ce cas la on supprime également les roles concernés
-          }).filter(([_, users]: any) => users.length > 0)
-
-          // Une fois tout le traitement terminé, Object.fromEntries va permettre de reconstruire le tableau à
-          // sont état d'origine avec les données mis à jours on retrouve alors cette structure :
-          // Les données de "msg.data.role" ressembles à ça :
-          // Admin: [
-          //   user: "user1",
-          //   user: "user5"
-          // ]
-          // Membre: [
-          //   user: "user8",
-          //   user: "user2"
-          // ]
-        )
-      )
-    }
-  }, []));
 
   const handleChannelConfig = () => { setShowChannelConfig(!showChannelConfig); };
   const handleShowInvite = (state: string) => setInvite(state);
@@ -118,8 +56,8 @@ export default function Server() {
   // Création d'un channel
   const handleCreateChannel = (newChannelRoom: any) => {
     
-    const channelContent = {id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type, flag: "channel_create" }
-    socketSendMessage(channelContent, roomServer);
+    const channelContent = {id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type}
+    socketSendUser(roomServer, "room_server_channel_create", channelContent);
   }
 
   // Suppression d'un channel
@@ -128,7 +66,7 @@ export default function Server() {
     await axios.delete(`http://localhost:3001/channels/${idChannel}`, {
       withCredentials: true,
     });
-    socketSendMessage({id: idChannel, flag: "channel_delete"}, roomServer)
+    socketSendUser(roomServer, "room_server_channel_delete", {id: idChannel})
     }catch (error) {
       addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
     }
@@ -151,13 +89,14 @@ export default function Server() {
     e.preventDefault();
     if (!roomChannel) return;
     try {
-    const responseMessage = await axios.post(`http://localhost:3001/channels/${roomChannel}/messages`, data, {
-      withCredentials: true,
-    });
+    
+      const responseMessage = await axios.post(`http://localhost:3001/channels/${roomChannel}/messages`, data, {
+        withCredentials: true,
+      });
 
-    const messageContent = {message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message"};
-    socketSendMessage(messageContent, roomChannel);
-    setData({message: ""})
+      const messageContent = {message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message"};
+      socketSendUser(roomChannel, "room_message", messageContent)
+      setData({message: ""})
   }catch (error) {
     addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
   }
@@ -175,9 +114,9 @@ export default function Server() {
 };
 
   // Permet d'expulser un utilisateur du serveur
-  const handleKickUser = (kickUserId: string) => {
-    socketKickUser(kickUserId, {id: id, url: pathname});
-    socketSendMessage({flag: "update_server_userList", userId: dataUser.id, role: userServer}, String(id));
+  const handleKickUser = (targetUserId: string) => {
+    socketSendUser(targetUserId, "user_kick", {id: id, url: pathname});
+    socketSendUser(String(id), "room_server_update_list", {userId: dataUser.id, role: userServer})
   }
 
   useEffect(() => {
@@ -186,7 +125,7 @@ export default function Server() {
     // pour l'ajout et la suppresion de channel en socket
     setRoomServer(String(id));
     socketJoin(String(id))
-
+    
     const fetcher = async () => {
       try {
 
@@ -208,7 +147,7 @@ export default function Server() {
 
         // Permet de stocker le serveur actuel de l'utilisateur
         const foundServer = await axios.get(`http://localhost:3001/server/${id}`, { withCredentials: true });
-        setCurrentServer(foundServer);
+        setCurrentServer(foundServer.data);
 
         // Permet de stocker le nom de l'utilisateur
         const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
@@ -314,7 +253,7 @@ export default function Server() {
 
               <div className="pt-2.5 flex-1 overflow-y-auto">
                 <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
-                  {channelList.map((channel: any, index) => (
+                  {channelList.map((channel: any, index: number) => (
                     <ContextMenu
                         key={index}
                         className="flex w-full"
@@ -384,7 +323,7 @@ export default function Server() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {message.map((msg: any, index) => (
+              {message.map((msg: any, index: number) => (
                 <li key={index}>
                   <MessageList currentMessage={msg.message} date={msg.createdAt} name={dataUser.username} messageId={msg.id}/>
                 </li>

@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
+import { useUser } from "@/hooks/useUserSocket";
 
 export default function InviteToken() {
     const router = useRouter();
     const params = useParams();
+    const { serverList, setServerList } = useUser();
     const { addToast } = useToast();
 
     const token = Array.isArray(params.token) ? params.token[0] : params.token;
