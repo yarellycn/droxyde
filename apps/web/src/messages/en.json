@@ -1,9 +1,10 @@
-
-
 {
-  "auth": {
-    "login": {
-      "title": "Log in"
-    }
+  "Dashboard": {
+    "header": "Direct messages",
+    "friends": "Friends",
+    "online": "Online",
+    "all": "All",
+    "add": "Add",
+    "searchOrStart": "Search or start a conversation"
   }
 }

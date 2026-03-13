@@ -14,6 +14,7 @@ import MessageList from "@/components/layout/MessageList";
 import { useChatSocket } from "@/features/hooks/useChatSocket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
+import {useTranslations} from "next-intl";
 
 
 export default function DashboardPage() {
@@ -29,6 +30,7 @@ export default function DashboardPage() {
   const [userInfo, setUserInfo] = useState<any>({});
   const [userId, setUserId] = useState(""); 
   const { addToast } = useToast();
+  const t = useTranslations("Dashboard");
   const router = useRouter();
   
 

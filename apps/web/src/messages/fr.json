@@ -82,5 +82,14 @@
         "emailFieldRequired": "Une adresse email est requise. Entre ton adresse email pour continuer !",
         "passwordFieldRequired": "Un mot de passe est requis. Entre ton mot de passe pour continuer !",
         "logoutSuccess": "Déconnexion réussie ! A bientôt pour de nouvelles aventures !"
-    }
+    },
+       "Dashboard": {
+        "header": "Messages privés",
+        "friends": "Amis",
+        "online": "En ligne",
+        "all": "Tous",
+        "add": "Ajouter",
+        "searchOrStart": "Recherche ou lance une conversation"
+            }
 }
+
