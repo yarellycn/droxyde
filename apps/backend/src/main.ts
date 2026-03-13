@@ -29,14 +29,12 @@ async function bootstrap() {
 
   // Activer CORS pour que Next.js puisse appeler l'API
   app.enableCors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: true,
+    methods: 'GET,HEAD,PUT,PATCH,POST,DELETE,OPTIONS',
     credentials: true,
   });
 
   // Configuration Swagger
-  // Swagger = Une page web automatique qui liste tous tes endpoints
-  // et permet de les tester directement dans le navigateur
-
   const config = new DocumentBuilder()
     .setTitle('Discord Clone API')
     .setDescription('API documentation for Discord Clone')
@@ -47,17 +45,11 @@ async function bootstrap() {
     .addTag('messages')
     .build();
 
-  // DocumentBuilder crée la configuration de la page Swagger
-  // Crée le document Swagger en scannant tous les controllers de l'app
-
   const document = SwaggerModule.createDocument(app, config);
-
-  // Active Swagger sur l'URL : http://localhost:3001/docs
   SwaggerModule.setup('docs', app, document);
 
   // Lance le serveur sur le port défini dans .env
-
-  await app.listen(process.env.PORT ?? 3001);
+  await app.listen(process.env.PORT ?? 3001, '0.0.0.0');
 
   // ?? 3001 = si PORT n'existe pas, utilise 3001 par défaut
 
@@ -65,7 +57,7 @@ async function bootstrap() {
     `Application is running on: http://localhost:${process.env.PORT ?? 3001}`,
   );
   console.log(
-    `Swagger UI: http://localhost:${process.env.PORT ?? 3001}/api/docs`,
+    `Swagger UI: http://localhost:${process.env.PORT ?? 3001}/docs`,
   );
 }
 bootstrap();

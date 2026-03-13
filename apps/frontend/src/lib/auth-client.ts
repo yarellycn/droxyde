@@ -3,7 +3,7 @@ import { createAuthClient } from "better-auth/react";
 import { auth } from '../../../backend/src/auth'
 
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001", // The base URL of nest server
+  baseURL: process.env.NEXT_PUBLIC_API_URL ? process.env.NEXT_PUBLIC_API_URL.replace('/api', '') : "http://localhost:5001",
   basePath: "/api/auth",
   plugins: [
     usernameClient(),
