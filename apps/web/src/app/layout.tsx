@@ -4,6 +4,10 @@ import "./globals.css";
 import { SocketProvider } from "@/providers/SocketProvider";
 import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
+import {NextIntlClientProvider} from 'next-intl';
+
+
+
 
 const genos = Genos({
   subsets: ["latin"],
@@ -23,7 +27,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={genos.className}>
-      <body className="min-h-screen bg-[radial-gradient(circle,var(--background-light)_0%,var(--background-dark)_100%)]">   
+    <body className="min-h-screen bg-[radial-gradient(circle,var(--background-light)_0%,var(--background-dark)_100%)]">   
+      <NextIntlClientProvider>
       <ToastProvider>
         <AuthGate>
           <SocketProvider>
@@ -31,6 +36,7 @@ export default function RootLayout({
           </SocketProvider>
         </AuthGate>
       </ToastProvider>
+      </NextIntlClientProvider>
     </body>
     </html>
   );
