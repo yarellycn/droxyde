@@ -2,61 +2,36 @@
 
 import { Resizable } from "re-resizable";
 import { Check, Plus, Users, X } from "lucide-react";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
 import User from "@/components/layout/User";
-import { socketSendMessage, socketSendNotify } from "@/services/socket";
-import { useNotifySocket } from "@/features/hooks/useNotifySocket";
+import { socketSendUser } from "@/services/socket";
 import axios from "axios";
 import MessageList from "@/components/layout/MessageList";
-import { useChatSocket } from "@/features/hooks/useChatSocket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-
-import Texthelper from "@/components/ui/Texthelper";
-import { useServerList } from "@/hooks/useServer";
+import { useUser } from "@/hooks/useUserSocket";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
   const [navbar, setNavbar] = useState("online");
   const [identifier, setIdentifier] = useState("");
-  const [friend, setFriend] = useState<any>([]);
-  const [countNotify, setCountNotify] = useState(0);
-  const [privateMessage, setPrivateMessage] = useState<any>([]);
   const [receiverId, setReceiverId] = useState("");
   const [userMessage, setUserMessage] = useState("");
   const [userInfo, setUserInfo] = useState<any>({});
   const [userId, setUserId] = useState(""); 
   const { addToast } = useToast();  
   const [kickUser, setKickUser] = useState(false);
-  const { serverList, setServerList } = useServerList();
+  const { serverList, setServerList } = useUser();
+  const { privateMessage, setPrivateMessage } = useUser();
+  const {countNotify, setCountNotify} = useUser();
+  const {friend, setFriend} = useUser();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const url = `${pathname}?${searchParams.toString()}`;
-
-  // Ecoute les notifications :
-  // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
-  // - friend_accept ajoute le receveur dans la liste d'ami du sender
-  useNotifySocket(userId, useCallback( async (msg: any) => {
-    if(msg.flag === 'friend_request' || 'friend_accept') {
-      if(msg.flag === "friend_request") {
-        setCountNotify(countNotify+1);
-      }
-      const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
-      setFriend(friendList.data.friends);
-    }
-  }, []));
-
-
-  // Mets à jour le join/leave des room au changement de userId
-  useChatSocket(userId, useCallback((msg: any) => {
-    setPrivateMessage((prev: any) => [...prev, msg.data]);
-  }, []));
-
-
 
   // Toaster/Alerte de notification d'erreur ou de succès pour les envois de demandes d'amis
   const handleFriendRequest = async (
@@ -72,7 +47,7 @@ export default function DashboardPage() {
       );
 
       setIdentifier("");
-      socketSendNotify("friend_request", result.data.userId);
+      socketSendUser(result.data.userId, "user_send_notify")
 
       addToast(TOAST_MESSAGES.FRIEND_REQUEST_SUCCESS, "success");
     } catch (error) {
@@ -80,38 +55,37 @@ export default function DashboardPage() {
     }
   };
 
-
-// Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket, 
-// puis affiche une notification toast de succès ou d'erreur selon le résultat
+  // Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket, 
+  // puis affiche une notification toast de succès ou d'erreur selon le résultat
 
   const handleFriendAccept = async (
-  e: React.MouseEvent<HTMLButtonElement>,
-  senderId: string,
-  accept: boolean
-) => {
-  e.preventDefault();
-  try {
-    await axios.post(
-      "http://localhost:3001/users/response",
-      { senderId, accept },
-      { withCredentials: true }
-    );
-    await axios.delete(`http://localhost:3001/notify/${userId}`, {
-      withCredentials: true,
-    });
-    setCountNotify(countNotify - 1);
-    socketSendNotify("friend_accept", senderId);
-    socketSendNotify("friend_accept", userId);
+    e: React.MouseEvent<HTMLButtonElement>,
+    senderId: string,
+    accept: boolean
+  ) => {
+    e.preventDefault();
+    try {
+      await axios.post(
+        "http://localhost:3001/users/response",
+        { senderId, accept },
+        { withCredentials: true }
+      );
+      await axios.delete(`http://localhost:3001/notify/${userId}`, {
+        withCredentials: true,
+      });
+      setCountNotify(countNotify - 1);
+      socketSendUser(senderId, "user_accept_notify");
+      socketSendUser(userId, "user_accept_notify");
 
-    if (accept) {
-      addToast(TOAST_MESSAGES.FRIEND_ACCEPT_SUCCESS, "success");
-    } else {
-      addToast(TOAST_MESSAGES.FRIEND_REJECT_SUCCESS, "success");
+      if (accept) {
+        addToast(TOAST_MESSAGES.FRIEND_ACCEPT_SUCCESS, "success");
+      } else {
+        addToast(TOAST_MESSAGES.FRIEND_REJECT_SUCCESS, "success");
+      }
+    } catch (error) {
+      addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
     }
-  } catch (error) {
-    addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
-  }
-};
+  };
 
   // Afficher la discussion avec un utilisateur
   const handleUserDiscussion = async (frd: any) => {
@@ -122,9 +96,9 @@ export default function DashboardPage() {
   }
 
   // Envoi des messages privés
-const handleSendPrivateMessage = async (
-  e: React.FormEvent<HTMLFormElement>
-) => {
+  const handleSendPrivateMessage = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
     e.preventDefault();
     const userData = await axios.post("http://localhost:3001/messages/private", {receiverId: receiverId, message: userMessage, name: userInfo.name}, { withCredentials: true })
     
@@ -132,7 +106,7 @@ const handleSendPrivateMessage = async (
     setPrivateMessage((prev: any) => [...prev, userData.data]);
     
     // Envoi du message au receiver avec le socket
-    socketSendMessage(userData.data, receiverId);
+    socketSendUser(receiverId, "user_private_message", userData.data)
     setUserMessage("");
   }
 
