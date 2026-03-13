@@ -3,9 +3,10 @@ import axios from "axios";
 import { ChevronDown, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
+import { Channel } from "../../../../server/src/prisma/generated/client";
 
 export default function ChannelList({ name }: { name: string }) {
-  const [list, setList] = useState([]);
+  const [list, setList] = useState<Channel[]>([]);
   const [showChannels, setShowChannels] = useState(true);
   const [rotate, setRotate] = useState(false);
   const { addToast } = useToast();
@@ -14,7 +15,7 @@ export default function ChannelList({ name }: { name: string }) {
     const channels = async () => {
       try {
         const response = await axios.get("/api/channels-BROKEN");
-      setList(response.data);
+      setList(response.data as Channel[]); // Assuming the response is an array of channels, adjust if it's nested like response.data.channels
     } catch (error) {
       console.error(">>> FRONT ERREUR CHANNELS", error);
       addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
@@ -51,12 +52,11 @@ export default function ChannelList({ name }: { name: string }) {
       {showChannels && (
         <div>
           {list.map((channel) => (
-          
             <div
-              key={channel}
+              key={channel.id}
               className="text-gray-300 px-2 py-1 hover:bg-gray-700 rounded"
             >
-              # {channel}
+              # {channel.name}
             </div>
           ))}
         </div>
