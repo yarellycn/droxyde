@@ -40,3 +40,6 @@ yarn-error.log*
 # Supabase
 **/.branches/
 **/.temp/
+
+# Backups de la db
+db_backups
