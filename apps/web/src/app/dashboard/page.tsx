@@ -180,7 +180,7 @@ const handleSendPrivateMessage = async (
         />
       )}
       <div className="w-full h-10 flex justify-center items-center text-white text-2xl">
-        <p className="cursor-default">Messages privés</p>
+        <p className="cursor-default">{t("header")}</p>
       </div>
       <div className="flex w-full flex-1">
         <Resizable
@@ -220,12 +220,12 @@ const handleSendPrivateMessage = async (
           <div className="flex-1 bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl overflow-hidden p-2.5">
             <div className="border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14">
               <button className="bg-[#3e2550] w-full h-full text-xl text-white rounded-xl cursor-pointer">
-                Recherche ou lance une conversation
+                {t("searchOrStart")}
               </button>
             </div>
             <div className="border-b border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
               <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
-                <Users size="22" /> Amis
+                <Users size="22" /> {t("friends")}
               </button>
             </div>
             <div className="flex flex-col pt-2.5">
@@ -257,10 +257,10 @@ const handleSendPrivateMessage = async (
               onClick={() => setNavbar("online")}
               className={`text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] ${navbar == "online" && "bg-[#754694]"} cursor-pointer pl-3 pr-3 rounded-xl`}
             >
-              En ligne
+              {t("online")}
             </button>
             <button className="text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl">
-              Tous
+              {t("all")}
             </button>
             <div className="relative">
               {countNotify > 0 &&
@@ -270,7 +270,7 @@ const handleSendPrivateMessage = async (
                 onClick={() => setNavbar("add")}
                 className={`text-[22px] h-full gap-2 text-white bg-[rgb(68,82,187)] hover:bg-[#4f5dce] font-medium ${navbar == "add" && "bg-[rgb(68,82,187,.3)] text-[rgb(93,112,255)]"} cursor-pointer pl-3 pr-3 rounded-xl`}
               >
-                Ajouter
+               {t("add")}
               </button>
             </div>
           </div>
