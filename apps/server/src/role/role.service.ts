@@ -13,6 +13,8 @@ export class RoleService {
       where: { 
         idServer: serverId,
         name: name,
+        role: role
+
       }
     })
 
@@ -23,7 +25,7 @@ export class RoleService {
         id: uuidv4(),
         role: role,
         name: name,
-        idServer: serverId
+        idServer: serverId,
       },
       select: {
         id: true
