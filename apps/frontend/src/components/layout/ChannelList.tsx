@@ -3,7 +3,7 @@ import axios from "axios";
 import { ChevronDown, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import { Channel } from "../../../../server/src/prisma/generated/client";
+import { Channel } from "../../../../backend/src/prisma/generated/client"; // Utilisation du backend prisma (mauvaise pratique => changez pour package prisma)
 
 export default function ChannelList({ name }: { name: string }) {
   const [list, setList] = useState<Channel[]>([]);
@@ -13,14 +13,16 @@ export default function ChannelList({ name }: { name: string }) {
 
   useEffect(() => {
     const channels = async () => {
-      try {
+      try
+      {
         const response = await axios.get("/api/channels-BROKEN");
-      setList(response.data as Channel[]); // Assuming the response is an array of channels, adjust if it's nested like response.data.channels
-    } catch (error) {
-      console.error(">>> FRONT ERREUR CHANNELS", error);
-      addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
-    }
-    
+        setList(response.data as Channel[]); // Assuming the response is an array of channels, adjust if it's nested like response.data.channels
+      } catch (error)
+      {
+        console.error(">>> FRONT ERREUR CHANNELS", error);
+        addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
+      }
+
     };
     channels();
   }, [addToast]);

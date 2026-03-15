@@ -58,5 +58,5 @@ import { RoleService } from './role/role.service';
     RoleService,
   ],
 })
-export class AppModule {}
+export class AppModule { }
 

@@ -7,7 +7,7 @@ Zod remplit deux rôles essentiels : la validation de données à l'exécution e
 Le schéma définit la structure de tes données. Grâce à z.infer, TypeScript génère automatiquement le type correspondant, garantissant une synchronisation parfaite.
 
 ```TypeScript
-// apps/web/src/features/auth/schemas.ts
+// apps/frontend/src/features/auth/schemas.ts
 export const loginSchema = z.object({
 identifier: z.string().min(1, "Pseudo ou mail requis"),
 password: z.string().min(8, "8 caractères minimum"),

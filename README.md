@@ -12,8 +12,8 @@ A monorepo project managed with Turborepo, featuring a NestJS API and a Web appl
 
 The project uses a monorepo structure to share configurations and code between different parts of the system:
 
-- apps/server: NestJS API using Prisma 7 and Better-Auth.
-- apps/web: Frontend application (Next.js).
+- apps/backend: NestJS API using Prisma 7 and Better-Auth.
+- apps/frontend: Frontend application (Next.js).
 - database: Local Supabase configuration and database management.
 - packages/eslint-config: Shared ESLint configurations.
 - packages/typescript-config: Shared TypeScript configurations.
@@ -40,7 +40,7 @@ The database will be available on port 54322, and the Supabase Studio will be ac
 
 ### 3. Environment Variables
 
-Create a .env file in apps/server with the following variables:
+Create a .env file in apps/backend with the following variables:
 
 ```env
 DATABASE_URL="postgresql://postgres:postgres@127.0.0.1:54322/postgres"
@@ -66,29 +66,29 @@ This means that you can run all of the listed commands at the root of the projec
 
 - Run all applications in development mode:
 
-  ```bash
-  turbo dev
-  ```
+    ```bash
+    turbo dev
+    ```
 
 - Build all packages and apps:
 
-  ```bash
-  turbo build
-  ```
+    ```bash
+    turbo build
+    ```
 
 - Lint the entire codebase:
 
-  ```bash
-  turbo lint
-  ```
+    ```bash
+    turbo lint
+    ```
 
 - Database operations (prisma commands):
 
-  ```bash
-  turbo db:migrate
-  turbo db:push
-  turbo db:reset
-  ```
+    ```bash
+    turbo db:migrate
+    turbo db:push
+    turbo db:reset
+    ```
 
 ## Development Workflow
 

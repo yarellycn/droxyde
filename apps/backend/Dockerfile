@@ -1,40 +1,32 @@
 # Stage 1: Build
-FROM node:20-alpine AS builder
-RUN corepack enable && corepack prepare pnpm@latest --activate
+FROM node:20-alpine AS base
+ENV PNPM_HOME="/pnpm"
+ENV PATH="$PNPM_HOME:$PATH"
+ENV CI=true
+RUN corepack enable && corepack prepare pnpm@10.32.1 --activate
+
+FROM base AS build
+COPY . /usr/src/app
+WORKDIR /usr/src/app
+
+# Cache pnpm pour accélérer les builds futurs
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+RUN pnpm --filter backend db:generate
+RUN pnpm --filter backend build
+
+# pnpm deploy crée un dossier contenant uniquement 'backend' et ses dépendances de prod
+RUN pnpm --filter backend --prod --legacy deploy /out/full
+
+RUN cp -r apps/backend/dist /out/full/dist && cp -r apps/backend/prisma /out/full/prisma
+
+FROM base AS runner
 WORKDIR /app
 
-# Copy root config files
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml turbo.json ./
-# Copy app-specific and workspace-shared files
-COPY apps/server/package.json ./apps/server/
-COPY apps/server/prisma ./apps/server/prisma/
-COPY packages ./packages/
-
-# Install dependencies
-RUN pnpm install --frozen-lockfile
-
-# Copy source code
-COPY apps/server ./apps/server/
-
-# Build the backend
-RUN pnpm --filter api build
-
-# Stage 2: Production
-FROM node:20-alpine AS runner
-RUN corepack enable && corepack prepare pnpm@latest --activate
-WORKDIR /app
-
-# Copy production files
-COPY --from=builder /app/package.json /app/pnpm-lock.yaml /app/pnpm-workspace.yaml ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/apps/server/package.json ./apps/server/
-COPY --from=builder /app/apps/server/dist ./apps/server/dist
-COPY --from=builder /app/apps/server/node_modules ./apps/server/node_modules
-COPY --from=builder /app/apps/server/prisma ./apps/server/prisma
+# On ne récupère que le dossier "déployé" (élagué et prêt pour la prod)
+COPY --from=build /out/full .
 
 EXPOSE 3001
 
-# Applique dernier schéma prisma et lance le serveur
-CMD npx prisma migrate deploy && pnpm --filter api start:prod
-
-
+# Lancement direct avec node pour plus de légèreté
+CMD ["node", "dist/src/main"]
