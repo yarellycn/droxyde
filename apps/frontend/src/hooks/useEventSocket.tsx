@@ -22,7 +22,8 @@ export function useEventSocket(
     socket.emit("joinRoom", roomId);
 
     const handleMessage = (msg: any) => {
-      if (msg.room === roomId) {
+      if (msg.room === roomId)
+      {
         onMessageRef.current(msg);
       }
     };

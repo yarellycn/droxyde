@@ -20,7 +20,11 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": false,
     "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false,  },
-    "include": ["src/**/*", "generated/**/*"]
+    "noFallthroughCasesInSwitch": false,
+    "paths": {
+      "@frontend/*": ["../frontend/src/*"]
+    }
+  },
+  "include": ["src/**/*", "generated/**/*", "prisma.config.ts"]
 }
 

@@ -6,7 +6,7 @@ import { UserService } from 'src/user/user.service';
 
 @Controller('role')
 export class RolesController {
-  constructor(private readonly roleService: RoleService) {}
+  constructor(private readonly roleService: RoleService) { }
 
   @Delete(':id')
   async deleteRole(@Param() params: ParamRoleDto) {
@@ -19,7 +19,7 @@ export class RoleController {
   constructor(
     private readonly roleService: RoleService,
     private readonly userService: UserService
-  ) {}
+  ) { }
 
   @Post(':serverId')
   async assignRole(
@@ -30,8 +30,8 @@ export class RoleController {
 
     // Récupération du name du user pour le passer dans le role
     const user = await this.userService.getUser((req as any).user.id);
-    
-    if(user == null) return;
+
+    if (user == null) return;
     return this.roleService.assignRole(params.serverId, (req as any).user.id, user.name, body.role);
   }
 

@@ -1,0 +1,27 @@
+# Dépendances et builds
+node_modules
+**/node_modules
+.next
+**/.next
+dist
+**/dist
+.turbo
+**/.turbo
+
+# (Le dossier généré localement ne doit pas être copié)
+apps/backend/src/prisma/generated
+
+.env
+**/.env
+**/.env.local
+**/.env.*.local
+
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.DS_Store
+.git
+.vscode
+coverage
+.npmrc

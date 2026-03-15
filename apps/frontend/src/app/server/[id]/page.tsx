@@ -3,7 +3,7 @@
 import { Resizable } from "re-resizable";
 import { Bell, CalendarClock, Hash, Megaphone, Pin, Plus, UserRoundPlus, Users } from "lucide-react";
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/axios";
 import ContextMenu from "@/components/layout/ContextMenu";
 import ConfigChannel from "@/components/layout/ConfigChannel";
 import { useParams } from "next/navigation";
@@ -55,31 +55,35 @@ export default function Server() {
 
   // Création d'un channel
   const handleCreateChannel = (newChannelRoom: any) => {
-    
-    const channelContent = {id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type}
+
+    const channelContent = { id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type }
     socketSendUser(roomServer, "room_server_channel_create", channelContent);
   }
 
   // Suppression d'un channel
   const handleDeleteChannel = async (idChannel: string) => {
-     try {
-    await axios.delete(`http://localhost:3001/channels/${idChannel}`, {
-      withCredentials: true,
-    });
-    socketSendUser(roomServer, "room_server_channel_delete", {id: idChannel})
-    }catch (error) {
+    try
+    {
+      await api.delete(`/channels/${idChannel}`, {
+        withCredentials: true,
+      });
+      socketSendUser(roomServer, "room_server_channel_delete", { id: idChannel })
+    } catch (error)
+    {
       addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
     }
   };
 
   // Rejoindre un channel
   const handleJoinChannel = async (channelId: string) => {
-    if (roomChannel == channelId) {console.log("Vous êtes déjà dans le channel"); return;}
-    try {
-    setRoomChannel(channelId);
-    const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
-    setMessage(responseMessage.data);
-    }catch (error) {
+    if (roomChannel == channelId) { console.log("Vous êtes déjà dans le channel"); return; }
+    try
+    {
+      setRoomChannel(channelId);
+      const responseMessage = await api.get<ChatMessage[]>(`/channels/${channelId}/messages`, { withCredentials: true });
+      setMessage(responseMessage.data);
+    } catch (error)
+    {
       addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
     }
   };
@@ -88,35 +92,39 @@ export default function Server() {
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roomChannel) return;
-    try {
-    
-      const responseMessage = await axios.post(`http://localhost:3001/channels/${roomChannel}/messages`, data, {
+    try
+    {
+
+      const responseMessage = await api.post(`/channels/${roomChannel}/messages`, data, {
         withCredentials: true,
       });
 
-      const messageContent = {message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message"};
+      const messageContent = { message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message" };
       socketSendUser(roomChannel, "room_message", messageContent)
-      setData({message: ""})
-  }catch (error) {
-    addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
-  }
-};
+      setData({ message: "" })
+    } catch (error)
+    {
+      addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
+    }
+  };
 
   // Permet de copier le lien d'invitation du serveur
   const handleCopieInviteLink = async () => {
-    const link = await axios.get(`http://localhost:3001/invite/${id}`, { withCredentials: true });
-    try {
-    await navigator.clipboard.writeText(link.data);
-    addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
-  } catch (error) {
-    addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
-  }
-};
+    const link = await api.get(`/invite/${id}`, { withCredentials: true });
+    try
+    {
+      await navigator.clipboard.writeText(link.data);
+      addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
+    } catch (error)
+    {
+      addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
+    }
+  };
 
   // Permet d'expulser un utilisateur du serveur
   const handleKickUser = (targetUserId: string) => {
-    socketSendUser(targetUserId, "user_kick", {id: id, url: pathname});
-    socketSendUser(String(id), "room_server_update_list", {userId: dataUser.id, role: userServer})
+    socketSendUser(targetUserId, "user_kick", { id: id, url: pathname });
+    socketSendUser(String(id), "room_server_update_list", { userId: dataUser.id, role: userServer })
   }
 
   useEffect(() => {
@@ -125,9 +133,10 @@ export default function Server() {
     // pour l'ajout et la suppresion de channel en socket
     setRoomServer(String(id));
     socketJoin(String(id))
-    
+
     const fetcher = async () => {
-      try {
+      try
+      {
 
         // Récupération des utilisateurs d'un serveur sous la forme :
         // Admin: [
@@ -138,30 +147,32 @@ export default function Server() {
         //   user: "user8",
         //   user: "user2"
         // ]
-        const userToServer = await axios.get(`http://localhost:3001/roles/${id}`, { withCredentials: true });
+        const userToServer = await api.get(`/roles/${id}`, { withCredentials: true });
         setUserServer(userToServer.data);
 
         // Récupération de la liste des channels
-        const resChannel = await axios.get(`http://localhost:3001/servers/${id}/channels`, { withCredentials: true });
+        const resChannel = await api.get(`/servers/${id}/channels`, { withCredentials: true });
         setChannelList(resChannel.data);
 
         // Permet de stocker le serveur actuel de l'utilisateur
-        const foundServer = await axios.get(`http://localhost:3001/server/${id}`, { withCredentials: true });
+        const foundServer = await api.get(`/server/${id}`, { withCredentials: true });
         setCurrentServer(foundServer.data);
 
         // Permet de stocker le nom de l'utilisateur
-        const nameUser = await axios.get('http://localhost:3001/me', { withCredentials: true });
+        const nameUser = await api.get('/me', { withCredentials: true });
         setDataUser(nameUser.data);
 
         // Permet de récupérer les rôles de l'utilisateur
-        const roles = await axios.get(`http://localhost:3001/roles/user/${id}`, { withCredentials: true });
+        const roles = await api.get(`/roles/user/${id}`, { withCredentials: true });
         const allRole = [];
-        for(let role of roles.data) {
+        for (let role of roles.data)
+        {
           allRole.push(role.role);
         }
         setUserRole(allRole)
 
-      } catch (error) {
+      } catch (error)
+      {
         addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
       }
     };
@@ -180,81 +191,83 @@ export default function Server() {
       <div className="flex w-full flex-1">
         <div className="relative flex h-full">
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center overflow-y-auto">
-          <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-            <button onClick={handleDashboard}>
-              <img
-                src="/logo.png"
-                className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
-              />
-            </button>
-          </li>
-          {serverList.map((item: any, index: number) => (
-            <li key={item.id} className={index === 0 ? "mt-3" : ""}>
-              <button onClick={() => handleOpenServer(item.id)}>
+            <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
+              <button onClick={handleDashboard}>
                 <img
                   src="/logo.png"
-                  className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+                  className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
                 />
               </button>
             </li>
-          ))}
-          <li>
-            <div
-              onClick={() => setActionServer("create")}
-              className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"
-            >
-              <Plus size="26" />
-            </div>
-          </li>
-        </ul>
+            {
+              serverList.map((item: any, index: number) => (
+                <li key={item.id} className={index === 0 ? "mt-3" : ""}>
+                  <button onClick={() => handleOpenServer(item.id)}>
+                    <img
+                      src="/logo.png"
+                      className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+                    />
+                  </button>
+                </li>
+              ))
+            }
+            <li>
+              <div
+                onClick={() => setActionServer("create")}
+                className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"
+              >
+                <Plus size="26" />
+              </div>
+            </li>
+          </ul >
 
-        <ContextMenu
-          className="flex"
-          options={[
-            {
-              label: "Masquer les salons muets",
-              onClick: () => alert("Option 1 cliquée"),
-            },
-            { label: "Créer un salon", onClick: () => handleChannelConfig() },
-            {
-              label: "Créer une catégorie",
-              onClick: () => alert("Option 3 cliquée"),
-            },
-            {
-              label: "Inviter sur le serveur",
-              onClick: () => alert("Option 3 cliquée"),
-            },
-          ]}
-        >
-          <Resizable
-            defaultSize={{ width: 384 }}
-            enable={{ right: true }}
-            minWidth={290}
-            maxWidth={384}
-            className="h-full"
-            style={{ zIndex: "10" }}
+          <ContextMenu
+            className="flex"
+            options={[
+              {
+                label: "Masquer les salons muets",
+                onClick: () => alert("Option 1 cliquée"),
+              },
+              { label: "Créer un salon", onClick: () => handleChannelConfig() },
+              {
+                label: "Créer une catégorie",
+                onClick: () => alert("Option 3 cliquée"),
+              },
+              {
+                label: "Inviter sur le serveur",
+                onClick: () => alert("Option 3 cliquée"),
+              },
+            ]}
           >
-            <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl p-2.5">
-              <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
-                <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
-                  Pré-MSC
-                </button>
-                <UserRoundPlus
-                  size="30"
-                  className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
-                />
-              </div>
+            <Resizable
+              defaultSize={{ width: 384 }}
+              enable={{ right: true }}
+              minWidth={290}
+              maxWidth={384}
+              className="h-full"
+              style={{ zIndex: "10" }}
+            >
+              <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl p-2.5">
+                <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
+                  <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
+                    Pré-MSC
+                  </button>
+                  <UserRoundPlus
+                    size="30"
+                    className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
+                  />
+                </div>
 
-              <div className="border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
-                <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
-                  <CalendarClock size="20" /> Evénement
-                </button>
-              </div>
+                <div className="border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
+                  <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
+                    <CalendarClock size="20" /> Evénement
+                  </button>
+                </div>
 
-              <div className="pt-2.5 flex-1 overflow-y-auto">
-                <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
-                  {channelList.map((channel: any, index: number) => (
-                    <ContextMenu
+                <div className="pt-2.5 flex-1 overflow-y-auto">
+                  <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
+                    {channelList.map((channel: any, index: number) => (
+                      <ContextMenu
                         key={index}
                         className="flex w-full"
                         options={[
@@ -268,42 +281,42 @@ export default function Server() {
                           }
                         ]}
                       >
-                      <li
-                        key={channel.id}
-                        onClick={() => handleJoinChannel(channel.id)}
-                        className="flex justify-between hover:bg-[#3e2550] pl-2 pr-2 rounded-lg cursor-pointer w-full"
-                        onMouseEnter={() => handleShowInvite(channel.id)}
-                        onMouseLeave={() => handleShowInvite("")}
-                      >
+                        <li
+                          key={channel.id}
+                          onClick={() => handleJoinChannel(channel.id)}
+                          className="flex justify-between hover:bg-[#3e2550] pl-2 pr-2 rounded-lg cursor-pointer w-full"
+                          onMouseEnter={() => handleShowInvite(channel.id)}
+                          onMouseLeave={() => handleShowInvite("")}
+                        >
 
-                        <button className="flex items-center gap-2 cursor-pointer">
-                          {channel.type ? (
-                            <Hash size="20" />
-                          ) : (
-                            <Megaphone size="20" />
-                          )}{" "}
-                          {channel.name}
-                        </button>
+                          <button className="flex items-center gap-2 cursor-pointer">
+                            {channel.type ? (
+                              <Hash size="20" />
+                            ) : (
+                              <Megaphone size="20" />
+                            )}{" "}
+                            {channel.name}
+                          </button>
 
-                        {invite === channel.id && (
-                          <UserRoundPlus
-                            size="28"
-                            className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
-                          />
-                        )}
-                      </li>
-                    </ContextMenu>
-                  ))}
-                </ul>
+                          {invite === channel.id && (
+                            <UserRoundPlus
+                              size="28"
+                              className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
+                            />
+                          )}
+                        </li>
+                      </ContextMenu>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
-          </Resizable>
-          </ContextMenu>
+            </Resizable>
+          </ContextMenu >
 
           <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2 z-999">
             <UserPanel />
           </div>
-        </div>
+        </div >
 
         <div className="flex flex-1 flex-col h-[94vh] bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] min-w-0">
           <div className="flex justify-between items-center border-b border-[rgba(121,121,121,0.2)] h-14 px-4">
@@ -323,13 +336,14 @@ export default function Server() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {message.map((msg: any, index: number) => (
-                <li key={index}>
-                  <MessageList currentMessage={msg.message} date={msg.createdAt} name={dataUser.username} messageId={msg.id}/>
-                </li>
-              ))}
+              {
+                message.map((msg: any, index: number) => (
+                  <li key={index}>
+                    <MessageList currentMessage={msg.message} date={msg.createdAt} name={dataUser.username} messageId={msg.id} />
+                  </li>
+                ))}
             </ul>
-          </div>
+          </div >
           <form
             onSubmit={handleSendMessage}
             className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] shrink-0"
@@ -343,14 +357,15 @@ export default function Server() {
               placeholder="Envoyer un message dans #general"
             />
           </form>
-        </div>
+        </div >
 
         <ul className="bg-[#45295b] w-86 h-full pl-2 pt-2">
-          {Object.entries(userServer).map(([role, users]: any, index: number) => (
-            <div key={index}>
-              <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
-                {role} - {users.length}
-              </h2>
+          {
+            Object.entries(userServer).map(([role, users]: any, index: number) => (
+              <div key={index}>
+                <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
+                  {role} - {users.length}
+                </h2>
                 {users.map((usr: any, i: number) => (
                   <ContextMenu
                     options={[
@@ -366,9 +381,10 @@ export default function Server() {
                     </li>
                   </ContextMenu>
                 ))}
-            </div>
-          ))}
-        </ul>
+              </div>
+            ))
+          }
+        </ul >
 
         {showChannelConfig && id && (
           <ConfigChannel
@@ -377,38 +393,44 @@ export default function Server() {
             handleCreateChannel={handleCreateChannel}
           />
         )}
-        {showChannelConfig && (
-          <div
-            className="fixed inset-0 bg-black/60 z-40"
-            onClick={handleChannelConfig}
-          ></div>
-        )}
-        {actionServer && (
-          <ActionServer
-            action={actionServer}
-            onClose={() => setActionServer("")}
-            onSwitch={(value: any) => setActionServer(value)}
-          />
-        )}
-        {showServerProfile && currentServer && id && (
-          <>
+        {
+          showChannelConfig && (
             <div
               className="fixed inset-0 bg-black/60 z-40"
-              onClick={() => setShowServerProfile(false)}
+              onClick={handleChannelConfig}
+            ></div>
+          )
+        }
+        {
+          actionServer && (
+            <ActionServer
+              action={actionServer}
+              onClose={() => setActionServer("")}
+              onSwitch={(value: any) => setActionServer(value)}
             />
+          )
+        }
+        {
+          showServerProfile && currentServer && id && (
+            <>
+              <div
+                className="fixed inset-0 bg-black/60 z-40"
+                onClick={() => setShowServerProfile(false)}
+              />
 
-            <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
-              <div className="pointer-events-auto">
-                <ServerProfile
-                  serverId={id}
-                  initialName={currentServer?.name || ""}
-                  onClose={() => setShowServerProfile(false)}
-                />
+              <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
+                <div className="pointer-events-auto">
+                  <ServerProfile
+                    serverId={id}
+                    initialName={currentServer?.name || ""}
+                    onClose={() => setShowServerProfile(false)}
+                  />
+                </div>
               </div>
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+            </>
+          )
+        }
+      </div >
+    </div >
   );
 }

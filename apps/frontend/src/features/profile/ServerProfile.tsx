@@ -5,7 +5,7 @@ import Input from "../../components/ui/Input";
 import { Pencil, Check } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import axios from "axios";
+import { api } from "@/lib/axios";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 
@@ -33,22 +33,25 @@ export default function ServerProfile({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!serverName) {
-      addToast(TOAST_MESSAGES.UNAUTHORIZED, "error"); 
+    if (!serverName)
+    {
+      addToast(TOAST_MESSAGES.UNAUTHORIZED, "error");
       return;
     }
 
-    try {
-      await axios.patch(
-        `http://localhost:3001/servers/${serverId}`,
+    try
+    {
+      await api.patch(
+        `/servers/${serverId}`,
         { name: serverName },
         { withCredentials: true },
       );
 
-    addToast(TOAST_MESSAGES.SERVER_UPDATE_SUCCESS, "success");
-    setIsEditing(false);
-    } catch (error) {
-      addToast(TOAST_MESSAGES.SERVER_UPDATE_ERROR, "error");     
+      addToast(TOAST_MESSAGES.SERVER_UPDATE_SUCCESS, "success");
+      setIsEditing(false);
+    } catch (error)
+    {
+      addToast(TOAST_MESSAGES.SERVER_UPDATE_ERROR, "error");
     }
   };
 
@@ -86,9 +89,11 @@ export default function ServerProfile({
           type="button"
           variant="primary"
           onClick={() => {
-            if (isEditing) {
+            if (isEditing)
+            {
               setIsEditing(true);
-            } else {
+            } else
+            {
               onClose();
             }
           }}

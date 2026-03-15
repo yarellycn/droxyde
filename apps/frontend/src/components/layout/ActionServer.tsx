@@ -1,6 +1,6 @@
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import axios from "axios";
+import { api } from "@/lib/axios";
 import { useEffect, useState } from "react";
 import { Link2 } from "lucide-react";
 import { authClient } from "@/lib/auth-client";
@@ -26,23 +26,26 @@ export default function ActionServer({
   const router = useRouter();
 
   useEffect(() => {
-    if (session?.user) {
+    if (session?.user)
+    {
       setUsername(session.user.username || "");
     }
   }, [session]);
 
   const handleSubmitServer = async (e: Event) => {
     e.preventDefault();
-    try {
-      const serverData = await axios.post("http://localhost:3001/servers", data, {
+    try
+    {
+      const serverData = await api.post("/servers", data, {
         withCredentials: true,
       });
       addToast(TOAST_MESSAGES.SERVER_CREATE_SUCCESS, "success");
       onClose();
       setServerList((prev: any) => [...prev, serverData.data]);
       router.push(`/server/${serverData.data.id}`);
-    } catch (error) {
-    addToast(TOAST_MESSAGES.SERVER_CREATE_ERROR, "error");
+    } catch (error)
+    {
+      addToast(TOAST_MESSAGES.SERVER_CREATE_ERROR, "error");
     }
   };
 

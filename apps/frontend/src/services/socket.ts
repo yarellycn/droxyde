@@ -5,7 +5,11 @@ let socketInstance: Socket | null = null;
 
 export function getSocket(): Socket {
   if (!socketInstance) {
-    socketInstance = io("http://localhost:3001/chat", {
+    const socketUrl = process.env.NEXT_PUBLIC_API_URL 
+      ? process.env.NEXT_PUBLIC_API_URL.replace('/api', '') 
+      : "http://localhost:5001";
+      
+    socketInstance = io(`${socketUrl}/chat`, {
       transports: ["websocket"],
       autoConnect: true,
     });

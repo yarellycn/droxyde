@@ -16,7 +16,7 @@ import { UserService } from 'src/user/user.service';
 
 @Controller('server')
 export class ServerController {
-  constructor(private readonly serverService: ServerService) {}
+  constructor(private readonly serverService: ServerService) { }
 
   @Get(':id')
   async getServer(@Param() params: GetServerResponseDto): Promise<GetServerResponseDto | null> {
@@ -30,7 +30,7 @@ export class ServersController {
     private readonly serverService: ServerService,
     private readonly roleService: RoleService,
     private readonly userService: UserService,
-  ) {}
+  ) { }
 
   @Post()
   async addServer(
@@ -40,9 +40,9 @@ export class ServersController {
     const server = await this.serverService.addServer(addServerDto);
     const addUserDto: AddUserToServerRequeteDto = { serverId: server.id, };
     const user = await this.userService.getUser((req as any).user.id);
-    
-    if(user == null) return;
-    
+
+    if (user == null) return;
+
     this.roleService.assignRole(server.id, (req as any).user.id, user.name, "Admin");
     return await this.serverService.addUserToServer(addUserDto.serverId, (req as any).user.id);
   }
@@ -51,7 +51,7 @@ export class ServersController {
   async getServerForUser(@Req() req: Request): Promise<GetServerForUser[]> {
     return await this.serverService.getServerForUser((req as any).user.id);
   }
-  
+
   @Get()
   async getAllServers(): Promise<GetServersResponseDto[]> {
     return await this.serverService.getAllServer();
@@ -76,8 +76,8 @@ export class ServersController {
     @Req() req: Request,
   ) {
     const user = await this.userService.getUser((req as any).user.id);
-    
-    if(user == null) return;
+
+    if (user == null) return;
 
     await this.roleService.assignRole(params.serverId, (req as any).user.id, user.name, "Membre");
     await this.serverService.addUserToServer(params.serverId, (req as any).user.id);

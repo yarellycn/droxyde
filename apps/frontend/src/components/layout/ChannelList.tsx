@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
+import { api } from "@/lib/axios";
 import { ChevronDown, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
@@ -13,16 +13,9 @@ export default function ChannelList({ name }: { name: string }) {
 
   useEffect(() => {
     const channels = async () => {
-      try
-      {
-        const response = await axios.get("/api/channels-BROKEN");
-        setList(response.data as Channel[]); // Assuming the response is an array of channels, adjust if it's nested like response.data.channels
-      } catch (error)
-      {
-        console.error(">>> FRONT ERREUR CHANNELS", error);
-        addToast(TOAST_MESSAGES.CHANNEL_LOAD_ERROR, "error");
-      }
-
+      const response = await api.get("/channels").then((response) => {
+        setList(response.data);
+      });
     };
     channels();
   }, [addToast]);

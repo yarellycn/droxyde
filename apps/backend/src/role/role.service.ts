@@ -5,18 +5,18 @@ import { PrismaService } from 'src/prisma/prisma.service';
 @Injectable()
 export class RoleService {
 
-  constructor(private prisma: PrismaService){}
+  constructor(private prisma: PrismaService) { }
 
   // Assigner un role à un utilisateur
   async assignRole(serverId: string, userId: string, name: string, role: string) {
     const roleExist = await this.prisma.role.findFirst({
-      where: { 
+      where: {
         idServer: serverId,
         name: name,
       }
     })
 
-    if(roleExist) return;
+    if (roleExist) return;
 
     return await this.prisma.role.create({
       data: {
@@ -50,7 +50,7 @@ export class RoleService {
   // admin   user2
   // mod     user3
   // member  user4
-  
+
   // cette fonction retourne cela :
   // {
   //   admin: [
@@ -80,7 +80,8 @@ export class RoleService {
     const dict = roles.reduce((acc, item) => {
 
       // Si le rôle n'existe pas dans le disctionnaire alors le creer
-      if (!acc[item.role]) {
+      if (!acc[item.role])
+      {
         acc[item.role] = [];
       }
 
@@ -90,7 +91,7 @@ export class RoleService {
         userId: item.userId,
         serverId: item.idServer,
       });
-      
+
       return acc;
 
       // Permet de mettre "{}" en valeur de départ du "acc" le Record permet de typer l'objet de cette manière :
@@ -102,7 +103,7 @@ export class RoleService {
       // }
     }, {} as Record<string, { name: string; userId: string, serverId: string }[]>);
 
-  return dict;
+    return dict;
   }
 
   // Supprimer le role d'un utilisateur d'un serveur
@@ -118,7 +119,7 @@ export class RoleService {
       where: {
         idServer: serverId,
         userId: userId,
-       }
+      }
     });
   }
 }
