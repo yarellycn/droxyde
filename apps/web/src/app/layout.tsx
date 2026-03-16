@@ -6,6 +6,8 @@ import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
 import {NextIntlClientProvider} from 'next-intl';
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
+import {cookies} from "next/headers";
+import {messages, AppLocale} from "@/messages";
 
 
 
@@ -26,10 +28,15 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+   // Récupérer la locale à partir des cookies pour l'utiliser dans le composant LanguageSwitcher et pour charger les messages de traduction appropriés
+  const cookieStore = cookies();
+  const localeFromCookie = cookieStore.get("locale")?.value as AppLocale | undefined;
+  const locale: AppLocale = localeFromCookie ?? "fr";
+
   return (
     <html lang="en" className={genos.className}>
     <body className="min-h-screen bg-[radial-gradient(circle,var(--background-light)_0%,var(--background-dark)_100%)]">   
-    <NextIntlClientProvider>
+    <NextIntlClientProvider locale={locale} messages={messages[locale]}>
       <ToastProvider>
         <AuthGate>
           <SocketProvider>

@@ -37,6 +37,7 @@ export default function DashboardPage() {
   // Ecoute les notifications :
   // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
   // - friend_accept ajoute le receveur dans la liste d'ami du sender
+  
   useNotifySocket(userId, useCallback( async (msg: any) => {
     if(msg.flag === 'friend_request' || 'friend_accept') {
       if(msg.flag === "friend_request") {

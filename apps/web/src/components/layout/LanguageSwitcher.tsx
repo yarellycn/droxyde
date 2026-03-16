@@ -3,6 +3,8 @@
 import {useLocale} from "next-intl";
 import {usePathname, useRouter} from "@/i18n/navigation";
 
+// Composant de changement de langue pour permettre à l'utilisateur de basculer entre les langues prises en charge (français et anglais) en mettant à jour le cookie de locale et en rechargeant la page pour appliquer la nouvelle langue
+
 const SUPPORTED_LOCALES = ["fr", "en"] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
@@ -11,6 +13,8 @@ export default function LanguageSwitcher() {
   const router = useRouter();
   const pathname = usePathname();
 
+  // Fonction pour gérer le changement de langue en mettant à jour le cookie de locale et en rechargeant la page pour appliquer la nouvelle langue
+  
 const handleChangeLocale = (nextLocale: SupportedLocale) => {
   if (nextLocale === locale) return;
 
