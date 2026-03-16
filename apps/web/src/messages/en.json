@@ -18,6 +18,7 @@
   "register": {
     "title": "Come and chat",
     "subtitle": "Join our community by creating an account."
+    
   },
 
   "registerForm": {
@@ -25,14 +26,8 @@
     "email": "Email address",
     "emailPlaceholder": "example@email.com",
     "password": "Password",
-    "passwordPlaceholder": "8 characters minimum.",
-    "scoreWords": {
-      "0": "Very weak",
-      "1": "Weak",
-      "2": "Medium",
-      "3": "Strong",
-      "4": "Very strong"
-    },
+    "passwordPlaceholder": "Minimum 8 characters.",
+    "scoreWords": "Very weak,Weak,Medium,Strong,Very strong",
     "shortScoreWord": "Trash password...",
     "confirmPassword": "Confirm password",
     "confirmPasswordPlaceholder": "Enter your password again.",
@@ -90,6 +85,7 @@
     "online": "Online",
     "all": "All",
     "add": "Add",
-    "searchOrStart": "Search or start a conversation"
+    "searchOrStart": "Search or start a conversation",
+    "addaFriend": "You can add friends using their Discord usernames."
   }
 }

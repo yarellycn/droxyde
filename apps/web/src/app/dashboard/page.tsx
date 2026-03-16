@@ -287,13 +287,13 @@ const handleSendPrivateMessage = async (
             : navbar == "add" ?
               <>
                 <h1 className="font-medium text-3xl text-white mt-4"> {t("add")}</h1>
-                <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>
+                <h2 className="text-white text-xl">{t("addaFriend")}</h2>
                 <form onSubmit={handleFriendRequest}>
                 <input
                   onChange={(e) => setIdentifier(e.target.value)}
                   value={identifier}
                   className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-                  placeholder="Tu peux ajouter des amis grâce à leurs noms d'utilisateur Droxyde."
+                  placeholder={t("addaFriend")}
                 />
               </form>
                 <ul className="flex flex-col gap-4">

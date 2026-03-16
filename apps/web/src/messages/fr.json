@@ -26,13 +26,7 @@
     "emailPlaceholder": "exemple@email.com",
     "password": "Mot de passe",
     "passwordPlaceholder": "8 caractères minimum.",
-    "scoreWords": {
-      "0": "Très faible",
-      "1": "Faible",
-      "2": "Moyen",
-      "3": "Fort",
-      "4": "Très fort"
-    },
+    "scoreWords": "Très faible,Faible,Moyen,Fort,Très fort",
     "shortScoreWord": "Mot de passe bidon...",
     "confirmPassword": "Confirmer le mot de passe",
     "confirmPasswordPlaceholder": "Entre à nouveau ton mot de passe.",
@@ -90,6 +84,8 @@
     "online": "En ligne",
     "all": "Tous",
     "add": "Ajouter",
-    "searchOrStart": "Recherche ou lance une conversation"
+    "searchOrStart": "Recherche ou lance une conversation",
+    "addaFriend": "Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord."
+
   }
 }
