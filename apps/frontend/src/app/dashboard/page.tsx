@@ -13,6 +13,7 @@ import MessageList from "@/components/layout/MessageList";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useUser } from "@/hooks/useUserSocket";
+import { PrivateMessage } from "@backend/prisma/generated/client";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -209,7 +210,7 @@ export default function DashboardPage() {
         >
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
             <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-              <Image
+              <img
                 src="/logo.png"
                 className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-3"
                 width={48}
@@ -221,7 +222,7 @@ export default function DashboardPage() {
               serverList.map((item: any, index: number) => (
                 <li key={item.id} className={index === 0 ? "mt-3" : ""}>
                   <button onClick={() => router.push(`/server/${item.id}`)}>
-                    <Image
+                    <img
                       src="/logo.png"
                       className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
                       width={48}
@@ -261,7 +262,7 @@ export default function DashboardPage() {
                   .filter((item) => item.accept)
                   .map((frd, index) => (
                     <li key={index} onClick={() => handleUserDiscussion(frd)}>
-                      <UserComponent name={frd.sender.name} />
+                      <User name={frd.sender.name} />
                     </li>
                   ))}
               </ul>
@@ -300,7 +301,7 @@ export default function DashboardPage() {
             </div>
           </div>
           <div className="relative h-[83vh] pb-2.5">
-            {navbar == "online" ? (
+            {navbar == "online" ? 
               <>
                 <input
                   className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
@@ -308,7 +309,7 @@ export default function DashboardPage() {
                 />
                 <p className="text-[22px] text-white mt-6">En ligne - 24</p>
               </>
-            ) : navbar == "add" ? (
+            : navbar == "add" ?
               <>
                 <h1 className="font-medium text-3xl text-white mt-4">Ajouter</h1>
                 <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>

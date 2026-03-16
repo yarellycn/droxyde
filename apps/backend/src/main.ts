@@ -13,7 +13,7 @@ async function bootstrap() {
   });
 
   // Set global prefix to /api
-  // app.setGlobalPrefix('api');
+  app.setGlobalPrefix('api');
 
   // On active le JSON pour toutes les routes SAUF celles de l'auth
   app.use((req: Request, res: Response, next: NextFunction) => {

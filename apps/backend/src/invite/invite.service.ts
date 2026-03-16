@@ -11,7 +11,7 @@ export class InviteLinkService {
   // copié dans le presse-papier de l'utilisateur. Si le serveur est déjà lié à un token, alors
   // aucune création de token ne se fera juste la copie sera effectué.
   async createToken(link: string) {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
 
     // Récupère le token si il existe déjà
     let existLink = await this.prisma.inviteLink.findUnique({
@@ -40,7 +40,7 @@ export class InviteLinkService {
 
   // Retourne le lien associé au token
   async findServer(token: string) {
-    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5000';
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     const wrapToken = token.replace(`${frontendUrl}/invite/`, "");
     return await this.prisma.inviteLink.findUnique({
       where: { token: wrapToken },

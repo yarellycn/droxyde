@@ -181,6 +181,7 @@ model Role {
   role     String
   name     String
   idServer String
+  userId   String
 
   server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
