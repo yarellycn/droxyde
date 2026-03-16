@@ -1,6 +1,6 @@
 "use client"
 
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import { useEventSocket } from "./useEventSocket";
 
 const ServerContext = createContext<any>(null);

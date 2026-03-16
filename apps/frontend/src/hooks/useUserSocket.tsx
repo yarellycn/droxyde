@@ -1,6 +1,6 @@
 "use client"
 
-import axios from "axios";
+import { api } from "@/lib/axios";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { useEventSocket } from "./useEventSocket";
@@ -18,11 +18,11 @@ export const UserProvider = ({ children }: any) => {
     useEffect(() => {
         const fetcherServer = async () => {
             // Charger la liste des serveurs de l'utilisateur
-            const res = await axios.get("http://localhost:3001/servers", { withCredentials: true });
+            const res = await api.get("/servers", { withCredentials: true });
             setServerList(res.data);
 
             // Récupération des infos de l'utilisateur
-            const user = await axios.get("http://localhost:3001/me", { withCredentials: true });
+            const user = await api.get("/me", { withCredentials: true });
             setUserData(user.data);
         }
         fetcherServer();
@@ -32,7 +32,7 @@ export const UserProvider = ({ children }: any) => {
       console.log(el)
       switch (el.flag) {
         case "user_kick": {
-          await axios.post(`http://localhost:3001/servers/${el.data.id}/leave`, {}, { withCredentials: true });
+          await api.post(`/servers/${el.data.id}/leave`, {}, { withCredentials: true });
           setServerList((prev: any) => prev.filter((prv: any) => prv.id !== el.data.id));
           if(el.data.url == `/server/${el.data.id}`) {
             router.push("/dashboard?state=kick");
@@ -47,13 +47,13 @@ export const UserProvider = ({ children }: any) => {
 
         case "user_send_notify": {
           setCountNotify(countNotify+1);
-          const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
+          const friendList = await api.get("/users", { withCredentials: true });
           setFriend(friendList.data.friends);
           break;
         }
 
         case "user_accept_notify": {
-          const friendList = await axios.get("http://localhost:3001/users", { withCredentials: true });
+          const friendList = await api.get("/users", { withCredentials: true });
           setFriend(friendList.data.friends);
           break;
         }

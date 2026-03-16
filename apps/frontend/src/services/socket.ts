@@ -7,7 +7,7 @@ export function getSocket(): Socket {
   if (!socketInstance) {
     const socketUrl = process.env.NEXT_PUBLIC_API_URL 
       ? process.env.NEXT_PUBLIC_API_URL.replace('/api', '') 
-      : "http://localhost:5001";
+      : "http://localhost:3001";
       
     socketInstance = io(`${socketUrl}/chat`, {
       transports: ["websocket"],
