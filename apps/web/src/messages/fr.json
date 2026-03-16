@@ -75,7 +75,19 @@
     "usernameFieldRequired": "Un identifiant est requis. Entre ton nom d'utilisateur ou ton adresse email pour continuer !",
     "emailFieldRequired": "Une adresse email est requise. Entre ton adresse email pour continuer !",
     "passwordFieldRequired": "Un mot de passe est requis. Entre ton mot de passe pour continuer !",
-    "logoutSuccess": "Déconnexion réussie ! À bientôt pour de nouvelles aventures !"
+    "logoutSuccess": "Déconnexion réussie ! À bientôt pour de nouvelles aventures !",
+    "inviteCopySuccess": "Lien d'invitation copié pour rejoindre l'équipage !",
+    "inviteCopyError": "Impossible de récupérer le lien d'invitation. Dis lui qu'on est complet ce soir !",
+
+   
+
+    "Label1": "Masquer les salons muets",
+    "Label2": "Créer un salon", 
+    "Label3": "Créer une catégorie", 
+    "Label4": "Inviter sur le serveur",
+    "Label5": "Supprimer le salon",
+    "Label6": "Modifier le salon"
+
   },
 
   "Dashboard": {

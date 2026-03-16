@@ -76,7 +76,18 @@
     "usernameFieldRequired": "A username is required. Enter your username or email to continue!",
     "emailFieldRequired": "An email address is required. Enter your email to continue!",
     "passwordFieldRequired": "A password is required. Enter your password to continue!",
-    "logoutSuccess": "Logged out successfully! See you soon for new adventures!"
+    "logoutSuccess": "Logged out successfully! See you soon for new adventures!",
+    "inviteCopySuccess": "Invite link copied to clipboard! Time to share the fun!",
+    "inviteCopyError": "Failed to copy the invite link. Please try copying it manually.",
+
+    "Event1": "Event ",
+
+    "Label1": "Hide silent rooms",
+    "Label2": "Create a living room", 
+    "Label3": "Create a category", 
+    "Label4": "Invite to the server",
+    "Label5": "Delete channel",
+    "Label6": "Edit the living room"
   },
 
   "Dashboard": {
