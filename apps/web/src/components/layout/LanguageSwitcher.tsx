@@ -1,7 +1,7 @@
 "use client";
 
 import {useLocale} from "next-intl";
-import {usePathname, useRouter} from "next-intl/navigation";
+import {usePathname, useRouter} from "@/i18n/navigation";
 
 const SUPPORTED_LOCALES = ["fr", "en"] as const;
 type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
