@@ -1,5 +1,6 @@
 import {getRequestConfig} from "next-intl/server";
 
+
 const supportedLocales = ["fr", "en"] as const;
 type SupportedLocale = (typeof supportedLocales)[number];
 const fallbackLocale: SupportedLocale = "fr";

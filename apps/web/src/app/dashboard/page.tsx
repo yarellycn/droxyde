@@ -230,7 +230,7 @@ const handleSendPrivateMessage = async (
             </div>
             <div className="flex flex-col pt-2.5">
               <h2 className="flex items-center pl-3 justify-between text-[rgb(224,224,224)] text-[20px]">
-                Messages privés <Plus size="18" />
+                {t("header")}<Plus size="18" />
               </h2>
               <ul>
                 {friend
@@ -279,13 +279,13 @@ const handleSendPrivateMessage = async (
               <>
                 <input
                   className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-                  placeholder="Recherche"
+                  placeholder={t("searchOrStart")}
                 />
-                <p className="text-[22px] text-white mt-6">En ligne - 24</p>
+                <p className="text-[22px] text-white mt-6">{t("online")}- 24</p>
               </>
             : navbar == "add" ?
               <>
-                <h1 className="font-medium text-3xl text-white mt-4">Ajouter</h1>
+                <h1 className="font-medium text-3xl text-white mt-4"> {t("add")}</h1>
                 <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>
                 <form onSubmit={handleFriendRequest}>
                 <input
