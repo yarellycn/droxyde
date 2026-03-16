@@ -23,7 +23,7 @@
     "noFallthroughCasesInSwitch": false,
     "paths": {
       "@frontend/*": ["../frontend/src/*"],
-      "@types/*": ["../../types/*"]
+      "@shared-types/*": ["../types/*"]
     }
   },
   "include": ["src/**/*", "generated/**/*", "prisma.config.ts"]

@@ -51,8 +51,9 @@ export default function UserProfile({ onClose }: UserProfileProps) {
       });
       addToast(TOAST_MESSAGES.USER_UPDATE_SUCCESS, "success");   
       setIsEditing(false);
-    } catch (error) {
+    } catch (e) {
       addToast(TOAST_MESSAGES.USER_UPDATE_ERROR, "error");
+      console.error(e);
     }
   };
 

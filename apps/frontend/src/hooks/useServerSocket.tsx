@@ -1,21 +1,21 @@
 "use client"
 
-import { createContext, useCallback, useContext, useState } from "react";
+import { createContext, PropsWithChildren, useCallback, useContext, useState } from "react";
 import { useEventSocket } from "./useEventSocket";
+import { Channel, Message, ServerContextType, User } from "@shared-types/index";
 
-const ServerContext = createContext<any>(null);
+const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
-export const ServerProvider = ({ children }: any) => {
+export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [roomChannel, setRoomChannel] = useState("");
   const [roomServer, setRoomServer] = useState("");
-  const [message, setMessage] = useState<any[]>([]);
-  const [channelList, setChannelList] = useState<any[]>([]);
-  const [userServer, setUserServer] = useState<any>([]);
+  const [message, setMessage] = useState<Message[]>([]);
+  const [channelList, setChannelList] = useState<Channel[]>([]);
+  const [userServer, setUserServer] = useState<Record<string, User[]>>({});
 
   useEventSocket(roomServer, useCallback( async (el: any) => {
     switch (el.flag) {
       case "room_server_channel_create": {
-        console.log(el.data)
         setChannelList((prev) => [...prev, {id: el.data.id, name: el.data.name, type: el.data.type }]);
         break;
       }
@@ -40,7 +40,7 @@ export const ServerProvider = ({ children }: any) => {
             // Object.entries permet déconstuire l'objet "msg.data.role" en tableau soit :
             // [Admin, [user1, user2, ...]], [Mod, [user9, user6, ...]]
             // cela permet de mapper les éléments en séparant les roles des users
-            Object.entries(el.data.role).map(([roles, users]: any) => {
+            (Object.entries(el.data.role) ?? []).map(([roles, users]: any) => {
 
               // On va ensuite filtrer uniquement les roles dans notre tableau pour garder
               // uniquement les utilisateur ayant un id différent de "msg.data.userId"
@@ -69,7 +69,7 @@ export const ServerProvider = ({ children }: any) => {
       }
       break;
     }
-  }, [channelList, userServer]));
+  }, []));
 
   useEventSocket(roomChannel, useCallback( async (el: any) => {
     switch (el.flag) {
@@ -78,7 +78,7 @@ export const ServerProvider = ({ children }: any) => {
         break;
       }
     }
-  }, [message]));
+  }, []));
 
   return (
     <ServerContext.Provider value={{ message, setMessage, channelList, setChannelList, roomServer, setRoomServer, roomChannel, setRoomChannel, userServer, setUserServer }}>
@@ -87,4 +87,8 @@ export const ServerProvider = ({ children }: any) => {
   );
 };
 
-export const useServer = () => useContext(ServerContext);
+export const useServer = (): ServerContext => {
+  const context = useContext(ServerContext);
+  if (!context) throw new Error("useServer must be used within a UserProvider");
+  return context;
+};

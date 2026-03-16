@@ -1,15 +1,16 @@
 import { api } from "@/lib/axios";
+import { Channel } from "@shared-types/index";
 import { Hash, Megaphone } from "lucide-react";
 import { useState } from "react";
 
 export default function ConfigChannel({
-  handleChannelConfig,
   idServer,
+  handleChannelConfig,
   handleCreateChannel,
 }: {
-  handleChannelConfig: any;
   idServer: string;
-  handleCreateChannel: any;
+  handleChannelConfig: () => void;
+  handleCreateChannel: (prev: Channel) => void;
 }) {
   const [data, setData] = useState({
     name: "",
@@ -18,11 +19,11 @@ export default function ConfigChannel({
 
   const handleChannel = async (e: React.FormEvent) => {
     e.preventDefault();
-    const channelId = await api.post(`/servers/${idServer}/channels`, data, {
+    const channelData = await api.post(`/servers/${idServer}/channels`, data, {
       withCredentials: true,
     });
     handleChannelConfig();
-    handleCreateChannel(channelId.data);
+    handleCreateChannel(channelData.data);
   };
 
   return (
@@ -98,7 +99,7 @@ export default function ConfigChannel({
         </div>
 
         <p className="text-[#a3a3a3] ml-7">
-          Rejoins tes amis en vocal, en vidéo et avec le partage d'écran
+          Rejoins tes amis en vocal, en vidéo et avec le partage d&apos;écran
         </p>
       </div>
 

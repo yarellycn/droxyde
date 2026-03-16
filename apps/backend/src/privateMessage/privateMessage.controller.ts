@@ -12,19 +12,25 @@ export class PrivateMessageController {
   @Post()
   async addPrivateMessage(
     @Body() body: AddPrivateMessageDTO,
-    @Req() req: Request
+    @Req() req: Request,
   ) {
-    return await this.privateMessageService.addPrivateMessage((req as any).user.id, body);
+    return await this.privateMessageService.addPrivateMessage(
+      (req as any).user.id,
+      body,
+    );
   }
 
-  @Get(":receiverId")
+  @Get(':receiverId')
   async getPrivateMessage(
     @Param() params: GetPrivateMessageDTO,
-    @Req() req: Request
+    @Req() req: Request,
   ) {
-    return await this.privateMessageService.getPrivateMessage((req as any).user.id, params.receiverId);
+    return await this.privateMessageService.getPrivateMessage(
+      (req as any).user.id,
+      params.receiverId,
+    );
   }
-  
+
   @Patch(":id")
   async updatePrivateMessage(
     @Body() body: UpdatePrivateMessageRequeteDto,

@@ -62,8 +62,8 @@ export interface Role {
 
 export interface PrivateMessage {
   id: string;
-  firstUserId: string;
-  secondUserId: string;
+  senderId: string;
+  receiverId: string;
   message: string;
   name: string;
   createdAt: string | Date;
@@ -79,3 +79,43 @@ export interface SocketChatMessage {
   data: PrivateMessage | Message;
   room: string;
 }
+
+export interface UserKick {
+  flag: "user_kick";
+  data: {
+    id: string;
+    url: string;
+  };
+}
+
+export interface UserPrivateMessage {
+  flag: "user_private_message";
+  data: PrivateMessage;
+}
+
+export interface UserContextType {
+  privateMessage: PrivateMessage[];
+  setPrivateMessage: React.Dispatch<React.SetStateAction<PrivateMessage[]>>;
+  countNotify: number;
+  setCountNotify: React.Dispatch<React.SetStateAction<number>>;
+  friend: Friend[];
+  setFriend: React.Dispatch<React.SetStateAction<Friend[]>>;
+  serverList: Server[];
+  setServerList: React.Dispatch<React.SetStateAction<Server[]>>;
+}
+
+export interface ServerContextType {
+  roomChannel: string;
+  setRoomChannel: React.Dispatch<React.SetStateAction<string>>;
+  roomServer: string;
+  setRoomServer: React.Dispatch<React.SetStateAction<string>>;
+  message: Message[];
+  setMessage: React.Dispatch<React.SetStateAction<Message[]>>;
+  userServer: User[];
+  setUserServer: React.Dispatch<React.SetStateAction<User[]>>;
+}
+
+export type SocketUserType =
+  | UserKick
+  | UserPrivateMessage
+  | {flag: "user_send_notify" | "user_accept_notify", room?: string}

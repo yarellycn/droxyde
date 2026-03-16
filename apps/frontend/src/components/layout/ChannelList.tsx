@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { api } from "@/lib/axios";
 import { ChevronDown, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
 import { Channel } from "../../../../backend/src/prisma/generated/client"; // Utilisation du backend prisma (mauvaise pratique => changez pour package prisma)
 
 export default function ChannelList({ name }: { name: string }) {
@@ -13,9 +12,8 @@ export default function ChannelList({ name }: { name: string }) {
 
   useEffect(() => {
     const channels = async () => {
-      const response = await api.get("/channels").then((response) => {
-        setList(response.data);
-      });
+      const response = await api.get("/channels", { withCredentials: true });
+      setList(response.data);
     };
     channels();
   }, [addToast]);
@@ -46,7 +44,7 @@ export default function ChannelList({ name }: { name: string }) {
 
       {showChannels && (
         <div>
-          {list.map((channel) => (
+          {(list ?? []).map((channel) => (
             <div
               key={channel.id}
               className="text-gray-300 px-2 py-1 hover:bg-gray-700 rounded"

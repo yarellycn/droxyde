@@ -15,7 +15,6 @@ export class ChatGateway implements OnGatewayInit {
 
     @SubscribeMessage('userToServer')
     handleKick(client: Socket, message: any) {
-        console.log(message);
         this.wss.to(message.room).emit('serverToUser', message);
     }
 

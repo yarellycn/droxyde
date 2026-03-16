@@ -3,7 +3,8 @@ import { ConfigProvider, Dropdown, MenuProps } from 'antd';
 import { Ellipsis } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Button from '../ui/Button';
-import { withRouter } from 'next/router';
+import { socketSendUser } from "@/services/socket";
+import Image from "next/image";
 
 export default function MessageList(
   {
@@ -13,7 +14,6 @@ export default function MessageList(
     messageId,
     senderId,
     roomId,
-    isDM
   }:{
     currentMessage: string;
     name: string;
@@ -100,19 +100,22 @@ export default function MessageList(
         `/messages/private/${messageId}`,
         { withCredentials: true },
       );
+      socketSendUser(roomId, messageId);
     } catch (error) {
       console.error("Error updating server", error);
     }
-
-      socketDeleteMessage(messageId, roomId);
-    } catch (error) {
-      console.error("Erreur: Le message n'a pas pu être supprimé", error);
   };
 
   return (
     <div className="pl-6 pr-6 pt-2">
       <div className="flex gap-3 hover:bg-[#482b5c] p-2 rounded-lg">
-        <img src="/logo.png" className="w-10 h-10 rounded-full" alt="image" />
+        <Image
+          src="/logo.png"
+          width={48}
+          height={48}
+          className="rounded-2xl aspect-square cursor-pointer mb-3"
+          alt="Logo"
+        />
         <div className="flex flex-col flex-1 min-w-0">
           {/** Header */}
           <div className="text-white font-bold text-[18px] -mb-1 ">

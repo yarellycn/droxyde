@@ -2,17 +2,18 @@
 
 import { api } from "@/lib/axios";
 import { useRouter } from "next/navigation";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from "react";
 import { useEventSocket } from "./useEventSocket";
+import { Friend, PrivateMessage, Server, SocketUserType, User, UserContextType } from "@shared-types/index";
 
-const UserContext = createContext<any>(null);
+const UserContext = createContext<UserContextType | undefined>(undefined);
 
-export const UserProvider = ({ children }: any) => {
-    const [serverList, setServerList] = useState<any[]>([]);
-    const [privateMessage, setPrivateMessage] = useState<any>([]);
-    const [userData, setUserData] = useState<any>([]);
+export const UserProvider = ({ children }: PropsWithChildren) => {
+    const [serverList, setServerList] = useState<Server[]>([]);
+    const [privateMessage, setPrivateMessage] = useState<PrivateMessage[]>([]);
+    const [userData, setUserData] = useState<User | undefined >(undefined);
     const [countNotify, setCountNotify] = useState(0);
-    const [friend, setFriend] = useState<any>([]);
+    const [friend, setFriend] = useState<Friend[]>([]);
     const router = useRouter();
 
     useEffect(() => {
@@ -28,20 +29,19 @@ export const UserProvider = ({ children }: any) => {
         fetcherServer();
     }, []);
 
-    useEventSocket(userData.id, useCallback( async (el: any) => {
-      console.log(el)
+    useEventSocket(userData?.id ?? null, useCallback( async (el: SocketUserType) => {  
       switch (el.flag) {
         case "user_kick": {
-          await api.post(`/servers/${el.data.id}/leave`, {}, { withCredentials: true });
-          setServerList((prev: any) => prev.filter((prv: any) => prv.id !== el.data.id));
-          if(el.data.url == `/server/${el.data.id}`) {
+          await api.post(`/servers/${el.data?.id}/leave`, {}, { withCredentials: true });
+          setServerList(prev => prev.filter(prv => prv.id !== el.data?.id));
+          if(el.data?.url == `/server/${el.data?.id}`) {
             router.push("/dashboard?state=kick");
           }
           break;
         }
 
         case "user_private_message": {
-          setPrivateMessage((prev: any) => [...prev, el.data]);
+          setPrivateMessage(prev => [...prev, el.data]);
           break;
         }
 
@@ -58,7 +58,7 @@ export const UserProvider = ({ children }: any) => {
           break;
         }
       }
-    }, [serverList, privateMessage, countNotify, friend]));
+    }, [router, countNotify]));
 
   return (
     <UserContext.Provider value={{ privateMessage, setPrivateMessage, setCountNotify, countNotify, setFriend, friend, serverList, setServerList }}>
@@ -67,4 +67,8 @@ export const UserProvider = ({ children }: any) => {
   );
 };
 
-export const useUser = () => useContext(UserContext);
+export const useUser = (): UserContextType => {
+  const context = useContext(UserContext);
+  if (!context) throw new Error("useUser must be used within a UserProvider");
+  return context;
+};

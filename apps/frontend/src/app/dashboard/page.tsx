@@ -6,14 +6,15 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
-import User from "@/components/layout/User";
 import { socketSendUser } from "@/services/socket";
 import { api } from "@/lib/axios";
 import MessageList from "@/components/layout/MessageList";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useUser } from "@/hooks/useUserSocket";
-import { PrivateMessage } from "@backend/prisma/generated/client";
+import { Friend, Server, PrivateMessage, User } from "@shared-types/index";
+import Image from "next/image";
+import UserInfo from "@/components/layout/UserInfo";
 
 export default function DashboardPage() {
   const [actionServer, setActionServer] = useState("");
@@ -21,11 +22,11 @@ export default function DashboardPage() {
   const [identifier, setIdentifier] = useState("");
   const [receiverId, setReceiverId] = useState("");
   const [userMessage, setUserMessage] = useState("");
-  const [userInfo, setUserInfo] = useState<any>({});
+  const [userInfo, setUserInfo] = useState<User | null>(null);
   const [userId, setUserId] = useState("");
   const { addToast } = useToast();
   const [kickUser, setKickUser] = useState(false);
-  const { serverList, setServerList } = useUser();
+  const { serverList } = useUser();
   const { privateMessage, setPrivateMessage } = useUser();
   const { countNotify, setCountNotify } = useUser();
   const { friend, setFriend } = useUser();
@@ -52,9 +53,10 @@ export default function DashboardPage() {
       socketSendUser(result.data.userId, "user_send_notify")
 
       addToast(TOAST_MESSAGES.FRIEND_REQUEST_SUCCESS, "success");
-    } catch (error)
+    } catch (e)
     {
       addToast(TOAST_MESSAGES.FRIEND_REQUEST_ERROR, "error");
+      console.error(e)
     }
   };
 
@@ -88,24 +90,23 @@ export default function DashboardPage() {
       {
         addToast(TOAST_MESSAGES.FRIEND_REJECT_SUCCESS, "success");
       }
-    } catch (error)
+    } catch (e)
     {
       addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
+      console.error(e)
     }
   };
 
   // Afficher la discussion avec un utilisateur
-  const handleUserDiscussion = async (frd: any) => {
-    const res = await api.get(`/messages/private/${frd.sender.id}`, { withCredentials: true });
-    setPrivateMessage(res.data);
-    setReceiverId(frd.sender.id);
+  const handleUserDiscussion = async (receiverId: string) => {
+    const discussion = await api.get(`/messages/private/${receiverId}`, { withCredentials: true });
+    setPrivateMessage(discussion.data);
+    setReceiverId(receiverId);
     setNavbar("discussion");
   };
 
   // Envoi des messages privés
-  const handleSendPrivateMessage = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleSendPrivateMessage = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!userInfo) return;
     const userData = await api.post(
@@ -113,14 +114,18 @@ export default function DashboardPage() {
       { receiverId: receiverId, message: userMessage, name: userInfo.name },
       { withCredentials: true },
     );
+    
+    try {
+      // Ajout du message dynamique au sender
+      setPrivateMessage(prev => [...prev, userData.data]);
 
-    // Ajout du message dynamique au sender
-    setPrivateMessage((prev) => [...prev, userData.data as PrivateMessage]);
-
-    // Envoi du message au receiver avec le socket
-    socketSendUser(receiverId, "user_private_message", userData.data)
-    setUserMessage("");
-  };
+      // Envoi du message au receiver avec le socket
+      socketSendUser(receiverId, "user_private_message", userData.data)
+      setUserMessage("");
+    } catch (error) {
+        console.error("Erreur lors de l'envoi du message.", error);
+    }
+  }
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -171,7 +176,7 @@ export default function DashboardPage() {
     };
 
     fetcherServer();
-  }, []);
+  }, [router, setCountNotify, setFriend, url]);
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
@@ -210,24 +215,24 @@ export default function DashboardPage() {
         >
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
             <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-              <img
+              <Image
                 src="/logo.png"
-                className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-3"
                 width={48}
                 height={48}
+                className="rounded-2xl cursor-pointer mb-3"
                 alt="Logo"
               />
             </li>
             {
-              serverList.map((item: any, index: number) => (
+              (serverList ?? []).map((item: Server, index: number) => (
                 <li key={item.id} className={index === 0 ? "mt-3" : ""}>
                   <button onClick={() => router.push(`/server/${item.id}`)}>
-                    <img
+                    <Image
                       src="/logo.png"
-                      className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
                       width={48}
                       height={48}
-                      alt={item.name}
+                      className="rounded-2xl aspect-square cursor-pointer mb-3"
+                      alt="Logo"
                     />
                   </button>
                 </li>
@@ -258,11 +263,11 @@ export default function DashboardPage() {
                 Messages privés <Plus size="18" />
               </h2>
               <ul>
-                {friend
-                  .filter((item) => item.accept)
-                  .map((frd, index) => (
-                    <li key={index} onClick={() => handleUserDiscussion(frd)}>
-                      <User name={frd.sender.name} />
+                {(friend ?? [])
+                  .filter((item: Friend) => item.accept)
+                  .map((frd: Friend, index: number) => (
+                    <li key={index} onClick={() => handleUserDiscussion(frd.sender.id)}>
+                      <UserInfo name={frd.sender.name} />
                     </li>
                   ))}
               </ul>
@@ -312,7 +317,7 @@ export default function DashboardPage() {
             : navbar == "add" ?
               <>
                 <h1 className="font-medium text-3xl text-white mt-4">Ajouter</h1>
-                <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.</h2>
+                <h2 className="text-white text-xl">Tu peux ajouter des amis grâce à leurs noms d&apos;utilisateur Droxyde.</h2>
                 <form onSubmit={handleFriendRequest}>
                   <input
                     onChange={(e) => setIdentifier(e.target.value)}
@@ -322,9 +327,9 @@ export default function DashboardPage() {
                   />
                 </form>
                 <ul className="flex flex-col gap-4">
-                  {friend
-                    .filter((item) => !item.accept)
-                    .map((frd, index) => (
+                  {(friend ?? [])
+                    .filter((item: Friend) => !item.accept)
+                    .map((frd: Friend, index: number) => (
                       <li
                         key={index}
                         className="flex items-center gap-2 w-full hover:bg-[rgb(67,48,87)] rounded-lg p-1"
@@ -364,32 +369,50 @@ export default function DashboardPage() {
                     ))}
                 </ul>
               </>
-            : navbar == "discussion" &&
-              <>
-                <form
-                  onSubmit={(e: any) => handleSendPrivateMessage(e)}
-                  className="absolute bottom-[-4%] w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
-                >
-                  <input
-                    onChange={(e: any) => setUserMessage(e.target.value)}
-                    value={userMessage}
-                    className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
-                    placeholder="Envoyer un message dans #general"
-                  />
-                </form>
-                <ul>
-                  {privateMessage.sort((frd1: any, frd2: any) => (
-                    frd1.createdAt > frd2.createdAt
-                  )).map((frd: any, index: number) => (
-                    <li key={index}>
-                      <MessageList currentMessage={frd.message} date={frd.createdAt} name={frd.name} messageId={frd.id} />
-                    </li>
-                  ))}
-                </ul>
-              </>
-            }
-          </div >
-        </div >
+            : (
+              navbar == "discussion" && (
+                <>
+                  <div>
+                    <ul>
+                      {(privateMessage ?? [])
+                        .sort(
+                          (a: PrivateMessage, b: PrivateMessage) =>
+                            new Date(a.createdAt).getTime() -
+                            new Date(b.createdAt).getTime(),
+                        )
+                        .map((frd: PrivateMessage, index: number) => (
+                          <li key={index}>
+                            <MessageList
+                              currentMessage={frd.message}
+                              date={frd.createdAt}
+                              name={frd.name}
+                              messageId={frd.id}
+                              senderId={frd.senderId}
+                              roomId={frd.receiverId}
+                              isDM={true}
+                            />
+                          </li>
+                        ))}
+                    </ul>
+                  </div>
+                </>
+              )
+            )}
+          </div>
+          {navbar == "discussion" && (
+            <form
+              onSubmit={e => handleSendPrivateMessage(e)}
+              className="w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
+            >
+              <input
+                onChange={e => setUserMessage(e.target.value)}
+                value={userMessage}
+                className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
+                placeholder="Envoyer un message à user"
+              />
+            </form>
+          )}
+        </div>
 
         <div className="bg-[#45295b] w-86 h-full"></div>
       </div >

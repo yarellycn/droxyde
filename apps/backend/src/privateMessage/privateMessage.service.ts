@@ -2,12 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { v4 as uuidv4 } from 'uuid';
 import { AddPrivateMessageDTO } from './dto/add-privateMessage.dto';
-import { UpdatePrivateMessageRequeteDto } from './dto/update-privateMessage.dto';
 
 @Injectable()
 export class PrivateMessageService {
-
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   // Création d'un message privé
   async addPrivateMessage(senderId: string, body: AddPrivateMessageDTO) {
