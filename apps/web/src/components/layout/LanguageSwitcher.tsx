@@ -13,7 +13,8 @@ export default function LanguageSwitcher() {
 
   const handleChangeLocale = (nextLocale: SupportedLocale) => {
     if (nextLocale === locale) return;
-    router.replace(pathname, {locale: nextLocale});
+    document.cookie = `locale=${nextLocale}; path=/; max-age=31536000`;
+    router.replace(pathname);
   };
 
   return (
