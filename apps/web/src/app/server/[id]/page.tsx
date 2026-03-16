@@ -19,6 +19,9 @@ import User from "@/components/layout/User";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { tr } from "zod/locales";
+import { useTranslations } from "next-intl";
+
+
 
 
 interface ChatMessage {
@@ -45,6 +48,7 @@ export default function Server() {
   const router = useRouter();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const { addToast } = useToast();
+  const t = useTranslations("toastMessages");
 
 
   // Mets à jour le join/leave des room au changement de roomChannel
@@ -85,7 +89,7 @@ export default function Server() {
     });
     socketSendMessage({id: idChannel, flag: "channel_delete"}, roomServer)
     }catch (error) {
-      addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
+      addToast(t("channelDeleteError"), "error");
     }
   };
 
@@ -97,7 +101,7 @@ export default function Server() {
     const responseMessage = await axios.get<ChatMessage[]>(`http://localhost:3001/channels/${channelId}/messages`, { withCredentials: true });
     setMessage(responseMessage.data);
     }catch (error) {
-      addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
+      addToast(t("channelJoinError"), "error");
     }
   };
 
@@ -114,7 +118,7 @@ export default function Server() {
     socketSendMessage(messageContent, roomChannel);
     setData({message: ""})
   }catch (error) {
-    addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
+    addToast(t("messageSendError"), "error");
   }
 };
 
@@ -122,9 +126,9 @@ export default function Server() {
     const link = await axios.get(`http://localhost:3001/invite/${id}`, { withCredentials: true });
     try {
     await navigator.clipboard.writeText(link.data);
-    addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
+    addToast(t("inviteCopySuccess"), "success");
   } catch (error) {
-    addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
+    addToast(t("inviteCopyError"), "error");
   }
 };
 
@@ -156,7 +160,7 @@ export default function Server() {
         setChannelList(resChannel.data);
         setCurrentServer(foundServer || null);
       } catch (error) {
-        addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
+        addToast(t("serverLoadingError"), "error");
       }
     };
     fetcher();
@@ -206,17 +210,17 @@ export default function Server() {
           className="flex"
           options={[
             {
-              label: "Masquer les salons muets",
+              label: t("Label1"),
               onClick: () => alert("Option 1 cliquée"),
             },
-            { label: "Créer un salon", onClick: () => handleChannelConfig() },
+            { label: t("Label2"), onClick: () => handleChannelConfig() },
             {
-              label: "Créer une catégorie",
+              label: t("Label3"),
               onClick: () => alert("Option 3 cliquée"),
             },
             {
-              label: "Inviter sur le serveur",
-              onClick: () => alert("Option 3 cliquée"),
+              label: t("Label4"),
+              onClick: () => alert("Option 4 cliquée"),
             },
           ]}
         >
@@ -241,7 +245,7 @@ export default function Server() {
 
               <div className="border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
                 <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
-                  <CalendarClock size="20" /> Evénement
+                  <CalendarClock size="20" /> {t("Event1")}
                 </button>
               </div>
 
@@ -253,11 +257,11 @@ export default function Server() {
                         className="flex w-full"
                         options={[
                           {
-                            label: "Supprimer le salon",
+                            label: t("Label5"),
                             onClick: () => handleDeleteChannel(channel.id),
                           },
                           {
-                            label: "Modifier le salon",
+                            label: t("Label6"),
                             onClick: () => alert("Option 3 cliquée"),
                           }
                         ]}
