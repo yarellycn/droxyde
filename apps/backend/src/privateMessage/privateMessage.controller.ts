@@ -30,14 +30,20 @@ export class PrivateMessageController {
     @Body() body: UpdatePrivateMessageRequeteDto,
     @Param() params: UpdatePrivateMessageParamDto,
   ) {
-    this.privateMessageService.updatePrivateMessage(params.id, body.message);
+    const updatedMessage = await this.privateMessageService.updatePrivateMessage(
+    params.id,
+    body.message
+  );
+
+  // Return the updated message (so frontend has the correct id)
+  return updatedMessage;
   }
 
-  @Delete()
+  @Delete(":messageId")
   async deletePrivateMessage(
-    @Body() body: GetPrivateMessageDTO,
+    @Param() param: GetPrivateMessageDTO,
     @Req() req: Request
   ) {
-    await this.privateMessageService.deletePrivateMessage((req as any).user.id, body.messageId);
+    await this.privateMessageService.deletePrivateMessage(param.messageId);
   }
 }

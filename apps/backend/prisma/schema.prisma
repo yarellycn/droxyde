@@ -160,8 +160,8 @@ model Notified {
 
 model PrivateMessage {
   id           String   @id @default(cuid())
-  firstUserId  String
-  secondUserId String
+  senderId     String
+  receiverId   String
   message      String
   name         String
   createdAt    DateTime @default(now())
