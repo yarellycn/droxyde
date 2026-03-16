@@ -23,15 +23,13 @@ export const metadata: Metadata = {
 
 // RootLayout pour envelopper l'application avec les fournisseurs de contexte nécessaires (authentification, socket, toasts) et appliquer une police globale
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-   // Récupérer la locale à partir des cookies pour l'utiliser dans le composant LanguageSwitcher et pour charger les messages de traduction appropriés
-  const cookieStore = cookies();
-  const localeFromCookie = cookieStore.get("locale")?.value as AppLocale | undefined;
-  const locale: AppLocale = localeFromCookie ?? "fr";
+// Récupérer la locale à partir des cookies pour l'utiliser dans le NextIntlClientProvider et permettre la traduction de l'application en fonction de la langue sélectionnée par l'utilisateur
+  const locale: AppLocale = (await cookies()).get("locale")?.value as AppLocale || "en";
 
   return (
     <html lang="en" className={genos.className}>

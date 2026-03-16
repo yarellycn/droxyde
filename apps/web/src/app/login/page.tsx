@@ -1,4 +1,5 @@
 import LoginForm from "@/features/auth/LoginForm";
+const t = useTranslations("login");
 
 export default function LoginPage() {
   return (

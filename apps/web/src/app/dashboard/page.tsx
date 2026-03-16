@@ -37,7 +37,7 @@ export default function DashboardPage() {
   // Ecoute les notifications :
   // - friend_request notifie le receveur d'une demande d'ami et ajoute dynamiquement la demande
   // - friend_accept ajoute le receveur dans la liste d'ami du sender
-  
+
   useNotifySocket(userId, useCallback( async (msg: any) => {
     if(msg.flag === 'friend_request' || 'friend_accept') {
       if(msg.flag === "friend_request") {
@@ -252,7 +252,7 @@ const handleSendPrivateMessage = async (
         <div className="flex-1 bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] pb-2.5 pt-2.5 pr-6 pl-6">
           <div className="flex border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14 gap-4">
             <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
-              <Users size="22" /> Amis
+              <Users size="22" /> {t("friends")}
             </div>
             <button
               onClick={() => setNavbar("online")}
