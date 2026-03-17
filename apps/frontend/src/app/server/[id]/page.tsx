@@ -257,7 +257,7 @@ export default function ServerPage() {
               <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl p-2.5">
                 <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
                   <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
-                    Pré-MSC
+                  {currentServer?.name}
                   </button>
                   <UserRoundPlus
                     size="30"
@@ -336,7 +336,7 @@ export default function ServerPage() {
               <Users size={20} className="cursor-pointer" />
               <input
                 className="min-w-0 bg-[#2f1c3d] text-[rgb(224,224,224)] rounded-[10px] h-9 w-80 pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
-                placeholder="Recherche"
+                placeholder={t("Recherche")}
               />
             </div>
           </div>
@@ -365,8 +365,7 @@ export default function ServerPage() {
                 setData((prev) => ({ ...prev, message: e.target.value }))
               }
               className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
-              placeholder="Envoyer un message dans #general"
-            />
+              placeholder={`${t("Msg1")} # general`} />
           </form>
         </div >
 

@@ -79,15 +79,17 @@
     "inviteCopySuccess": "Lien d'invitation copié pour rejoindre l'équipage !",
     "inviteCopyError": "Impossible de récupérer le lien d'invitation. Dis lui qu'on est complet ce soir !",
 
-   
+    "Event1": "Evenement",
 
     "Label1": "Masquer les salons muets",
     "Label2": "Créer un salon", 
     "Label3": "Créer une catégorie", 
     "Label4": "Inviter sur le serveur",
     "Label5": "Supprimer le salon",
-    "Label6": "Modifier le salon"
-
+    "Label6": "Modifier le salon",
+    "Recherche": "Recherche",
+    "Msg1": "Envoyer un message dans",
+    "Kick": "Expulser"
   },
 
   "Dashboard": {
@@ -99,5 +101,25 @@
     "searchOrStart": "Recherche ou lance une conversation",
     "addaFriend": "Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord."
 
-  }
+  },
+
+  "actionServer": {
+      
+            "title": "Crée ton serveur",
+            "subtitle": "Donne un nom et une icône à ton serveur pour commencer à discuter avec tes amis. Tu pourras les modifier plus tard.",
+            "serverName": "Nom du serveur",
+            "serverNamePlaceholder": "Ex: Le serveur de ",
+            "createButton": "Créer",
+            "invitationButton": "Tu as déjà une invitation ?",
+            "joinServer": "Rejoindre un serveur",
+            "backButton": "Retour",
+            "join": "Rejoindre",
+            "subtitle2": "Saisis un lien d'invitation ci-dessous pour rejoindre un serveur existant.",
+            "inviteLink": "Lien d'invitation",
+            "inviteLinkPlaceholder": "Ex: ABC123",
+            "joinButton": "Rejoindre le serveur",
+            "createServer": "Tu n'as pas de code d'invitation ?",
+            "createServerButton": "Créer un serveur"
+        
+    } 
 }

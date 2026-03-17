@@ -87,7 +87,9 @@
     "Label3": "Create a category", 
     "Label4": "Invite to the server",
     "Label5": "Delete channel",
-    "Label6": "Edit the living room"
+    "Label6": "Edit the living room",
+    "Recherche": "Search",
+    "Msg1": "Send a message in"
   },
 
   "Dashboard": {
@@ -98,5 +100,23 @@
     "add": "Add",
     "searchOrStart": "Search or start a conversation",
     "addaFriend": "You can add friends using their Discord usernames."
-  }
+  },
+
+  "actionServer": {
+  "title": "Create your server",
+  "subtitle": "Give your server a name and an icon to start chatting with your friends. You can change them later.",
+  "serverName": "Server name",
+  "serverNamePlaceholder": "E.g.: The server of ",
+  "createButton": "Create",
+  "invitationButton": "Already have an invite?",
+  "joinServer": "Join a server",
+  "backButton": "Back",
+  "join": "Join",
+  "subtitle2": "Enter an invitation link below to join an existing server.",
+  "inviteLink": "Invitation link",
+  "inviteLinkPlaceholder": "E.g.: ABC123",
+  "joinButton": "Join server",
+  "createServer": "No invitation code?",
+  "createServerButton": "Create a server"
+}
 }
