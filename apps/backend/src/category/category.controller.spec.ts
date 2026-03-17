@@ -17,9 +17,11 @@ describe('CategoryController', () => {
   const mockCategoryService = {
     addCategory: jest.fn().mockResolvedValue(undefined),
     getAllCategories: jest.fn().mockResolvedValue(mockCategories),
-    getCategory: jest.fn().mockImplementation((id: string) =>
-      mockCategories.find(c => c.id === id) || null
-    ),
+    getCategory: jest
+      .fn()
+      .mockImplementation(
+        (id: string) => mockCategories.find((c) => c.id === id) || null,
+      ),
     updateCategory: jest.fn().mockResolvedValue(undefined),
     deleteCategory: jest.fn().mockResolvedValue(undefined),
   };
@@ -27,9 +29,7 @@ describe('CategoryController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [CategoryController],
-      providers: [
-        { provide: CategoryService, useValue: mockCategoryService },
-      ],
+      providers: [{ provide: CategoryService, useValue: mockCategoryService }],
     }).compile();
 
     controller = module.get<CategoryController>(CategoryController);

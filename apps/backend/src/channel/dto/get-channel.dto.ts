@@ -1,9 +1,9 @@
-import { IsString } from "class-validator";
+import { IsString } from 'class-validator';
 
 export class GetChannelResponseDto {
   id: string;
   name: string;
-  type: Boolean;
+  type: boolean;
   messages: {
     id: string;
     userId: string;

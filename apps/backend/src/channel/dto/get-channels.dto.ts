@@ -3,7 +3,7 @@ import { IsString } from 'class-validator';
 export class GetChannelsResponseDto {
   id: string;
   name: string;
-  type: Boolean;
+  type: boolean;
   messages: {
     id: string;
     userId: string;
@@ -19,5 +19,5 @@ export class GetChannelsParamDto {
 export class PostChannelsResponseDto {
   id: string;
   name: string;
-  type: Boolean;
+  type: boolean;
 }

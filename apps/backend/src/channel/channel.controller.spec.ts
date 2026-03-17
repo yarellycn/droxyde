@@ -17,9 +17,11 @@ describe('ChannelController', () => {
   const mockChannelService = {
     addChannel: jest.fn().mockResolvedValue(undefined),
     getAllChannel: jest.fn().mockResolvedValue(mockChannels),
-    getChannel: jest.fn().mockImplementation((id: string) =>
-      mockChannels.find(c => c.id === id) || null
-    ),
+    getChannel: jest
+      .fn()
+      .mockImplementation(
+        (id: string) => mockChannels.find((c) => c.id === id) || null,
+      ),
     updateChannel: jest.fn().mockResolvedValue(undefined),
     deleteChannel: jest.fn().mockResolvedValue(undefined),
   };
@@ -27,9 +29,7 @@ describe('ChannelController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [ChannelController],
-      providers: [
-        { provide: ChannelService, useValue: mockChannelService },
-      ],
+      providers: [{ provide: ChannelService, useValue: mockChannelService }],
     }).compile();
 
     controller = module.get<ChannelController>(ChannelController);

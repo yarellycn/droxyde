@@ -75,7 +75,7 @@ describe('ServerService', () => {
   });
 
   it('should delete a server', async () => {
-    await service.deleteServer({id: '1'});
+    await service.deleteServer({ id: '1' });
     expect(prisma.server.delete).toHaveBeenCalledWith({ where: { id: '1' } });
   });
 });

@@ -10,8 +10,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 @Injectable()
 export class CategoryService {
-
-  constructor(private prisma: PrismaService){}
+  constructor(private prisma: PrismaService) {}
 
   // Création d'une catégorie
   async addCategory(addCategoryDto: AddCategoryRequeteDto) {
@@ -25,7 +24,9 @@ export class CategoryService {
   }
 
   // Ajouter un channel existant à une catégorie
-  async addChannelToCategory(addChannelToCategoryDto: AddChannelToCategoryRequeteDto) {
+  async addChannelToCategory(
+    addChannelToCategoryDto: AddChannelToCategoryRequeteDto,
+  ) {
     return await this.prisma.category.update({
       where: {
         id: addChannelToCategoryDto.idCategory,
@@ -48,7 +49,7 @@ export class CategoryService {
           select: {
             id: true,
             name: true,
-            type: true
+            type: true,
           },
         },
       },
@@ -68,13 +69,13 @@ export class CategoryService {
           select: {
             id: true,
             name: true,
-            type: true
+            type: true,
           },
         },
       },
     });
 
-    if(category == null) return null;
+    if (category == null) return null;
 
     return category;
   }
@@ -83,7 +84,7 @@ export class CategoryService {
   async updateCategory(id: string, data: Partial<UpdateCategoryRequeteDto>) {
     await this.prisma.category.update({
       where: { id },
-        data,
+      data,
     });
   }
 

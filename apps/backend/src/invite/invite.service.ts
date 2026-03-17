@@ -4,8 +4,7 @@ import { PrismaService } from '../prisma/prisma.service';
 
 @Injectable()
 export class InviteLinkService {
-
-  constructor(private prisma: PrismaService){}
+  constructor(private prisma: PrismaService) {}
 
   // Creer un nouveau token lié à un serveur puis retourne le token qui est automatiquement
   // copié dans le presse-papier de l'utilisateur. Si le serveur est déjà lié à un token, alors
@@ -18,11 +17,11 @@ export class InviteLinkService {
       where: { link },
       select: {
         token: true,
-      }
-    })
-    
+      },
+    });
+
     // Creer un nouveau token si il n'existe pas
-    if(existLink == null) {
+    if (existLink == null) {
       existLink = await this.prisma.inviteLink.create({
         data: {
           token: randomBytes(4).toString('hex'),
@@ -30,8 +29,8 @@ export class InviteLinkService {
         },
         select: {
           token: true,
-        }
-      })
+        },
+      });
     }
 
     // Retourne un lien personnalisé avec le token
@@ -41,12 +40,12 @@ export class InviteLinkService {
   // Retourne le lien associé au token
   async findServer(token: string) {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
-    const wrapToken = token.replace(`${frontendUrl}/invite/`, "");
+    const wrapToken = token.replace(`${frontendUrl}/invite/`, '');
     return await this.prisma.inviteLink.findUnique({
       where: { token: wrapToken },
       select: {
         link: true,
-      }
-    })
+      },
+    });
   }
 }

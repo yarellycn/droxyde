@@ -1,18 +1,23 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateChannelRequeteDto } from './dto/update-channel.dto';
-import { GetChannelsResponseDto, PostChannelsResponseDto } from './dto/get-channels.dto';
+import {
+  GetChannelsResponseDto,
+  PostChannelsResponseDto,
+} from './dto/get-channels.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { AddChannelBodyDto } from './dto/add-channel.dto';
 import { GetChannelResponseDto } from './dto/get-channel.dto';
 
 @Injectable()
 export class ChannelService {
-
-  constructor(private prisma: PrismaService){}
+  constructor(private prisma: PrismaService) {}
 
   // Création d'un channel
-  async addChannel(serverId: string, body: AddChannelBodyDto): Promise<PostChannelsResponseDto> {
+  async addChannel(
+    serverId: string,
+    body: AddChannelBodyDto,
+  ): Promise<PostChannelsResponseDto> {
     return await this.prisma.channel.create({
       data: {
         id: uuidv4(),
@@ -20,13 +25,13 @@ export class ChannelService {
         type: body.type,
         server: {
           connect: { id: serverId },
-        }
+        },
       },
       select: {
         id: true,
         name: true,
         type: true,
-      }
+      },
     });
   }
 
@@ -42,7 +47,7 @@ export class ChannelService {
           select: {
             id: true,
             userId: true,
-            message: true
+            message: true,
           },
         },
       },
@@ -61,13 +66,13 @@ export class ChannelService {
           select: {
             id: true,
             userId: true,
-            message: true
+            message: true,
           },
         },
       },
     });
 
-    if(channel == null) return null;
+    if (channel == null) return null;
 
     return channel;
   }
@@ -76,7 +81,7 @@ export class ChannelService {
   async updateChannel(id: string, data: Partial<UpdateChannelRequeteDto>) {
     await this.prisma.channel.update({
       where: { id },
-        data,
+      data,
     });
   }
 
