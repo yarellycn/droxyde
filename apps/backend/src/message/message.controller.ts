@@ -1,6 +1,17 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Req,
+} from '@nestjs/common';
 import { AddMessageBodyDto, AddMessageParamDto } from './dto/add-message.dto';
-import { GetMessagesParamDto, GetMessagesResponseDto } from './dto/get-messages.dto';
+import {
+  GetMessagesParamDto,
+  GetMessagesResponseDto,
+} from './dto/get-messages.dto';
 import { DeleteMessageParamDto } from './dto/delete-message.dto';
 import { MessageService } from './message.service';
 
@@ -10,9 +21,9 @@ import { MessageService } from './message.service';
 export class MessageController {
   constructor(private readonly messageService: MessageService) {}
 
-  @Delete(":id")
+  @Delete(':id')
   async deleteMessage(@Param() params: DeleteMessageParamDto) {
-    this.messageService.deleteMessage(params.id);
+    await this.messageService.deleteMessage(params.id);
   }
 }
 
@@ -22,15 +33,21 @@ export class MessageChannelsController {
 
   @Post(':id/messages')
   async addMessage(
-    @Body() body: AddMessageBodyDto, 
+    @Body() body: AddMessageBodyDto,
     @Param() params: AddMessageParamDto,
-    @Req() req: Request    
+    @Req() req: Request,
   ) {
-    return this.messageService.addMessage(params.id, (req as any).user.id, body);
+    return this.messageService.addMessage(
+      params.id,
+      (req as any).user.id,
+      body,
+    );
   }
-  
+
   @Get(':id/messages')
-  async getAllMessages(@Param() params: GetMessagesParamDto): Promise<GetMessagesResponseDto[]> {
+  async getAllMessages(
+    @Param() params: GetMessagesParamDto,
+  ): Promise<GetMessagesResponseDto[]> {
     return this.messageService.getAllMessages(params.id);
   }
 }

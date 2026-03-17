@@ -6,8 +6,7 @@ import { AddMessageBodyDto } from './dto/add-message.dto';
 
 @Injectable()
 export class MessageService {
-
-  constructor(private prisma: PrismaService){}
+  constructor(private prisma: PrismaService) {}
 
   // Création d'un message
   async addMessage(channelId: string, userId: string, body: AddMessageBodyDto) {
@@ -29,7 +28,7 @@ export class MessageService {
         id: true,
         userId: true,
         message: true,
-        createdAt: true
+        createdAt: true,
       },
     });
   }
