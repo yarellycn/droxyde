@@ -92,7 +92,10 @@
     "Msg1": "Send a message in",
 
     "serverProfile": "Server profile",
-    "serverName": "Server name"
+    "serverName": "Server name",
+    "editButton": "Edit server profile",
+    "registerModif":"Save changes",
+    "backButton": "Back"
 
   },
 
