@@ -10,30 +10,32 @@ describe('MessageController', () => {
   let service: MessageService;
 
   const mockMessages = [
-    { 
-      id: '1', 
+    {
+      id: '1',
       name: 'Message 1',
-      message: 'Hello World', 
+      message: 'Hello World',
       idUser: 'user1',
       idChannel: 'channel1',
-      createdAt: new Date() 
+      createdAt: new Date(),
     },
-    { 
-      id: '2', 
+    {
+      id: '2',
       name: 'Message 2',
-      message: 'Test message', 
+      message: 'Test message',
       idUser: 'user2',
       idChannel: 'channel1',
-      createdAt: new Date() 
+      createdAt: new Date(),
     },
   ];
 
   const mockMessageService = {
     addMessage: jest.fn().mockResolvedValue(undefined),
     getAllMessages: jest.fn().mockResolvedValue(mockMessages),
-    getMessage: jest.fn().mockImplementation((id: string) =>
-      mockMessages.find(m => m.id === id) || null
-    ),
+    getMessage: jest
+      .fn()
+      .mockImplementation(
+        (id: string) => mockMessages.find((m) => m.id === id) || null,
+      ),
     updateMessage: jest.fn().mockResolvedValue(undefined),
     deleteMessage: jest.fn().mockResolvedValue(undefined),
   };
@@ -41,9 +43,7 @@ describe('MessageController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [MessageController],
-      providers: [
-        { provide: MessageService, useValue: mockMessageService },
-      ],
+      providers: [{ provide: MessageService, useValue: mockMessageService }],
     }).compile();
 
     controller = module.get<MessageController>(MessageController);

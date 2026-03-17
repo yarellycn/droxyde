@@ -5,7 +5,6 @@ export class AddMessageBodyDto {
   readonly message: string;
 }
 
-
 export class AddMessageParamDto {
   @IsString()
   readonly id: string;

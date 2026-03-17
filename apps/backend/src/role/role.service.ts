@@ -4,19 +4,22 @@ import { PrismaService } from 'src/prisma/prisma.service';
 
 @Injectable()
 export class RoleService {
-
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   // Assigner un role à un utilisateur
-  async assignRole(serverId: string, userId: string, name: string, role: string) {
+  async assignRole(
+    serverId: string,
+    userId: string,
+    name: string,
+    role: string,
+  ) {
     const roleExist = await this.prisma.role.findFirst({
       where: {
         idServer: serverId,
         name: name,
-        role: role
-
-      }
-    })
+        role: role,
+      },
+    });
 
     if (roleExist) return;
 
@@ -29,8 +32,8 @@ export class RoleService {
         userId: userId,
       },
       select: {
-        id: true
-      }
+        id: true,
+      },
     });
   }
 
@@ -38,11 +41,11 @@ export class RoleService {
     return await this.prisma.role.findMany({
       where: {
         idServer: serverId,
-        userId: userId
+        userId: userId,
       },
       select: {
         role: true,
-      }
+      },
     });
   }
 
@@ -74,36 +77,40 @@ export class RoleService {
         name: true,
         idServer: true,
         userId: true,
-      }
+      },
     });
 
     // acc est le dictionnaire
     // item est une variable qui récupère par itération les éléments de contenus dans "role"
-    const dict = roles.reduce((acc, item) => {
+    const dict = roles.reduce(
+      (acc, item) => {
+        // Si le rôle n'existe pas dans le disctionnaire alors le creer
+        if (!acc[item.role]) {
+          acc[item.role] = [];
+        }
 
-      // Si le rôle n'existe pas dans le disctionnaire alors le creer
-      if (!acc[item.role])
-      {
-        acc[item.role] = [];
-      }
+        // Push les informations associés au role dans le catégorie item.role
+        acc[item.role].push({
+          name: item.name,
+          userId: item.userId,
+          serverId: item.idServer,
+        });
 
-      // Push les informations associés au role dans le catégorie item.role
-      acc[item.role].push({
-        name: item.name,
-        userId: item.userId,
-        serverId: item.idServer,
-      });
+        return acc;
 
-      return acc;
-
-      // Permet de mettre "{}" en valeur de départ du "acc" le Record permet de typer l'objet de cette manière :
-      // {
-      //   [role: string]: {
-      //     name: string
-      //     serverId: string
-      //   }[]
-      // }
-    }, {} as Record<string, { name: string; userId: string, serverId: string }[]>);
+        // Permet de mettre "{}" en valeur de départ du "acc" le Record permet de typer l'objet de cette manière :
+        // {
+        //   [role: string]: {
+        //     name: string
+        //     serverId: string
+        //   }[]
+        // }
+      },
+      {} as Record<
+        string,
+        { name: string; userId: string; serverId: string }[]
+      >,
+    );
 
     return dict;
   }
@@ -111,7 +118,7 @@ export class RoleService {
   // Supprimer le role d'un utilisateur d'un serveur
   async deleteRole(id: string) {
     return await this.prisma.role.delete({
-      where: { id }
+      where: { id },
     });
   }
 
@@ -121,7 +128,7 @@ export class RoleService {
       where: {
         idServer: serverId,
         userId: userId,
-      }
+      },
     });
   }
 }

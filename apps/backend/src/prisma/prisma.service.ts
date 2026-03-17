@@ -11,4 +11,4 @@ export class PrismaService extends PrismaClient {
     const adapter = new PrismaPg({ connectionString });
     super({ adapter });
   }
-} 
+}
