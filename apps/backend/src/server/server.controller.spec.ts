@@ -2,7 +2,6 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { ServerService } from './server.service';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateServerRequeteDto } from './dto/update-server.dto';
-import { DeleteChannelRequeteDto } from 'src/channel/dto/delete-channel.dto';
 
 describe('ServerService', () => {
   let service: ServerService;
@@ -16,9 +15,11 @@ describe('ServerService', () => {
   const mockPrisma = {
     server: {
       findMany: jest.fn().mockResolvedValue(mockServers),
-      findUnique: jest.fn().mockImplementation(({ where: { id } }) =>
-        mockServers.find(s => s.id === id) || null
-      ),
+      findUnique: jest
+        .fn()
+        .mockImplementation(
+          ({ where: { id } }) => mockServers.find((s) => s.id === id) || null,
+        ),
       update: jest.fn().mockResolvedValue(undefined),
       delete: jest.fn().mockResolvedValue(undefined),
     },
@@ -39,7 +40,11 @@ describe('ServerService', () => {
   it('should return all servers', async () => {
     const result = await service.getAllServer();
     expect(result).toEqual(
-      mockServers.map(s => ({ id: s.id, name: s.name, createdAt: s.createdAt }))
+      mockServers.map((s) => ({
+        id: s.id,
+        name: s.name,
+        createdAt: s.createdAt,
+      })),
     );
     expect(prisma.server.findMany).toHaveBeenCalled();
   });

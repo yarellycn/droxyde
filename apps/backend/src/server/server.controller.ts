@@ -1,10 +1,22 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+  Req,
+} from '@nestjs/common';
 import { ServerService } from './server.service';
 import { GetServersResponseDto } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
-import { UpdateServerParamDto, UpdateServerRequeteDto } from './dto/update-server.dto';
+import {
+  UpdateServerParamDto,
+  UpdateServerRequeteDto,
+} from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { GetServerForUser, PostServerForUser } from './dto/get-ServerForUser2.dto';
+import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
@@ -19,7 +31,9 @@ export class ServerController {
   constructor(private readonly serverService: ServerService) { }
 
   @Get(':id')
-  async getServer(@Param() params: GetServerResponseDto): Promise<GetServerResponseDto | null> {
+  async getServer(
+    @Param() params: GetServerResponseDto,
+  ): Promise<GetServerResponseDto | null> {
     return await this.serverService.getServer(params);
   }
 }
@@ -30,7 +44,7 @@ export class ServersController {
     private readonly serverService: ServerService,
     private readonly roleService: RoleService,
     private readonly userService: UserService,
-  ) { }
+  ) {}
 
   @Post()
   async addServer(
@@ -43,8 +57,16 @@ export class ServersController {
 
     if (user == null) return;
 
-    this.roleService.assignRole(server.id, (req as any).user.id, user.name, "Admin");
-    return await this.serverService.addUserToServer(addUserDto.serverId, (req as any).user.id);
+    await this.roleService.assignRole(
+      server.id,
+      (req as any).user.id,
+      user.name,
+      'Admin',
+    );
+    return await this.serverService.addUserToServer(
+      addUserDto.serverId,
+      (req as any).user.id,
+    );
   }
 
   @Get()
@@ -79,8 +101,16 @@ export class ServersController {
 
     if (user == null) return;
 
-    await this.roleService.assignRole(params.serverId, (req as any).user.id, user.name, "Membre");
-    await this.serverService.addUserToServer(params.serverId, (req as any).user.id);
+    await this.roleService.assignRole(
+      params.serverId,
+      (req as any).user.id,
+      user.name,
+      'Membre',
+    );
+    await this.serverService.addUserToServer(
+      params.serverId,
+      (req as any).user.id,
+    );
   }
 
   @Post(':id/leave')
@@ -89,11 +119,16 @@ export class ServersController {
     @Req() req: Request,
   ) {
     await this.roleService.deleteAllRoles(params.id, (req as any).user.id);
-    await this.serverService.removeUserFromServer(params.id, (req as any).user.id);
+    await this.serverService.removeUserFromServer(
+      params.id,
+      (req as any).user.id,
+    );
   }
 
   @Get(':id')
-  async getUsersToServer(@Param() params: GetUsersToServerResponseDto): Promise<GetUsersToServerResponseDto | null> {
+  async getUsersToServer(
+    @Param() params: GetUsersToServerResponseDto,
+  ): Promise<GetUsersToServerResponseDto | null> {
     return await this.serverService.getUsersToServer(params.id);
   }
 }
