@@ -71,7 +71,7 @@
 
     "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
     "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
-    "identifierFieldRequired": "Oops! Add a username or an email.",
+    "identifierFieldRequired": "No changes made. Random username proposal Xx_Sasuke_xX",
 
     "usernameFieldRequired": "A username is required. Enter your username or email to continue!",
     "emailFieldRequired": "An email address is required. Enter your email to continue!",
@@ -92,10 +92,8 @@
     "Msg1": "Send a message in",
 
     "serverProfile": "Server profile",
-    "serverName": "Server name",
-    "editButton": "Edit server profile",
-    "registerModif":"Save changes",
-    "backButton": "Back"
+    "serverName": "Server name"
+
   },
 
   "Dashboard": {
@@ -149,9 +147,20 @@
         "invitePeople": "Invite people",
         "leaveServer": "Leave server",
         "deleteServer": "Delete server"
+    },
+
+    "userProfile": {
+        "title": "My profile",
+        "userName": "Username",
+        "email": "Email address",
+        "editButton": "Edit my profile",
+        "logoutButton": "Log out",
+        "editButton2": "Edit your profile",
+        "registerModif":"Save changes",
+        "backButton": "Back",
+        "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
+        "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
+        "identifierFieldRequired": "No changes made. Random username proposal Xx_Sasuke_xX"
+
     }
-
-    
-    
-
 }

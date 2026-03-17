@@ -70,7 +70,7 @@
 
     "userUpdateSuccess": "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
     "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
-    "identifierFieldRequired": "Oups ! Ajoute un nom d'utilisateur ou un email.",
+    "identifierFieldRequired": "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Sasuke_xX",
 
     "usernameFieldRequired": "Un identifiant est requis. Entre ton nom d'utilisateur ou ton adresse email pour continuer !",
     "emailFieldRequired": "Une adresse email est requise. Entre ton adresse email pour continuer !",
@@ -149,6 +149,21 @@
         "invitePeople": "Inviter des personnes",
         "leaveServer": "Quitter le serveur",
         "deleteServer": "Supprimer le serveur"
+    },
+
+    "userProfile": {
+        "title": "Mon profil",
+        "userName": "Nom d'utilisateur",
+        "email": "Adresse email",
+        "editButton2": "Modifier mon profil",
+        "logoutButton": "Se déconnecter",
+        "editButton": "Edit user profile",
+        "registerModif":"Save changes",
+        "backButton": "Retour",
+        "userUpdateSuccess":  "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
+        "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
+        "identifierFieldRequired": "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Sasuke_xX"
+
     }
 
 

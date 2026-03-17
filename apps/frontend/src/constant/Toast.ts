@@ -35,7 +35,7 @@ export const TOAST_MESSAGES = {
     USER_UPDATE_ERROR:
     "Impossible de mettre à jour ton profil pour le moment. Trop de monde à la boutique d'arme !",
     USER_FIELDS_REQUIRED:
-    "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Killer64_xX  ",
+    "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Killer64_xX",
     LOGOUT_SUCCESS:
     "TU NOUS QUITTE DEJA !!",
     SERVER_LOAD_ERROR:
