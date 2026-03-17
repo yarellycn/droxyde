@@ -118,5 +118,19 @@
   "joinButton": "Join server",
   "createServer": "No invitation code?",
   "createServerButton": "Create a server"
-}
+ },
+        "configChannel": {
+        "createChannel": "Create a channel",
+        "channelType": "Channel type",
+        "textChannel": "Text channel",
+        "textChannelDescription": "Sharing images, GIFs, emojis, opinions, and jokes.",
+        "voiceChannel": "Voice channel",
+        "voiceChannelDescription": "Join your friends for voice, video, and screen sharing.",
+        "channelName": "Channel name",
+        "createButton": "Create channel",
+        "Canceled": "Cancel",
+        "createButton1": "Create channel"
+      
+    }
+
 }

@@ -120,6 +120,18 @@
             "joinButton": "Rejoindre le serveur",
             "createServer": "Tu n'as pas de code d'invitation ?",
             "createServerButton": "Créer un serveur"
-        
-    } 
-}
+    },
+        "configChannel": {
+        "createChannel": "Créer un salon",
+        "channelType": "Type de salon",
+        "textChannel": "Salon textuel",
+        "textChannelDescription": "Partage des images, des GIF, des émojis, des opinions et des blagues.",
+        "voiceChannel": "Salon vocal",
+        "voiceChannelDescription": "Rejoins tes amis en vocal, en vidéo et avec le partage d'écran.",
+        "channelName": "Nom du salon",
+        "createButton": "Créer le salon",
+        "Canceled": "Annuler",
+        "createButton1": "Créer le salon"
+    }
+
+  }
