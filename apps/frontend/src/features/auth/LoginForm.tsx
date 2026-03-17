@@ -10,11 +10,13 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, LoginValues } from "./schemas";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
+import {useTranslations} from "next-intl";
 
 const LoginForm = () => {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const t = useTranslations("loginForm");
 
   const {
     register,
@@ -50,7 +52,7 @@ const LoginForm = () => {
         });
 
     if (error) {
-      setServerError(error.message || "Une erreur est survenue lors de la connexion");
+      setServerError(error.message || t("error"));
       return;
     }
 
@@ -65,16 +67,16 @@ const LoginForm = () => {
       className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)"
     >
       <Input
-        label="Nom d'utilisateur / adresse email"
-        placeholder="Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com"
+        label={t("identifier")}
+        placeholder={t("identifierPlaceholder")}
         error={errors.identifier?.message}
         {...register("identifier")}
       />
       
       <Input
-        label="Mot de passe"
+        label={t("password")}
         type={showPassword ? "text" : "password"}
-        placeholder="8 caractères minimum"
+        placeholder={t("passwordPlaceholder")}
         error={errors.password?.message}
         rightElement={
           <button
@@ -93,13 +95,13 @@ const LoginForm = () => {
       )}
 
       <Button type="submit" loading={isSubmitting}>
-        Se connecter
+        {t("login")}
       </Button>
       
       <p className="flex gap-1.5 text-lg">
-        Pas encore de compte ?
+       {t("loginSubtitle")}
         <Link href="/register" className="font-semibold underline">
-          S&apos;inscrire
+          {t("login")}
         </Link>
       </p>
     </form>

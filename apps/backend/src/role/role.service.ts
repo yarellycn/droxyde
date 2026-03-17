@@ -13,6 +13,8 @@ export class RoleService {
       where: {
         idServer: serverId,
         name: name,
+        role: role
+
       }
     })
 

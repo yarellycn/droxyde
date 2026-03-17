@@ -11,6 +11,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpValues } from "./schemas";
 import { Eye, EyeOff } from "lucide-react";
+import {useFormatter, useTranslations} from "next-intl";
 
 const getIdentifier = () => {
   const random = Math.floor(Math.random() * 10000);
@@ -19,8 +20,11 @@ const getIdentifier = () => {
 
 const SignUpForm = () => {
   const router = useRouter();
+  const format = useFormatter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
+  const t = useTranslations("registerForm");
+  const wordLists: string[] = t("scoreWords").split(',');
 
   const {
     register,
@@ -51,7 +55,7 @@ const SignUpForm = () => {
     });
 
     if (error) {
-      setServerError(error.message || "Erreur lors de l'inscription");
+      setServerError(error.message || t("error"));
       return;
     }
 
@@ -66,25 +70,25 @@ const SignUpForm = () => {
       className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)"
     >
       <Input
-        label="Nom d'utilisateur"
+        label={t("username")}
         placeholder="Ex: SkyGamer, Lina_Art, Max42"
         error={errors.username?.message}
         {...register("username")}
       />
 
       <Input
-        label="Adresse email"
+        label={t("email")}
         type="email"
-        placeholder="exemple@email.com"
+        placeholder={t("emailPlaceholder")}
         error={errors.email?.message}
         {...register("email")}
       />
 
       <div className="w-full flex flex-col gap-1">
         <Input
-          label="Mot de passe"
+          label={t("password")}
           type={showPassword ? "text" : "password"}
-          placeholder="8 caractères minimum"
+          placeholder={t("passwordPlaceholder")}
           error={errors.password?.message}
           rightElement={
             <button
@@ -101,16 +105,16 @@ const SignUpForm = () => {
           <PasswordStrengthBar
             password={password}
             minLength={8}
-            scoreWords={["Très faible", "Faible", "Moyen", "Fort", "Très fort"]}
-            shortScoreWord="Mot de passe bidon..."
+            scoreWords={wordLists}
+            shortScoreWord={t("shortScoreWord")}
           />
         </div>
       </div>
 
       <Input
-        label="Confirmer mot de passe"
+        label={t("confirmPassword")}
         type="password"
-        placeholder="Rentre à nouveau ton mot de passe"
+        placeholder={t("confirmPasswordPlaceholder")}       
         error={errors.passwordConfirm?.message}
         {...register("passwordConfirm")}
       />
@@ -120,13 +124,13 @@ const SignUpForm = () => {
       )}
 
       <Button type="submit" loading={isSubmitting}>
-        S&apos;inscrire
+        {t("submit")}
       </Button>
 
       <p className="text-lg">
-        Vous avez déjà un compte ?{" "}
+       {t("registerSubtitle")}{" "}
         <Link href="/login" className="font-semibold hover:underline">
-          Se connecter
+          {t("register")}
         </Link>
       </p>
     </form>

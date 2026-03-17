@@ -20,6 +20,10 @@ import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
 import { useServer } from "@/hooks/useServerSocket";
 import { useUser } from "@/hooks/useUserSocket";
+import { useTranslations } from "next-intl";
+
+
+
 
 interface ChatMessage {
   message: string;
@@ -47,6 +51,7 @@ export default function Server() {
   const pathname = usePathname();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const { addToast } = useToast();
+  const t = useTranslations("toastMessages");
 
   const handleChannelConfig = () => { setShowChannelConfig(!showChannelConfig); };
   const handleShowInvite = (state: string) => setInvite(state);
@@ -70,7 +75,7 @@ export default function Server() {
       socketSendUser(roomServer, "room_server_channel_delete", { id: idChannel })
     } catch (error)
     {
-      addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
+      addToast(t("channelDeleteError"), "error");
     }
   };
 
@@ -84,7 +89,7 @@ export default function Server() {
       setMessage(responseMessage.data);
     } catch (error)
     {
-      addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
+      addToast(t("channelJoinError"), "error");
     }
   };
 
@@ -104,7 +109,7 @@ export default function Server() {
       setData({ message: "" })
     } catch (error)
     {
-      addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
+      addToast(t("messageSendError"), "error");
     }
   };
 
@@ -114,10 +119,10 @@ export default function Server() {
     try
     {
       await navigator.clipboard.writeText(link.data);
-      addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
+      addToast(t("inviteCopySuccess"), "success");
     } catch (error)
     {
-      addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
+      addToast(t("inviteCopyError"), "error");
     }
   };
 
@@ -173,7 +178,7 @@ export default function Server() {
 
       } catch (error)
       {
-        addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
+        addToast(t("serverLoadingError"), "error");
       }
     };
     fetcher();
@@ -186,7 +191,7 @@ export default function Server() {
           serverName={currentServer?.name}
           onOpenProfile={() => setShowServerProfile(true)}
           inviteLink={handleCopieInviteLink}
-        />
+          />
       </div>
       <div className="flex w-full flex-1">
         <div className="relative flex h-full">
@@ -220,21 +225,20 @@ export default function Server() {
               </div>
             </li>
           </ul >
-
           <ContextMenu
             className="flex"
             options={[
               {
-                label: "Masquer les salons muets",
+                label: t("Label1"),
                 onClick: () => alert("Option 1 cliquée"),
               },
-              { label: "Créer un salon", onClick: () => handleChannelConfig() },
+              { label: t("Label2"), onClick: () => handleChannelConfig() },
               {
-                label: "Créer une catégorie",
-                onClick: () => alert("Option 3 cliquée"),
+                label: t("Label3"),
+                onClick: () => alert("Option 2 cliquée"),
               },
               {
-                label: "Inviter sur le serveur",
+                label: t("Label4"),
                 onClick: () => alert("Option 3 cliquée"),
               },
             ]}
@@ -260,7 +264,7 @@ export default function Server() {
 
                 <div className="border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
                   <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
-                    <CalendarClock size="20" /> Evénement
+                    <CalendarClock size="20" /> {t("Event1")}
                   </button>
                 </div>
 
@@ -272,11 +276,11 @@ export default function Server() {
                         className="flex w-full"
                         options={[
                           {
-                            label: "Supprimer le salon",
+                            label: t("Label5"),
                             onClick: () => handleDeleteChannel(channel.id),
                           },
                           {
-                            label: "Modifier le salon",
+                            label: t("Label6"),
                             onClick: () => alert("Option 3 cliquée"),
                           }
                         ]}

@@ -1,0 +1,102 @@
+{
+  "login": {
+    "title": "Login",
+    "subtitle": "Log in to meet your community again."
+  },
+
+  "loginForm": {
+    "identifier": "Username / email address",
+    "identifierPlaceholder": "Ex: SkyGamer, Lina_Art, Max42, example@mail.com",
+    "password": "Password",
+    "passwordPlaceholder": "Enter your password.",
+    "submit": "Log in",
+    "loginSubtitle": "No account yet?",
+    "login": "Log in",
+    "error": "An error occurred while logging in. Check your info and try again."
+  },
+
+  "register": {
+    "title": "Come and chat",
+    "subtitle": "Join our community by creating an account."
+    
+  },
+
+  "registerForm": {
+    "username": "Username",
+    "email": "Email address",
+    "emailPlaceholder": "example@email.com",
+    "password": "Password",
+    "passwordPlaceholder": "Minimum 8 characters.",
+    "scoreWords": "Very weak,Weak,Medium,Strong,Very strong",
+    "shortScoreWord": "Trash password...",
+    "confirmPassword": "Confirm password",
+    "confirmPasswordPlaceholder": "Enter your password again.",
+    "submit": "Sign up",
+    "registerSubtitle": "Already have an account?",
+    "register": "Log in",
+    "error": "An error occurred while signing up. Please check your information and try again."
+  },
+
+  "toastMessages": {
+    "sessionExpired": "Session expired. Recharge your ki! Or the page...",
+    "unauthorized": "Unauthorized action. You don't have the required permissions to do that. You shall not pass!",
+
+    "serverLoadingError": "An error occurred while loading servers. Reload the page to try again! Or call the waiters?",
+    "serverCreationSuccess": "Server created successfully! The adventure of the king of streamers begins!",
+    "serverCreationError": "An error occurred while creating the server. Super Saiyan transformation required!",
+    "serverUpdateSuccess": "Server updated successfully! The server gains +1000 Aura!",
+    "serverUpdateError": "An error occurred while updating the server. Did your friend kick you?",
+    "serverDeleteSuccess": "Server deleted successfully! One less server for the trolls!",
+    "serverDeleteError": "An error occurred while deleting the server.",
+    "serverJoinSuccess": "Successfully joined the server! Welcome to the squad!",
+    "serverJoinError": "An error occurred while trying to join the server. Check the invite code and try again!",
+
+    "channelLoadingError": "An error occurred while loading channels. The rooms are dead tonight... Awooo!",
+    "channelCreationSuccess": "Channel created successfully! Time for GIFs and memes!",
+    "channelCreationError": "An error occurred while creating the channel. Super Saiyan transformation required!",
+    "channelUpdateSuccess": "Channel updated successfully! The channel gains +1000 Aura!",
+    "channelUpdateError": "An error occurred while updating the channel. Everyone wants to be king of the streamers!",
+    "channelDeleteSuccess": "Channel deleted successfully! One less channel for the trolls!",
+    "channelDeleteError": "An error occurred while deleting the channel.",
+    "channelJoinSuccess": "Successfully joined the channel! Let the chat begin!",
+    "channelJoinError": "An error occurred while trying to join the channel. Minimum age required to enter this room: 9000 years!",
+
+    "friendRequestSuccess": "Friend request sent successfully! A new crewmate is on the horizon!",
+    "friendRequestError": "No user found with that identifier. Check the info and try again!",
+    "friendRequestAccepted": "Friend request accepted! A new ally joins your crew.",
+    "friendRequestDeclined": "Friend request declined. Must be a spy!",
+
+    "messageSendSuccess": "Message sent successfully! Let the chat begin!",
+    "messageSendError": "An error occurred while sending the message.",
+
+    "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
+    "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
+    "identifierFieldRequired": "Oops! Add a username or an email.",
+
+    "usernameFieldRequired": "A username is required. Enter your username or email to continue!",
+    "emailFieldRequired": "An email address is required. Enter your email to continue!",
+    "passwordFieldRequired": "A password is required. Enter your password to continue!",
+    "logoutSuccess": "Logged out successfully! See you soon for new adventures!",
+    "inviteCopySuccess": "Invite link copied to clipboard! Time to share the fun!",
+    "inviteCopyError": "Failed to copy the invite link. Please try copying it manually.",
+
+    "Event1": "Event ",
+
+    "Label1": "Hide silent rooms",
+    "Label2": "Create a living room", 
+    "Label3": "Create a category", 
+    "Label4": "Invite to the server",
+    "Label5": "Delete channel",
+    "Label6": "Edit the living room"
+  },
+
+  "Dashboard": {
+    "header": "Private messages",
+    "friends": "Friends",
+    "online": "Online",
+    "all": "All",
+    "add": "Add",
+    "searchOrStart": "Search or start a conversation",
+    "addaFriend": "You can add friends using their Discord usernames."
+  }
+}
