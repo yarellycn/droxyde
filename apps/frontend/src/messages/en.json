@@ -135,6 +135,14 @@
         "messageList": {
         "modifyMessage": "Modify message",
         "deleteMessage": "Delete message"
+    },
+      "serverMenu": {
+        "serverSettings": "Server settings",
+        "manageChannels": "Manage channels",
+        "manageMembers": "Manage members",
+        "invitePeople": "Invite people",
+        "leaveServer": "Leave server",
+        "deleteServer": "Delete server"
     }
 
 }

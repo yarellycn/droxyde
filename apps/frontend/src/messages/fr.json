@@ -136,6 +136,14 @@
         "messageList": {
         "modifyMessage": "Modifier le message",
         "deleteMessage": "Supprimer le message"
+    },
+      "serverMenu": {
+        "serverSettings": "Paramètres du serveur",
+        "manageChannels": "Gérer les salons",
+        "manageMembers": "Gérer les membres",
+        "invitePeople": "Inviter des personnes",
+        "leaveServer": "Quitter le serveur",
+        "deleteServer": "Supprimer le serveur"
     }
 
   }
