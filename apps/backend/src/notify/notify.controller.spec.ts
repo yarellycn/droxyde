@@ -11,11 +11,28 @@ describe('UserController', () => {
 
   // Mock des données pour les tests
   const mockUsers: GetUsersResponseDto[] = [
-    { id: '1', name: 'Alice', email: 'alice@mail.com', createdAt: new Date(), updatedAt: new Date() },
-    { id: '2', name: 'Bob', email: 'bob@mail.com', createdAt: new Date(), updatedAt: new Date() },
+    {
+      id: '1',
+      name: 'Alice',
+      email: 'alice@mail.com',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
+    {
+      id: '2',
+      name: 'Bob',
+      email: 'bob@mail.com',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    },
   ];
 
-  const mockUser: GetUserResponseDto = {name: 'Alice', email: 'alice@mail.com', createdAt: new Date(), updatedAt: new Date() };
+  const mockUser: GetUserResponseDto = {
+    name: 'Alice',
+    email: 'alice@mail.com',
+    createdAt: new Date(),
+    updatedAt: new Date(),
+  };
 
   const mockUserService = {
     getAllUser: jest.fn().mockResolvedValue(mockUsers),
@@ -27,9 +44,7 @@ describe('UserController', () => {
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       controllers: [UserController],
-      providers: [
-        { provide: UserService, useValue: mockUserService },
-      ],
+      providers: [{ provide: UserService, useValue: mockUserService }],
     }).compile();
 
     userController = module.get<UserController>(UserController);
