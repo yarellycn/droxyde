@@ -47,7 +47,7 @@ export class ChannelController {
 
   @Delete(':id')
   async deleteChannel(@Param() params: DeleteChannelParamDto) {
-    this.channelService.deleteChannel(params.id);
+    await this.channelService.deleteChannel(params.id);
   }
 }
 

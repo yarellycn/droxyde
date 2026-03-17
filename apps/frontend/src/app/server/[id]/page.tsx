@@ -19,16 +19,10 @@ import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
 import { useTranslations } from "next-intl";
-import { Channel, Message, Role, Server, User } from "@shared-types/index";
+import { Channel, Message, Role, Server } from "@shared-types/index";
 import { useServer } from "@/hooks/useServerSocket";
 import Image from "next/image";
 import UserInfo from "@/components/layout/UserInfo";
-
-interface ChatMessage {
-  message: string;
-  createdAt: string;
-  id: string;
-}
 
 export default function ServerPage() {
   const [actionServer, setActionServer] = useState("");
@@ -36,7 +30,6 @@ export default function ServerPage() {
   const [currentServer, setCurrentServer] = useState<Server | null>(null);
   const [invite, setInvite] = useState("");
   const [data, setData] = useState({ message: '' })
-  const [dataUser, setDataUser] = useState<User | null>(null);
   const [showServerProfile, setShowServerProfile] = useState(false);
   const [userRole, setUserRole] = useState<Role[]>([]);
   const { message, setMessage } = useServer();
@@ -45,6 +38,7 @@ export default function ServerPage() {
   const { userServer, setUserServer } = useServer();
   const { roomChannel, setRoomChannel } = useServer();
   const { roomServer, setRoomServer } = useServer();
+  const { userData, setUserData } = useUser();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -83,7 +77,7 @@ export default function ServerPage() {
     try
     {
       setRoomChannel(channelId);
-      const responseMessage = await api.get<ChatMessage[]>(`/channels/${channelId}/messages`, { withCredentials: true });
+      const responseMessage = await api.get(`/channels/${channelId}/messages`, { withCredentials: true });
       setMessage(responseMessage.data);
     } catch (e)
     {
@@ -129,7 +123,7 @@ export default function ServerPage() {
   // Permet d'expulser un utilisateur du serveur
   const handleKickUser = (targetUserId: string) => {
     socketSendUser(targetUserId, "user_kick", { id: id, url: pathname });
-    socketSendUser(String(id), "room_server_update_list", { userId: dataUser?.id, role: userServer })
+    socketSendUser(String(id), "room_server_update_list", { userId: userData?.id, role: userServer })
   }
 
   useEffect(() => {
@@ -165,7 +159,7 @@ export default function ServerPage() {
 
         // Permet de stocker le nom de l'utilisateur
         const nameUser = await api.get('/me', { withCredentials: true });
-        setDataUser(nameUser.data);
+        setUserData(nameUser.data);
 
         // Permet de récupérer les rôles de l'utilisateur
         const roles = await api.get(`/roles/user/${id}`, { withCredentials: true });
@@ -179,7 +173,7 @@ export default function ServerPage() {
       }
     };
     fetcher();
-  }, [addToast, id, setChannelList, setRoomServer, setUserServer]);
+  }, [addToast, id, setChannelList, setRoomServer, setUserData, setUserServer]);
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
@@ -344,13 +338,25 @@ export default function ServerPage() {
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
               {
+    // currentMessage: string;
+    // name: string;
+    // date: string | Date;
+    // messageId: string;
+    // senderId: string;
+    // roomId: string;
+    // isDM: boolean
+
                 (message ?? []).map((msg: Message, index: number) => (
                   <li key={index}>
                     <MessageList
                       currentMessage={msg.message}
                       date={msg.createdAt}
-                      name={dataUser?.username}
-                      messageId={msg.id} />
+                      name={msg.name}
+                      senderId={msg.userId}
+                      messageId={msg.id}
+                      roomId={msg.idChannel}
+                      isDM={false}
+                    />
                   </li>
                 ))}
             </ul>
@@ -382,7 +388,7 @@ export default function ServerPage() {
                     key={i}
                     options={[
                       {
-                        condition: dataUser?.username !== usr.name && userRole.includes("Admin"),
+                        condition: userData?.username !== usr.name && userRole.includes("Admin"),
                         label: `Expulser .${usr.name}`,
                         onClick: () => handleKickUser(usr.id),
                       }

@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import {useTranslations} from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
-import { Friend, Server, PrivateMessage, User } from "@shared-types/index";
+import { Friend, Server, PrivateMessage } from "@shared-types/index";
 import Image from "next/image";
 import UserInfo from "@/components/layout/UserInfo";
 
@@ -23,10 +23,9 @@ export default function DashboardPage() {
   const [identifier, setIdentifier] = useState("");
   const [receiverId, setReceiverId] = useState("");
   const [userMessage, setUserMessage] = useState("");
-  const [userInfo, setUserInfo] = useState<User | null>(null);
-  const [userId, setUserId] = useState("");
   const { addToast } = useToast();
   const [kickUser, setKickUser] = useState(false);
+  const { userData } = useUser();
   const { serverList } = useUser();
   const { privateMessage, setPrivateMessage } = useUser();
   const { countNotify, setCountNotify } = useUser();
@@ -45,14 +44,14 @@ export default function DashboardPage() {
 
     try
     {
-      const result = await api.post(
+      await api.post(
         "/users/send",
         { identifier: encodeURIComponent(identifier) },
         { withCredentials: true }
       );
 
       setIdentifier("");
-      socketSendUser(result.data.userId, "user_send_notify")
+      socketSendUser(userData?.id ?? "", "user_send_notify")
 
       addToast(TOAST_MESSAGES.FRIEND_REQUEST_SUCCESS, "success");
     } catch (e)
@@ -78,12 +77,12 @@ export default function DashboardPage() {
         { senderId, accept },
         { withCredentials: true }
       );
-      await api.delete(`/notify/${userId}`, {
+      await api.delete(`/notify/${userData?.id}`, {
         withCredentials: true,
       });
       setCountNotify(countNotify - 1);
       socketSendUser(senderId, "user_accept_notify");
-      socketSendUser(userId, "user_accept_notify");
+      socketSendUser(userData?.id ?? "", "user_accept_notify");
 
       if (accept)
       {
@@ -110,19 +109,19 @@ export default function DashboardPage() {
   // Envoi des messages privés
   const handleSendPrivateMessage = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!userInfo) return;
-    const userData = await api.post(
+    if (!userData) return;
+    const userPrivateMessage = await api.post(
       "/messages/private",
-      { receiverId: receiverId, message: userMessage, name: userInfo.name },
+      { receiverId: receiverId, message: userMessage, name: userData?.name },
       { withCredentials: true },
     );
     
     try {
       // Ajout du message dynamique au sender
-      setPrivateMessage(prev => [...prev, userData.data]);
+      setPrivateMessage(prev => [...prev, userPrivateMessage.data]);
 
       // Envoi du message au receiver avec le socket
-      socketSendUser(receiverId, "user_private_message", userData.data)
+      socketSendUser(receiverId, "user_private_message", userPrivateMessage.data)
       setUserMessage("");
     } catch (error) {
         console.error("Erreur lors de l'envoi du message.", error);
@@ -168,13 +167,6 @@ export default function DashboardPage() {
         router.push("/dashboard");
         setKickUser(true);
       }
-
-      // Récupération des informations de l'utilisateur
-      const res = await api.get("/me", {
-        withCredentials: true,
-      });
-      setUserInfo(res.data);
-      setUserId(res.data.id);
     };
 
     fetcherServer();

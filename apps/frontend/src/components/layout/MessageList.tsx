@@ -16,7 +16,7 @@ export default function MessageList(
     roomId,
   }:{
     currentMessage: string;
-    name: string;
+    name?: string;
     date: string | Date;
     messageId: string;
     senderId: string;

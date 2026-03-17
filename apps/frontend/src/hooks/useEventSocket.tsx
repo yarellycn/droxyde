@@ -1,8 +1,6 @@
 import { getSocket } from "@/services/socket";
-import { SocketMsgType } from "@shared-types/index";
+import { SocketMsgType, SocketTypes } from "@shared-types/index";
 import { useEffect, useRef } from "react";
-
-export type SocketTypes<D = SocketMsgType> =  D;
 
 export function useEventSocket<T extends SocketMsgType>(
   roomId: string | null,
