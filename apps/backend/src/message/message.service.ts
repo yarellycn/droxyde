@@ -17,6 +17,10 @@ export class MessageService {
         idChannel: channelId,
         message: body.message,
       },
+      select: {
+        message: true,
+        createdAt: true,
+      }
     });
   }
 

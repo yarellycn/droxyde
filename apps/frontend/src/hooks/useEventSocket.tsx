@@ -1,10 +1,12 @@
 import { getSocket } from "@/services/socket";
-import { SocketUserType } from "@shared-types/index";
+import { SocketMsgType } from "@shared-types/index";
 import { useEffect, useRef } from "react";
 
-export function useEventSocket(
+export type SocketTypes<D = SocketMsgType> =  D;
+
+export function useEventSocket<T extends SocketMsgType>(
   roomId: string | null,
-  onMessage: (msg: SocketUserType) => void
+  onMessage: (msg: T) => void
 ) {
   const socket = getSocket();
 
@@ -23,9 +25,9 @@ export function useEventSocket(
     // Join immédiat, synchrone, avant d'enregistrer le listener
     socket.emit("joinRoom", roomId);
 
-    const handleMessage = (msg: SocketUserType) => {
+    const handleMessage = (msg: SocketTypes) => {
       if ("room" in msg && msg.room === roomId) {
-        onMessageRef.current(msg);
+        onMessageRef.current(msg as T);
       }
     };
 

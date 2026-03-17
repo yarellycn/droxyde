@@ -3,7 +3,7 @@
 import { api } from "@/lib/axios";
 import { useRouter } from "next/navigation";
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from "react";
-import { useEventSocket } from "./useEventSocket";
+import { SocketTypes, useEventSocket } from "./useEventSocket";
 import { Friend, PrivateMessage, Server, SocketUserType, User, UserContextType } from "@shared-types/index";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -17,19 +17,19 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
     const router = useRouter();
 
     useEffect(() => {
-        const fetcherServer = async () => {
-            // Charger la liste des serveurs de l'utilisateur
-            const res = await api.get("/servers", { withCredentials: true });
-            setServerList(res.data);
+      const fetcherServer = async () => {
+          // Charger la liste des serveurs de l'utilisateur
+          const res = await api.get("/servers", { withCredentials: true });
+          setServerList(res.data);
 
-            // Récupération des infos de l'utilisateur
-            const user = await api.get("/me", { withCredentials: true });
-            setUserData(user.data);
-        }
-        fetcherServer();
+          // Récupération des infos de l'utilisateur
+          const user = await api.get("/me", { withCredentials: true });
+          setUserData(user.data);
+      }
+      fetcherServer();
     }, []);
 
-    useEventSocket(userData?.id ?? null, useCallback( async (el: SocketUserType) => {  
+    useEventSocket(userData?.id ?? null, useCallback( async (el: SocketTypes<SocketUserType>) => {  
       switch (el.flag) {
         case "user_kick": {
           await api.post(`/servers/${el.data?.id}/leave`, {}, { withCredentials: true });
