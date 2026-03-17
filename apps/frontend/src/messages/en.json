@@ -11,14 +11,13 @@
     "passwordPlaceholder": "Enter your password.",
     "submit": "Log in",
     "loginSubtitle": "No account yet?",
-    "login": "Log in",
+    "login": "Register",
     "error": "An error occurred while logging in. Check your info and try again."
   },
 
   "register": {
     "title": "Come and chat",
     "subtitle": "Join our community by creating an account."
-    
   },
 
   "registerForm": {
@@ -83,8 +82,8 @@
     "Event1": "Event ",
 
     "Label1": "Hide silent rooms",
-    "Label2": "Create a living room", 
-    "Label3": "Create a category", 
+    "Label2": "Create a living room",
+    "Label3": "Create a category",
     "Label4": "Invite to the server",
     "Label5": "Delete channel",
     "Label6": "Edit the living room"

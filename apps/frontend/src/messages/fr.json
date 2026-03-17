@@ -11,7 +11,7 @@
     "passwordPlaceholder": "Entre ton mot de passe.",
     "submit": "Se connecter",
     "loginSubtitle": "Pas encore de compte ?",
-    "login": "Se connecter",
+    "login": "S'inscrire",
     "error": "Une erreur est survenue lors de la connexion. Vérifie tes informations et réessaie."
   },
 
@@ -79,15 +79,12 @@
     "inviteCopySuccess": "Lien d'invitation copié pour rejoindre l'équipage !",
     "inviteCopyError": "Impossible de récupérer le lien d'invitation. Dis lui qu'on est complet ce soir !",
 
-   
-
     "Label1": "Masquer les salons muets",
-    "Label2": "Créer un salon", 
-    "Label3": "Créer une catégorie", 
+    "Label2": "Créer un salon",
+    "Label3": "Créer une catégorie",
     "Label4": "Inviter sur le serveur",
     "Label5": "Supprimer le salon",
     "Label6": "Modifier le salon"
-
   },
 
   "Dashboard": {
@@ -98,6 +95,5 @@
     "add": "Ajouter",
     "searchOrStart": "Recherche ou lance une conversation",
     "addaFriend": "Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord."
-
   }
 }
