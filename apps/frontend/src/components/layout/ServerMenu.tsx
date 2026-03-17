@@ -23,12 +23,12 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
       onClick: onOpenProfile,
     },
     {
-      type: "divider",
-    },
-    {
       label: "Inviter sur le serveur",
       key: "1",
       onClick: inviteLink,
+    },
+    {
+      type: "divider",
     },
     {
       label: "Supprimer le serveur",
@@ -42,20 +42,22 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
       theme={{
         token: {
           fontSize: 19,
-          colorBgElevated: "var(--text-color-dark)",
+          colorBgElevated: "#2f1c3d",
           colorText: "white",
-        },
+          colorSplit: "rgba(121,121,121,0.3)",
+          controlItemBgHover: "#3e2550",
+        }
       }}
     >
       <Dropdown menu={{ items }} trigger={["click"]}>
-        <a onClick={(e) => e.preventDefault()}>
+        <button>
           <Space className="flex items-center justify-center cursor-pointer">
             <span className="text-white text-2xl leading-none">
               {serverName}
             </span>
             <ChevronDown className="text-white" />
           </Space>
-        </a>
+        </button>
       </Dropdown>
     </ConfigProvider>
   );

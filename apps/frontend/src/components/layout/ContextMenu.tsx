@@ -54,7 +54,7 @@ export default function ContextMenu({
       document.removeEventListener("click", handleClickOutside);
       window.removeEventListener("closeAllContextMenus", handleCloseAll);
     };
-  }, [menu.visible]);
+  }, [menu, menu.visible]);
 
   return (
     <>
@@ -71,7 +71,7 @@ export default function ContextMenu({
           className="fixed z-9999 bg-[#2f1c3d] border border-[rgba(121,121,121,0.3)] rounded-lg shadow-lg min-w-37.5 text-white"
           style={{ top: `${menu.y}px`, left: `${menu.x}px` }}
         >
-          {options?.filter((item: any) => (item.condition) || (item.condition == undefined))
+          {(options ?? [])?.filter((item: MenuOption) => (item.condition) || (item.condition == undefined))
           .map((opt, idx) => (
             <li
               key={idx}

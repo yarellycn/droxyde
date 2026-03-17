@@ -14,16 +14,15 @@ import ServerProfile from "@/features/profile/ServerProfile";
 import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
 import { socketJoin, socketSendUser } from "@/services/socket";
-import User from "@/components/layout/User";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
-import { useServer } from "@/hooks/useServerSocket";
 import { useUser } from "@/hooks/useUserSocket";
 import { useTranslations } from "next-intl";
-
-
-
+import { Channel, Message, Role, Server, User } from "@shared-types/index";
+import { useServer } from "@/hooks/useServerSocket";
+import Image from "next/image";
+import UserInfo from "@/components/layout/UserInfo";
 
 interface ChatMessage {
   message: string;
@@ -31,17 +30,17 @@ interface ChatMessage {
   id: string;
 }
 
-export default function Server() {
+export default function ServerPage() {
   const [actionServer, setActionServer] = useState("");
   const [showChannelConfig, setShowChannelConfig] = useState(false);
-  const [currentServer, setCurrentServer] = useState<any>(null);
+  const [currentServer, setCurrentServer] = useState<Server | null>(null);
   const [invite, setInvite] = useState("");
   const [data, setData] = useState({ message: '' })
-  const [dataUser, setDataUser] = useState<any>([]);
+  const [dataUser, setDataUser] = useState<User | null>(null);
   const [showServerProfile, setShowServerProfile] = useState(false);
-  const [userRole, setUserRole] = useState<any>([]);
+  const [userRole, setUserRole] = useState<Role[]>([]);
   const { message, setMessage } = useServer();
-  const { serverList, setServerList } = useUser();
+  const { serverList } = useUser();
   const { channelList, setChannelList } = useServer();
   const { userServer, setUserServer } = useServer();
   const { roomChannel, setRoomChannel } = useServer();
@@ -59,10 +58,8 @@ export default function Server() {
   const handleDashboard = () => router.push(`/dashboard`);
 
   // Création d'un channel
-  const handleCreateChannel = (newChannelRoom: any) => {
-
-    const channelContent = { id: newChannelRoom.id, name: newChannelRoom.name, type: newChannelRoom.type }
-    socketSendUser(roomServer, "room_server_channel_create", channelContent);
+  const handleCreateChannel = (newChannelRoom: Channel) => {
+    socketSendUser(roomServer, "room_server_channel_create", newChannelRoom);
   }
 
   // Suppression d'un channel
@@ -73,9 +70,10 @@ export default function Server() {
         withCredentials: true,
       });
       socketSendUser(roomServer, "room_server_channel_delete", { id: idChannel })
-    } catch (error)
+    } catch (e)
     {
-      addToast(t("channelDeleteError"), "error");
+      addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
+      console.log(e);
     }
   };
 
@@ -87,9 +85,10 @@ export default function Server() {
       setRoomChannel(channelId);
       const responseMessage = await api.get<ChatMessage[]>(`/channels/${channelId}/messages`, { withCredentials: true });
       setMessage(responseMessage.data);
-    } catch (error)
+    } catch (e)
     {
-      addToast(t("channelJoinError"), "error");
+      addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
+      console.log(e)
     }
   };
 
@@ -107,9 +106,10 @@ export default function Server() {
       const messageContent = { message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message" };
       socketSendUser(roomChannel, "room_message", messageContent)
       setData({ message: "" })
-    } catch (error)
+    } catch (e)
     {
-      addToast(t("messageSendError"), "error");
+      addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
+      console.log(e);
     }
   };
 
@@ -119,17 +119,18 @@ export default function Server() {
     try
     {
       await navigator.clipboard.writeText(link.data);
-      addToast(t("inviteCopySuccess"), "success");
-    } catch (error)
+      addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
+    } catch (e)
     {
-      addToast(t("inviteCopyError"), "error");
+      addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
+      console.log(e);
     }
   };
 
   // Permet d'expulser un utilisateur du serveur
   const handleKickUser = (targetUserId: string) => {
     socketSendUser(targetUserId, "user_kick", { id: id, url: pathname });
-    socketSendUser(String(id), "room_server_update_list", { userId: dataUser.id, role: userServer })
+    socketSendUser(String(id), "room_server_update_list", { userId: dataUser?.id, role: userServer })
   }
 
   useEffect(() => {
@@ -169,20 +170,17 @@ export default function Server() {
 
         // Permet de récupérer les rôles de l'utilisateur
         const roles = await api.get(`/roles/user/${id}`, { withCredentials: true });
-        const allRole = [];
-        for (const role of roles.data)
-        {
-          allRole.push(role.role);
-        }
-        setUserRole(allRole)
+        const allRole: Role[] = roles.data.map((r: any) => r.role as Role);
+        setUserRole(allRole);
 
-      } catch (error)
+      } catch (e)
       {
-        addToast(t("serverLoadingError"), "error");
+        addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
+        console.log(e)
       }
     };
     fetcher();
-  }, [id]);
+  }, [addToast, id, setChannelList, setRoomServer, setUserServer]);
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
@@ -198,19 +196,25 @@ export default function Server() {
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center overflow-y-auto">
             <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
               <button onClick={handleDashboard}>
-                <img
+                <Image
                   src="/logo.png"
+                  width={48}
+                  height={48}
                   className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
+                  alt="Logo"
                 />
               </button>
             </li>
             {
-              serverList.map((item: any, index: number) => (
+              (serverList ?? []).map((item: Server, index: number) => (
                 <li key={item.id} className={index === 0 ? "mt-3" : ""}>
                   <button onClick={() => handleOpenServer(item.id)}>
-                    <img
+                    <Image
                       src="/logo.png"
-                      className="aspect-square w-12 h-12 rounded-2xl cursor-pointer"
+                      width={48}
+                      height={48}
+                      className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
+                      alt="Logo"
                     />
                   </button>
                 </li>
@@ -270,7 +274,7 @@ export default function Server() {
 
                 <div className="pt-2.5 flex-1 overflow-y-auto">
                   <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
-                    {channelList.map((channel: any, index: number) => (
+                    {(channelList ?? []).map((channel: Channel, index: number) => (
                       <ContextMenu
                         key={index}
                         className="flex w-full"
@@ -341,9 +345,13 @@ export default function Server() {
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
               {
-                message.map((msg: any, index: number) => (
+                (message ?? []).map((msg: Message, index: number) => (
                   <li key={index}>
-                    <MessageList currentMessage={msg.message} date={msg.createdAt} name={dataUser.username} messageId={msg.id} />
+                    <MessageList
+                      currentMessage={msg.message}
+                      date={msg.createdAt}
+                      name={dataUser?.username}
+                      messageId={msg.id} />
                   </li>
                 ))}
             </ul>
@@ -365,23 +373,24 @@ export default function Server() {
 
         <ul className="bg-[#45295b] w-86 h-full pl-2 pt-2">
           {
-            Object.entries(userServer).map(([role, users]: any, index: number) => (
+            (Object.entries(userServer) as [string, User[]][]).map(([role, users], index: number) => (
               <div key={index}>
                 <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
                   {role} - {users.length}
                 </h2>
-                {users.map((usr: any, i: number) => (
+                {users.map((usr, i: number) => (
                   <ContextMenu
+                    key={i}
                     options={[
                       {
-                        condition: dataUser.username !== usr.name && userRole.includes("Admin"),
+                        condition: dataUser?.username !== usr.name && userRole.includes("Admin"),
                         label: `Expulser .${usr.name}`,
-                        onClick: () => handleKickUser(usr.userId),
+                        onClick: () => handleKickUser(usr.id),
                       }
                     ]}
                   >
-                    <li key={i}>
-                      <User name={usr.name} />
+                    <li>
+                      <UserInfo name={usr.name} />
                     </li>
                   </ContextMenu>
                 ))}
@@ -410,7 +419,7 @@ export default function Server() {
             <ActionServer
               action={actionServer}
               onClose={() => setActionServer("")}
-              onSwitch={(value: any) => setActionServer(value)}
+              onSwitch={value => setActionServer(value)}
             />
           )
         }

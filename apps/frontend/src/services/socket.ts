@@ -1,4 +1,3 @@
-import { User } from "better-auth";
 import { io, type Socket } from "socket.io-client";
 
 let socketInstance: Socket | null = null;
@@ -30,6 +29,6 @@ export const socketJoin = async (id: string) => {
   getSocket().emit('joinRoom', id);
 };
 
-export const socketSendUser = async (room: string, flag: string, data?: User) => {
+export const socketSendUser = async (room: string, flag: string, data?: unknown) => {
   getSocket().emit('userToServer', {room, flag, data});
 };

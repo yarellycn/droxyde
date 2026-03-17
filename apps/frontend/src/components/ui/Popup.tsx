@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, ReactNode } from "react";
+import { useState, ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 export default function Popup({
@@ -10,9 +10,8 @@ export default function Popup({
   children: ReactNode;
   onClose: () => void;
 }) {
-  const [mounted, setMounted] = useState(false);
+  const [mounted] = useState(true);
 
-  useEffect(() => setMounted(true), []);
   if (!mounted) return null;
 
   return createPortal(

@@ -3,11 +3,11 @@ import { TOAST_MESSAGES } from "@/constant/Toast";
 import { api } from "@/lib/axios";
 import { useEffect, useState } from "react";
 import { Link2 } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
 import Button from "../ui/Button";
 import Input from "../ui/Input";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
+import { User } from "@shared-types/index";
 
 export default function ActionServer({
   action,
@@ -19,20 +19,20 @@ export default function ActionServer({
   onSwitch: (value: string) => void;
 }) {
   const [data, setData] = useState({ name: "" });
-  const [username, setUsername] = useState("");
-  const { serverList, setServerList } = useUser();
-  const { data: session } = authClient.useSession();
+  const [username, setUsername] = useState<User | null>(null);
+  const { setServerList } = useUser();
   const { addToast } = useToast();
   const router = useRouter();
 
   useEffect(() => {
-    if (session?.user)
-    {
-      setUsername(session.user.username || "");
+    const fetch = async () => {
+      const usr = await api.get("/me", { withCredentials: true });
+      setUsername(usr.data);
     }
-  }, [session]);
+    fetch();
+  }, []);
 
-  const handleSubmitServer = async (e: Event) => {
+  const handleSubmitServer = async (e: React.FormEvent) => {
     e.preventDefault();
     try
     {
@@ -41,11 +41,12 @@ export default function ActionServer({
       });
       addToast(TOAST_MESSAGES.SERVER_CREATE_SUCCESS, "success");
       onClose();
-      setServerList((prev: any) => [...prev, serverData.data]);
+      setServerList(prev => [...prev, serverData.data]);
       router.push(`/server/${serverData.data.id}`);
-    } catch (error)
+    } catch (e)
     {
       addToast(TOAST_MESSAGES.SERVER_CREATE_ERROR, "error");
+      console.error(e)
     }
   };
 
@@ -68,7 +69,7 @@ export default function ActionServer({
               </h2>
               <p>**** IMAGE LOADER A METTRE ****</p>
               <form
-                onSubmit={(e: any) => handleSubmitServer(e)}
+                onSubmit={(e: React.FormEvent) => handleSubmitServer(e)}
                 className="w-full uppercase"
               >
                 <label className="pl-5 text-xl">
@@ -80,7 +81,7 @@ export default function ActionServer({
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, name: e.target.value }))
                     }
-                    placeholder={`Le serveur de ${username}`}
+                    placeholder={`Le serveur de ${username?.name}`}
                   />
                 </label>
                 <Button type="submit">Créer</Button>

@@ -12,18 +12,19 @@ export class PrivateMessageService {
     return await this.prisma.privateMessage.create({
       data: {
         id: uuidv4(),
-        firstUserId: senderId,
-        secondUserId: body.receiverId,
+        senderId: senderId,
+        receiverId: body.receiverId,
         message: body.message,
         name: body.name,
         createdAt: new Date(),
       },
       select: {
-        firstUserId: true,
+        senderId: true,
         message: true,
         createdAt: true,
         name: true,
-      },
+        id: true
+      }
     });
   }
 
@@ -33,17 +34,18 @@ export class PrivateMessageService {
       where: {
         OR: [
           {
-            firstUserId: senderId,
-            secondUserId: receiverId,
+            senderId: senderId,
+            receiverId: receiverId,
           },
           {
-            firstUserId: receiverId,
-            secondUserId: senderId,
+            senderId: receiverId,
+            receiverId: senderId,
           },
         ],
       },
       select: {
-        firstUserId: true,
+        senderId: true,
+        receiverId: true,
         message: true,
         createdAt: true,
         name: true,
@@ -63,12 +65,9 @@ export class PrivateMessageService {
   }
 
   // Supprimer un message d'une conversation privé
-  async deletePrivateMessage(senderId: string, messageId: string) {
+  async deletePrivateMessage(messageId: string) {
     return await this.prisma.privateMessage.delete({
-      where: {
-        id: messageId,
-        firstUserId: senderId,
-      },
-    });
+      where: { id: messageId }
+    })
   }
 }

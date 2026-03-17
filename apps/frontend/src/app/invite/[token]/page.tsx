@@ -6,12 +6,10 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import { useUser } from "@/hooks/useUserSocket";
 
 export default function InviteToken() {
   const router = useRouter();
   const params = useParams();
-  const { serverList, setServerList } = useUser();
   const { addToast } = useToast();
 
   const token = Array.isArray(params.token) ? params.token[0] : params.token;
@@ -30,10 +28,11 @@ export default function InviteToken() {
         // redirection vers le serveur
         addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
         router.push(`/server/${findServer.data.link}`);
-      } catch (error)
+      } catch (e)
       {
         addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
         router.push("/dashboard");
+        console.log(e);
       }
     };
 

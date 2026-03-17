@@ -8,12 +8,12 @@ const Welcome = () => {
   const [createServer, setCreateServer] = useState(false);
   const [joinServer, setJoinServer] = useState(false);
 
-  const handleCreateServer = (e: Event, state: boolean) => {
+  const handleCreateServer = (e: React.FormEvent, state: boolean) => {
     e.preventDefault();
     setCreateServer(state);
   };
 
-  const handleJoinServer = (e: Event, state: boolean) => {
+  const handleJoinServer = (e: React.FormEvent, state: boolean) => {
     e.preventDefault();
     setJoinServer(state);
   };
@@ -34,7 +34,7 @@ const Welcome = () => {
         </h2>
         <Button
           className="flex items-center justify-center gap-4"
-          onClick={(e: any) => {
+          onClick={(e: React.FormEvent) => {
             handleCreateServer(e, true);
           }}
         >
@@ -44,7 +44,7 @@ const Welcome = () => {
         <Button
           variant="secondary"
           className="flex items-center justify-center gap-4"
-          onClick={(e: any) => {
+          onClick={(e: React.FormEvent) => {
             handleJoinServer(e, true);
           }}
         >
@@ -56,7 +56,7 @@ const Welcome = () => {
       {(createServer || joinServer) && (
         <div
           className="fixed top-0 left-0 w-full h-full bg-[rgb(0,0,0,.5)]"
-          onClick={(e: any) => {
+          onClick={(e: React.FormEvent) => {
             handleJoinServer(e, false);
             handleCreateServer(e, false);
           }}

@@ -1,27 +1,85 @@
 import { api } from "@/lib/axios";
+import { ConfigProvider, Dropdown, MenuProps } from 'antd';
 import { Ellipsis } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import Button from '../ui/Button';
+import { socketSendUser } from "@/services/socket";
+import Image from "next/image";
 
-export default function MessageList({ currentMessage, name, date, messageId }: { currentMessage: string, name: string, date: string | Date, messageId: string }) {
+export default function MessageList(
+  {
+    currentMessage,
+    name,
+    date,
+    messageId,
+    senderId,
+    roomId,
+  }:{
+    currentMessage: string;
+    name: string;
+    date: string | Date;
+    messageId: string;
+    senderId: string;
+    roomId: string;
+    isDM: boolean
+  }
+) {
   const dateObj = new Date(date);
   const [isEditing, setIsEditing] = useState(false);
-  const [message, setMessage] = useState("")
+  const [message, setMessage] = useState("");
+  const [localId, setLocalId] = useState("");
 
   useEffect(() => {
     setMessage(currentMessage);
   }, [currentMessage]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  useEffect(() => {
+    const fetcher = async () => {
+
+    // Récupération des informations de l'utilisateur
+      const res = await api.get("/me", { withCredentials: true });
+      setLocalId(res.data.id);
+    };
+
+    fetcher();
+  }, []);
+
+  const isMessageFromLocalUser = localId === senderId;
+
+  const items: MenuProps["items"] = [
+    {
+      key: "1",
+      label: "Modifier le message",
+      onClick: () => setIsEditing(true),
+    },
+    {
+      type: "divider",
+    },
+    {
+      key: "2",
+      label: "Supprimer le message",
+      danger: true,
+      onClick: () => handleDelete(),
+    },
+  ];
+
+  /** Fonction qui rétablit le message dans son état initial avant toute tentative de modification et définit la variable boolean isEditing à faux. */
+  const handleCancelEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMessage(currentMessage);
+    setIsEditing(false);
+  };
+
+  /** Fonction qui modifie un message envoyé précemment */
+  const handleSubmitEdit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!message)
-    {
+    if (!message) {
       console.error("Le message ne peut pas être vide.");
       return;
     }
 
-    try
-    {
+    try {
       await api.patch(
         `/messages/private/${messageId}`,
         { message: message },
@@ -35,47 +93,87 @@ export default function MessageList({ currentMessage, name, date, messageId }: {
     }
   };
 
-  /** Function that settles the message as it was before trying to edit it and settles the isEditing boolean as false */
-  const handleCancelEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setMessage(currentMessage);
-    setIsEditing(false);
-  }
+  /** Fonction qui supprime un message envoyé précemment */
+  const handleDelete = async () => {
+    try {
+      await api.delete(
+        `/messages/private/${messageId}`,
+        { withCredentials: true },
+      );
+      socketSendUser(roomId, messageId);
+    } catch (error) {
+      console.error("Error updating server", error);
+    }
+  };
 
   return (
-    <div className="pl-6 pr-6 pt-2 overflow-hidden">
-      <div className="overflow-hidden">
-        <div className="flex gap-3 hover:bg-[#482b5c] p-2 rounded-lg overflow-hidden">
-          <img src="/logo.png" className="w-10 h-10 rounded-full" alt="image" />
-          <div className="overflow-hidden">
-            <div className="text-white font-bold text-[18px] -mb-1">
-              {name} <span className="text-sm text-gray-400 font-normal ml-1">{`${dateObj.getHours().toString().padStart(2, '0')}:${dateObj.getMinutes().toString().padStart(2, '0')}`}</span>
-            </div>
-            <input
-              type="text"
+    <div className="pl-6 pr-6 pt-2">
+      <div className="flex gap-3 hover:bg-[#482b5c] p-2 rounded-lg">
+        <Image
+          src="/logo.png"
+          width={48}
+          height={48}
+          className="rounded-2xl aspect-square cursor-pointer mb-3"
+          alt="Logo"
+        />
+        <div className="flex flex-col flex-1 min-w-0">
+          {/** Header */}
+          <div className="text-white font-bold text-[18px] -mb-1 ">
+            {name}
+            <span className="text-sm text-gray-400 font-normal ml-1">
+              {`${dateObj.getHours().toString().padStart(2, "0")}:${dateObj.getMinutes().toString().padStart(2, "0")}`}
+            </span>
+          </div>
+
+          {/**Message */}
+          {isEditing ? (
+            <textarea
+              // type="text"
               value={message}
-              className="text-[rgb(224,224,224)] text-[16px] overflow-hidden wrap-break-word whitespace-normal"
+              className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal mt-2 pt-4 pb-4 pr-2 pl-2 bg-[#341f43] rounded-xl focus:outline-none border-2 border-[rgba(121,121,121,0.3)] resize-none"
               disabled={!isEditing}
               onChange={(e) => setMessage(e.target.value)}
             />
-            {isEditing && (
-              <button
-                className="hover:cursor-pointer bg-white"
-                onClick={handleSubmit}
-              >Enregistrer</button>)}
-            {isEditing && (
-              <button
-                className="hover:cursor-pointer bg-white"
-                onClick={handleCancelEdit}
-              >Annuler</button>)}
-          </div>
-          <button
-            className="hover:cursor-pointer bg-white"
-            onClick={() => setIsEditing(true)}
-          >
-            {/* <Ellipsis/> */}Edit
-          </button>
+          ) : (
+            <p className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal">
+              {message}
+            </p>
+          )}
+
+          {/**Boutons en edition*/}
+          {isEditing && (
+            <div className="flex gap-2 mt-1 ml-6">
+              <Button type="button" variant="text" onClick={handleSubmitEdit}>
+                Enregistrer
+              </Button>
+              <Button type="button" variant="text" onClick={handleCancelEdit}>
+                Annuler
+              </Button>
+            </div>
+          )}
         </div>
+
+        {/** Dropdown */}
+        {isMessageFromLocalUser && (
+          <ConfigProvider
+            theme={{
+              token: {
+                colorBgElevated: "#2f1c3d",
+                colorText: "white",
+                colorSplit: "rgba(121,121,121,0.3)",
+                controlItemBgHover: "#3e2550",
+              },
+            }}
+          >
+            <Dropdown
+              menu={{ items }}
+              trigger={["click"]}
+              placement="bottomRight"
+            >
+              <Ellipsis className="text-white cursor-pointer" />
+            </Dropdown>
+          </ConfigProvider>
+        )}
       </div>
     </div>
   );

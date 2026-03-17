@@ -13,7 +13,7 @@ export default function ToastContainer() {
 
   return (
     <div className="fixed top-4 right-4 z-50">
-      {toasts.map((toast) => (
+      {(toasts ?? []).map((toast) => (
         <Toast
           key={toast.id}
           id={toast.id}
