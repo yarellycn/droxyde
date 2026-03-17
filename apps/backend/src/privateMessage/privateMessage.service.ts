@@ -16,7 +16,7 @@ export class PrivateMessageService {
         secondUserId: body.receiverId,
         message: body.message,
         name: body.name,
-        createdAt: new Date()
+        createdAt: new Date(),
       },
       select: {
         firstUserId: true,
