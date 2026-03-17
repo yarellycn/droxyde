@@ -101,9 +101,8 @@ export default function ServerPage() {
         withCredentials: true,
       });
 
-      const messageContent = { message: responseMessage.data.message, createdAt: responseMessage.data.createdAt, flag: "message" };
-      socketSendUser(roomChannel, "room_message", messageContent)
-      setData({ message: "" })
+      socketSendUser(roomChannel, "room_message", responseMessage);
+      setData({ message: "" });
     } catch (e)
     {
       addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
@@ -372,10 +371,10 @@ export default function ServerPage() {
 
         <ul className="bg-[#45295b] w-86 h-full pl-2 pt-2">
           {
-            (Object.entries(userServer) as [string, User[]][]).map(([role, users], index: number) => (
+            (Object.entries(userServer) as [string, Role[]][]).map(([roles, users], index: number) => (
               <div key={index}>
                 <h2 className="text-[1rem] text-[rgb(152,153,161)] font-medium ml-2 mt-4">
-                  {role} - {users.length}
+                  {roles} - {users.length}
                 </h2>
                 {users.map((usr, i: number) => (
                   <ContextMenu

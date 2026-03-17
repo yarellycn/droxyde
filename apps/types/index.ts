@@ -58,6 +58,7 @@ export interface Role {
   role: string;
   name: string;
   idServer: string;
+  userId: String;
 }
 
 export interface PrivateMessage {
@@ -93,6 +94,45 @@ export interface UserPrivateMessage {
   data: PrivateMessage;
 }
 
+export interface ChannelMessage {
+  flag:
+      | "room_server_channel_create"
+      | "room_server_channel_delete"
+  room?: string;
+  data: Channel;
+}
+
+export interface UserMessage {
+  flag: "room_message";
+  room?: string;
+  data: Message;
+}
+
+export interface UserRole {
+  flag: "room_server_update_list";
+  room?: string;
+  data: {
+    role: Record<string, Role[]>;
+    userId: string;
+  };
+}
+
+export type SocketUserType =
+  | UserKick
+  | UserPrivateMessage
+  | {flag: "user_send_notify" | "user_accept_notify", room?: string};
+
+export type SocketServerType = 
+  | ChannelMessage
+  | UserRole;
+
+export type SocketChannelType = | UserMessage;
+
+export type SocketMsgType = 
+  | SocketUserType
+  | SocketServerType
+  | SocketChannelType;
+
 export interface UserContextType {
   privateMessage: PrivateMessage[];
   setPrivateMessage: React.Dispatch<React.SetStateAction<PrivateMessage[]>>;
@@ -107,15 +147,12 @@ export interface UserContextType {
 export interface ServerContextType {
   roomChannel: string;
   setRoomChannel: React.Dispatch<React.SetStateAction<string>>;
+  channelList: Channel[];
+  setChannelList: React.Dispatch<React.SetStateAction<Channel[]>>;
   roomServer: string;
   setRoomServer: React.Dispatch<React.SetStateAction<string>>;
   message: Message[];
   setMessage: React.Dispatch<React.SetStateAction<Message[]>>;
-  userServer: User[];
-  setUserServer: React.Dispatch<React.SetStateAction<User[]>>;
+  userServer: Record<string, Role[]>;
+  setUserServer: React.Dispatch<React.SetStateAction<Record<string, Role[]>>>;
 }
-
-export type SocketUserType =
-  | UserKick
-  | UserPrivateMessage
-  | {flag: "user_send_notify" | "user_accept_notify", room?: string}
