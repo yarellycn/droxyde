@@ -132,6 +132,10 @@
         "createButton": "Créer le salon",
         "Canceled": "Annuler",
         "createButton1": "Créer le salon"
+    },
+        "messageList": {
+        "modifyMessage": "Modifier le message",
+        "deleteMessage": "Supprimer le message"
     }
 
   }

@@ -131,6 +131,10 @@
         "Canceled": "Cancel",
         "createButton1": "Create channel"
       
+    },
+        "messageList": {
+        "modifyMessage": "Modify message",
+        "deleteMessage": "Delete message"
     }
 
 }
