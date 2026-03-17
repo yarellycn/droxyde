@@ -4,6 +4,6 @@ export class GetCategoryResponseDto {
   channels: {
     id: string;
     name: string;
-    type: Boolean;
+    type: boolean;
   }[];
 }

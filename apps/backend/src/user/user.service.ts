@@ -6,14 +6,13 @@ import { GetFriendDto } from './dto/get-friend.dto';
 
 @Injectable()
 export class UserService {
-
-  constructor(private prisma: PrismaService){}
+  constructor(private prisma: PrismaService) {}
 
   // Récupérer tout les utilisateurs
   async getAllUser(): Promise<GetUsersResponseDto[]> {
     const users = await this.prisma.user.findMany();
-    
-    return users.map(user => ({
+
+    return users.map((user) => ({
       id: user.id,
       name: user.name,
       email: user.email,
@@ -36,7 +35,7 @@ export class UserService {
       },
     });
 
-    if(user == null) return null;
+    if (user == null) return null;
 
     return user;
   }
@@ -53,51 +52,55 @@ export class UserService {
           select: {
             id: true,
             name: true,
-          }
-        }
-      }
+          },
+        },
+      },
     });
 
-    return { friends }
+    return { friends };
   }
 
   // Envoyer une demande d'ami à un utilisateur
   async sendFriendRequest(senderId: string, identifier: string) {
     const targetUser = await this.prisma.user.findUnique({
       where: { userIdentifier: identifier },
-      select: { id: true }
-    })
+      select: { id: true },
+    });
 
     if (!targetUser) {
-      throw new Error("User not found");
+      throw new Error('User not found');
     }
 
     return await this.prisma.friend.create({
       data: {
         senderId: senderId,
         userId: targetUser.id,
-        accept: false
+        accept: false,
       },
       select: {
         senderId: true,
         userId: true,
         accept: true,
-      }
-    })
+      },
+    });
   }
 
   // Répondre à la demande de l'utilisateur
-  async responseFriendRequest(receiverId: string, senderId: string, response: boolean) {
-    if(response) {
+  async responseFriendRequest(
+    receiverId: string,
+    senderId: string,
+    response: boolean,
+  ) {
+    if (response) {
       await this.prisma.friend.update({
         where: {
           senderId_userId: {
             senderId: senderId,
-            userId: receiverId
-          }
+            userId: receiverId,
+          },
         },
         data: {
-          accept: true
+          accept: true,
         },
       });
 
@@ -105,18 +108,18 @@ export class UserService {
         data: {
           senderId: receiverId,
           userId: senderId,
-          accept: true
-        }
-      })
+          accept: true,
+        },
+      });
     } else {
       await this.prisma.friend.delete({
         where: {
           senderId_userId: {
             senderId: senderId,
-            userId: receiverId
-          }
+            userId: receiverId,
+          },
         },
-      })
+      });
     }
   }
 }

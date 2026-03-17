@@ -1,7 +1,7 @@
-import { IsString } from "class-validator";
+import { IsString } from 'class-validator';
 
 export class GetUserResponseDto {
-  id : string
+  id: string;
   name: string;
   email: string;
   createdAt: Date;
@@ -10,5 +10,5 @@ export class GetUserResponseDto {
 
 export class GetUserParamDto {
   @IsString()
-  readonly userId: string
+  readonly userId: string;
 }

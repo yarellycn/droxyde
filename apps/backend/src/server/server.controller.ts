@@ -28,7 +28,7 @@ import { UserService } from 'src/user/user.service';
 
 @Controller('server')
 export class ServerController {
-  constructor(private readonly serverService: ServerService) { }
+  constructor(private readonly serverService: ServerService) {}
 
   @Get(':id')
   async getServer(
@@ -52,7 +52,7 @@ export class ServersController {
     @Req() req: Request,
   ) {
     const server = await this.serverService.addServer(addServerDto);
-    const addUserDto: AddUserToServerRequeteDto = { serverId: server.id, };
+    const addUserDto: AddUserToServerRequeteDto = { serverId: server.id };
     const user = await this.userService.getUser((req as any).user.id);
 
     if (user == null) return;

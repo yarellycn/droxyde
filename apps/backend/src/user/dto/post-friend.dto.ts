@@ -1,13 +1,13 @@
-import { IsString } from "class-validator";
+import { IsString } from 'class-validator';
 
 export class PostFriendDto {
   friends: {
-    accept: Boolean;
+    accept: boolean;
     users: {
       id: string;
       name: string;
-    }
-  }[]
+    };
+  }[];
 }
 
 export class PostFriendParamDto {

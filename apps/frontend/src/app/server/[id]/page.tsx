@@ -170,7 +170,7 @@ export default function Server() {
         // Permet de récupérer les rôles de l'utilisateur
         const roles = await api.get(`/roles/user/${id}`, { withCredentials: true });
         const allRole = [];
-        for (let role of roles.data)
+        for (const role of roles.data)
         {
           allRole.push(role.role);
         }

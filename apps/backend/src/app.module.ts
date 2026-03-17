@@ -7,11 +7,20 @@ import { UserController, UsersController } from './user/user.controller';
 import { UserService } from './user/user.service';
 import { PrismaService } from './prisma/prisma.service';
 import { ServerService } from './server/server.service';
-import { ServerController, ServersController } from './server/server.controller';
-import { ChannelController, ChannelServerController } from './channel/channel.controller';
+import {
+  ServerController,
+  ServersController,
+} from './server/server.controller';
+import {
+  ChannelController,
+  ChannelServerController,
+} from './channel/channel.controller';
 import { ChannelService } from './channel/channel.service';
 import { MessageService } from './message/message.service';
-import { MessageChannelsController, MessageController } from './message/message.controller';
+import {
+  MessageChannelsController,
+  MessageController,
+} from './message/message.controller';
 import { CategoryController } from './category/category.controller';
 import { CategoryService } from './category/category.service';
 import { ChatGateway } from './socket';
@@ -41,7 +50,7 @@ import { RoleService } from './role/role.service';
     MessageController,
     CategoryController,
     RolesController,
-    RoleController
+    RoleController,
   ],
   providers: [
     AppService,
@@ -58,5 +67,4 @@ import { RoleService } from './role/role.service';
     RoleService,
   ],
 })
-export class AppModule { }
-
+export class AppModule {}

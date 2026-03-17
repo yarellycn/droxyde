@@ -1,9 +1,9 @@
-import { IsString } from "class-validator";
+import { IsString } from 'class-validator';
 
 export class PostResponseFriendParamDto {
   @IsString()
   readonly accept: boolean;
 
   @IsString()
-  readonly senderId: string
+  readonly senderId: string;
 }

@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, Get, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { AddCategoryRequeteDto } from './dto/add-category.dto';
 import { GetCategoriesResponseDto } from './dto/get-categories.dto';
 import { GetCategoryResponseDto } from './dto/get-category.dto';
@@ -16,14 +24,16 @@ export class CategoryController {
   async addCategory(@Body() addCategoryDto: AddCategoryRequeteDto) {
     this.categoryService.addCategory(addCategoryDto);
   }
-  
+
   @Get()
   async getAllCategories(): Promise<GetCategoriesResponseDto[]> {
     return this.categoryService.getAllCategories();
   }
-  
+
   @Get(':id')
-  async getCategory(@Param(':id') id: string): Promise<GetCategoryResponseDto | null> {
+  async getCategory(
+    @Param(':id') id: string,
+  ): Promise<GetCategoryResponseDto | null> {
     return this.categoryService.getCategory(id);
   }
 
@@ -35,8 +45,10 @@ export class CategoryController {
     this.categoryService.updateCategory(id, data);
   }
 
-  @Delete(":id")
-  async deleteCategory(@Param(':id') deleteCategoryDto: DeleteCategoryRequeteDto) {
+  @Delete(':id')
+  async deleteCategory(
+    @Param(':id') deleteCategoryDto: DeleteCategoryRequeteDto,
+  ) {
     this.categoryService.deleteCategory(deleteCategoryDto);
   }
 }
