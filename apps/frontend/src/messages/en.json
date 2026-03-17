@@ -67,7 +67,7 @@
     "friendRequestDeclined": "Friend request declined. Must be a spy!",
 
     "messageSendSuccess": "Message sent successfully! Let the chat begin!",
-    "messageSendError": "An error occurred while sending the message.",
+    "messageSendError": "Unable to send your message at the moment. 1, 2, 3 King of Silence! ",
 
     "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
     "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
@@ -89,7 +89,13 @@
     "Label5": "Delete channel",
     "Label6": "Edit the living room",
     "Recherche": "Search",
-    "Msg1": "Send a message in"
+    "Msg1": "Send a message in",
+
+    "serverProfile": "Server profile",
+    "serverName": "Server name",
+    "editButton": "Edit server profile",
+    "registerModif":"Save changes",
+    "backButton": "Back"
   },
 
   "Dashboard": {
@@ -144,5 +150,8 @@
         "leaveServer": "Leave server",
         "deleteServer": "Delete server"
     }
+
+    
+    
 
 }

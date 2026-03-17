@@ -66,7 +66,7 @@
     "friendRequestDeclined": "Demande d'ami refusée. C'est un espion !",
 
     "messageSendSuccess": "Message envoyé avec succès ! Que la discussion commence !",
-    "messageSendError": "Une erreur est survenue lors de l'envoi du message",
+    "messageSendError": "Impossible d'envoyer ton message pour le moment. 1,2,3 Roi du silence ! ",
 
     "userUpdateSuccess": "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
     "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
@@ -89,7 +89,12 @@
     "Label6": "Modifier le salon",
     "Recherche": "Recherche",
     "Msg1": "Envoyer un message dans",
-    "Kick": "Expulser"
+    "Kick": "Expulser",
+    "serverProfile": "Profil du serveur",
+    "serverName": "Nom du serveur",
+    "editButton": "Modifier le profil du serveur",
+    "registerModif":"Enregistrer les modifications",
+    "backButton": "Retour"
   },
 
   "Dashboard": {
@@ -145,5 +150,6 @@
         "leaveServer": "Quitter le serveur",
         "deleteServer": "Supprimer le serveur"
     }
+
 
   }
