@@ -8,6 +8,7 @@ import Input from "../ui/Input";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
 import { User } from "@shared-types/index";
+import {useTranslations} from "next-intl";
 
 export default function ActionServer({
   action,
@@ -23,6 +24,7 @@ export default function ActionServer({
   const { setServerList } = useUser();
   const { addToast } = useToast();
   const router = useRouter();
+  const t = useTranslations("actionServer");
 
   useEffect(() => {
     const fetch = async () => {
@@ -39,13 +41,13 @@ export default function ActionServer({
       const serverData = await api.post("/servers", data, {
         withCredentials: true,
       });
-      addToast(TOAST_MESSAGES.SERVER_CREATE_SUCCESS, "success");
+      addToast(t("serverCreationSuccess"), "success");
       onClose();
       setServerList(prev => [...prev, serverData.data]);
       router.push(`/server/${serverData.data.id}`);
     } catch (e)
     {
-      addToast(TOAST_MESSAGES.SERVER_CREATE_ERROR, "error");
+      addToast(t("serverCreationError"), "error");
       console.error(e)
     }
   };
@@ -61,11 +63,10 @@ export default function ActionServer({
           <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
             <div className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
               <h1 className="text-white text-center text-5xl font-semibold mt-4">
-                Crée ton serveur
+               {t("title")}
               </h1>
               <h2 className="text-center text-xl text-(--text-color-dark)">
-                Donne un nom et une icône à ton serveur pour commencer à
-                discuter avec tes amis. Tu pourras les modifier plus tard.
+                {t("subtitle")}
               </h2>
               <p>**** IMAGE LOADER A METTRE ****</p>
               <form
@@ -73,7 +74,7 @@ export default function ActionServer({
                 className="w-full uppercase"
               >
                 <label className="pl-5 text-xl">
-                  Nom du serveur
+                  {t("serverName")}
                   <br />
                   <Input
                     type="text"
@@ -81,28 +82,28 @@ export default function ActionServer({
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, name: e.target.value }))
                     }
-                    placeholder={`Le serveur de ${username?.name}`}
+                    placeholder={`${t("serverNamePlaceholder")}${username?.name}`}
                   />
                 </label>
-                <Button type="submit">Créer</Button>
+                <Button type="submit">{t("createButton")}</Button>
               </form>
               <h1 className="text-white text-center text-2xl font-semibold mt-4">
-                Tu as déjà une invitation ?
+                {t("invitationButton")}
               </h1>
               <Button variant="secondary" onClick={() => onSwitch("join")}>
                 <div className="flex items-center justify-center gap-4">
                   <Link2 />
-                  Rejoindre un serveur
+                  {t("joinServer")}
                 </div>
               </Button>
               <Button variant="text" type="button" onClick={onClose}>
-                Retour
+                {t("backButton")}
               </Button>
             </div>
           </section>
         </div>
       ) : (
-        action == "join" && (
+        action == t("join") && (
           <div>
             <div
               className="fixed inset-0 bg-black/60 z-40"
@@ -111,26 +112,25 @@ export default function ActionServer({
             <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
               <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
                 <h1 className="text-white text-center text-5xl font-semibold mt-4">
-                  Rejoindre un serveur
+                  {t("joinServer")}
                 </h1>
                 <h2 className="text-center text-xl text-(--text-color-dark)">
-                  Saisis ci-dessous un lien d&apos;invitation pour rejoindre un
-                  serveur existant.
+                  {t("subtitle2")}
                 </h2>
                 <div className="w-full uppercase">
                   <label className="pl-5 text-xl">
-                    Lien d&apos;invitation
+                    {t("inviteLink")}
                     <br />
                     <Input type="text" placeholder="https://chat.app/h9937D" />
                   </label>
                 </div>
-                <Button type="submit">Rejoindre le serveur</Button>
+                <Button type="submit">{t("joinButton")}</Button>
                 <Button
                   variant="text"
                   type="button"
                   onClick={() => onSwitch("create")}
                 >
-                  Retour
+                  {t("backButton")}
                 </Button>
               </form>
             </section>

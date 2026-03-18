@@ -8,7 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-
+import {useTranslations} from "next-intl";
 
 interface UserProfileProps {
   onClose: () => void;
@@ -21,6 +21,9 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
+  const t = useTranslations("userProfile");
+  
+  
 
   useEffect(() => {
     if (session?.user) {
@@ -38,7 +41,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
     e.preventDefault();
 
     if (!username || !email) {
-      addToast(TOAST_MESSAGES.USER_FIELDS_REQUIRED, "error");
+      addToast(t("identifierFieldRequired"), "error");
       return;
     }
 
@@ -49,10 +52,10 @@ export default function UserProfile({ onClose }: UserProfileProps) {
       await authClient.changeEmail({
         newEmail: email,
       });
-      addToast(TOAST_MESSAGES.USER_UPDATE_SUCCESS, "success");   
+      addToast(t("userUpdateSuccess"), "success");   
       setIsEditing(false);
     } catch (e) {
-      addToast(TOAST_MESSAGES.USER_UPDATE_ERROR, "error");
+      addToast(t("userUpdateError"), "error");
       console.error(e);
     }
   };
@@ -61,11 +64,11 @@ export default function UserProfile({ onClose }: UserProfileProps) {
     <section>
       <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
         <h1 className="text-white text-center text-5xl font-semibold mt-4">
-          Mon profil
+          {t("title")}
         </h1>
         <div className="w-full uppercase">
           <label className="pl-5 text-xl">
-            Nom d&apos;utilisateur
+            {t("userName")}
             <br />
             <Input
               type="text"
@@ -77,7 +80,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
         </div>
         <div className="w-full uppercase">
           <label className="pl-5 text-xl">
-            Adresse email
+            {t("email")}
             <br />
             <Input
               type="text"
@@ -95,15 +98,15 @@ export default function UserProfile({ onClose }: UserProfileProps) {
           <div className="flex items-center justify-center gap-4">
             {isEditing ? <Check /> : <Pencil />}
             {isEditing
-              ? "Enregistrer les modifications"
-              : "Modifier mon profil"}
+              ? t("registerModif")
+              : t("editButton2")}
           </div>
         </Button>
         {!isEditing && (
           <Button type="button" variant="danger" onClick={handleLogout}>
             <div className="flex items-center justify-center gap-4">
               <LogOut />
-              Se déconnecter
+              {t("logoutButton")}
             </div>
           </Button>
         )}
@@ -118,7 +121,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
             }
           }}
         >
-          Retour
+          {t("backButton")}
         </Button>
       </form>
     </section>

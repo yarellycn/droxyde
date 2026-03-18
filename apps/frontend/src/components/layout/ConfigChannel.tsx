@@ -2,6 +2,7 @@ import { api } from "@/lib/axios";
 import { Channel } from "@shared-types/index";
 import { Hash, Megaphone } from "lucide-react";
 import { useState } from "react";
+import {useTranslations} from "next-intl";
 
 export default function ConfigChannel({
   idServer,
@@ -16,6 +17,7 @@ export default function ConfigChannel({
     name: "",
     type: true,
   });
+  const t = useTranslations("configChannel");
 
   const handleChannel = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -26,17 +28,18 @@ export default function ConfigChannel({
     handleCreateChannel(channelData.data);
   };
 
+
   return (
     <form
       onSubmit={handleChannel}
       className="bg-[#2f1c3d] fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 w-100 h-max p-4 rounded-[10px] z-48"
     >
       <h1 className="text-[rgb(224,224,224)] text-[26px] font-medium">
-        Créer un salon
+        {t("createChannel")}
       </h1>
 
       <h2 className="text-[rgb(224,224,224)] text-[18px] font-medium">
-        Type de salon
+        {t("channelType")}
       </h2>
 
       <div className="mt-4">
@@ -62,12 +65,12 @@ export default function ConfigChannel({
             "
           />
           <h1 className="flex items-center gap-1.5">
-            <Hash size="16" /> Texte
+            <Hash size="16" /> {t("textChannel")}
           </h1>
         </div>
 
         <p className="text-[#a3a3a3] ml-7">
-          Partage des images, des GIF, des émojis, des opinions et des blagues
+          {t("textChannelDescription")}
         </p>
       </div>
 
@@ -94,17 +97,17 @@ export default function ConfigChannel({
             "
           />
           <h1 className="flex items-center gap-1.5">
-            <Megaphone size="16" /> Vocal
+            <Megaphone size="16" /> {t("voiceChannel")}
           </h1>
         </div>
 
         <p className="text-[#a3a3a3] ml-7">
-          Rejoins tes amis en vocal, en vidéo et avec le partage d&apos;écran
+          {t("voiceChannelDescription")}
         </p>
       </div>
 
       <div className="mt-6 text-[rgb(224,224,224)] text-[18px]">
-        <label>Nom du salon</label>
+        <label>{t("channelName")}</label>
         <input
           value={data.name}
           onChange={(e) =>
@@ -114,7 +117,7 @@ export default function ConfigChannel({
             }))
           }
           className="bg-[#2f1c3d] text-[rgb(224,224,224)] w-full h-8 rounded-md flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-          placeholder="Nom du salon"
+          placeholder={t("channelName")}
         />
       </div>
 
@@ -124,13 +127,13 @@ export default function ConfigChannel({
           onClick={handleChannelConfig}
           className="bg-[#3f2154] cursor-pointer border border-[rgba(121,121,121,0.2)] w-40 h-10 rounded-md"
         >
-          Annuler
+          {t("Canceled")}
         </button>
         <button
           type="submit"
           className="bg-[hsl(232.941_46.667%_50%)] cursor-pointer border border-[rgba(121,121,121,0.2)] w-40 h-10 rounded-md"
         >
-          Créer un salon
+          {t("createButton1")}
         </button>
       </div>
     </form>
