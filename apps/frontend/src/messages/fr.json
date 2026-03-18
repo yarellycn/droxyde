@@ -104,8 +104,15 @@
     "all": "Tous",
     "add": "Ajouter",
     "searchOrStart": "Recherche ou lance une conversation",
-    "addaFriend": "Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord."
-
+    "addaFriend": "Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.",
+    "friendRequestSuccess": "Demande d'ami envoyée avec succès ! Nouveau compagnon d'équipage en vue !",
+    "friendRequestError": "Aucun utilisateur trouvé avec cet identifiant. Vérifie les informations et réessaye !",
+    "friendRequestAccepted": "Demande d'ami acceptée ! Un nouvel allié rejoint ton équipage.",
+    "friendRequestDeclined": "Demande d'ami refusée. C'est un espion !",
+    "serverJoinSuccess": "Rejoint le serveur avec succès ! Bienvenue chez les chti !",
+    "messageSendError": "Impossible d'envoyer ton message pour le moment. 1,2,3 Roi du silence ! ",
+    "kickass": "Vous avez été kick du serveur !!",
+    "kickassEscape": "Ouf pas loin du ban comportez vous bien la prochaine fois ..."
   },
 
   "actionServer": {

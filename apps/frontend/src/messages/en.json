@@ -105,7 +105,15 @@
     "all": "All",
     "add": "Add",
     "searchOrStart": "Search or start a conversation",
-    "addaFriend": "You can add friends using their Discord usernames."
+    "addaFriend": "You can add friends using their Discord usernames.",
+    "friendRequestSuccess": "Friend request sent successfully! A new crewmate is on the horizon!",
+    "friendRequestError": "No user found with that identifier. Check the info and try again!",
+    "friendRequestAccepted": "Friend request accepted! A new ally joins your crew.",
+    "friendRequestDeclined": "Friend request declined. Must be a spy!",
+    "serverJoinSuccess": "Joined the server successfully! Welcome to the crew!",
+    "messageSendError": "Unable to send your message at the moment. 1, 2, 3 King of Silence! ",
+    "kickass": "You have been kicked from the server!!",
+    "kickassEscape": "Phew, not far from being banned! Behave yourself next time..."
   },
 
   "actionServer": {

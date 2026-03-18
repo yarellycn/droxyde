@@ -11,7 +11,7 @@ import { api } from "@/lib/axios";
 import MessageList from "@/components/layout/MessageList";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import {useTranslations} from "next-intl";
+import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
 import { Friend, Server, PrivateMessage } from "@shared-types/index";
 import Image from "next/image";
@@ -37,45 +37,40 @@ export default function DashboardPage() {
   const t = useTranslations("Dashboard");
 
   // Toaster/Alerte de notification d'erreur ou de succès pour les envois de demandes d'amis
-  const handleFriendRequest = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
+  const handleFriendRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    try
-    {
+    try {
       await api.post(
         "/users/send",
         { identifier: encodeURIComponent(identifier) },
-        { withCredentials: true }
+        { withCredentials: true },
       );
 
       setIdentifier("");
-      socketSendUser(userData?.id ?? "", "user_send_notify")
+      socketSendUser(userData?.id ?? "", "user_send_notify");
 
-      addToast(TOAST_MESSAGES.FRIEND_REQUEST_SUCCESS, "success");
-    } catch (e)
-    {
-      addToast(TOAST_MESSAGES.FRIEND_REQUEST_ERROR, "error");
-      console.error(e)
+      addToast(t("friendRequestSuccess"), "success");
+    } catch (e) {
+      addToast(t("friendRequestError"), "error");
+      console.error(e);
     }
   };
 
-  // Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket, 
+  // Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket,
   // puis affiche une notification toast de succès ou d'erreur selon le résultat
 
   const handleFriendAccept = async (
     e: React.MouseEvent<HTMLButtonElement>,
     senderId: string,
-    accept: boolean
+    accept: boolean,
   ) => {
     e.preventDefault();
-    try
-    {
+    try {
       await api.post(
         "/users/response",
         { senderId, accept },
-        { withCredentials: true }
+        { withCredentials: true },
       );
       await api.delete(`/notify/${userData?.id}`, {
         withCredentials: true,
@@ -84,30 +79,31 @@ export default function DashboardPage() {
       socketSendUser(senderId, "user_accept_notify");
       socketSendUser(userData?.id ?? "", "user_accept_notify");
 
-      if (accept)
-      {
-        addToast(TOAST_MESSAGES.FRIEND_ACCEPT_SUCCESS, "success");
-      } else
-      {
-        addToast(TOAST_MESSAGES.FRIEND_REJECT_SUCCESS, "success");
+      if (accept) {
+        addToast(t("friendRequestAccepted"), "success");
+      } else {
+        addToast(t("friendRequestDeclined"), "success");
       }
-    } catch (e)
-    {
-      addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
-      console.error(e)
+    } catch (e) {
+      addToast(t("serverJoinSuccess"), "error");
+      console.error(e);
     }
   };
 
   // Afficher la discussion avec un utilisateur
   const handleUserDiscussion = async (receiverId: string) => {
-    const discussion = await api.get(`/messages/private/${receiverId}`, { withCredentials: true });
+    const discussion = await api.get(`/messages/private/${receiverId}`, {
+      withCredentials: true,
+    });
     setPrivateMessage(discussion.data);
     setReceiverId(receiverId);
     setNavbar("discussion");
   };
 
   // Envoi des messages privés
-  const handleSendPrivateMessage = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSendPrivateMessage = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
     e.preventDefault();
     if (!userData) return;
     const userPrivateMessage = await api.post(
@@ -115,31 +111,32 @@ export default function DashboardPage() {
       { receiverId: receiverId, message: userMessage, name: userData?.name },
       { withCredentials: true },
     );
-    
+
     try {
       // Ajout du message dynamique au sender
-      setPrivateMessage(prev => [...prev, userPrivateMessage.data]);
+      setPrivateMessage((prev) => [...prev, userPrivateMessage.data]);
 
       // Envoi du message au receiver avec le socket
-      socketSendUser(receiverId, "user_private_message", userPrivateMessage.data)
+      socketSendUser(
+        receiverId,
+        "user_private_message",
+        userPrivateMessage.data,
+      );
       setUserMessage("");
     } catch (error) {
-        console.error("Erreur lors de l'envoi du message.", error);
+      console.error(t("messageSendError"), error);
     }
-  }
+  };
 
   useEffect(() => {
     const fetcherServer = async () => {
-
       // Charger la liste d'ami
-      try
-      {
+      try {
         const friendList = await api.get("/users", {
           withCredentials: true,
         });
         setFriend(friendList.data.friends);
-      } catch (error)
-      {
+      } catch (error) {
         console.error(
           "Erreur lors de la récupération de la liste d'ami:",
           error,
@@ -147,14 +144,12 @@ export default function DashboardPage() {
       }
 
       // Charger le nombre de notifications de type friend_request
-      try
-      {
+      try {
         const res = await api.get("/notify/type/friend_request", {
           withCredentials: true,
         });
         setCountNotify(res.data.length);
-      } catch (error)
-      {
+      } catch (error) {
         console.error(
           "Erreur lors de la récupération des notifications:",
           error,
@@ -162,8 +157,7 @@ export default function DashboardPage() {
       }
 
       // Vérification de l'url pour afficher la popup de kick
-      if (url == "/dashboard?state=kick")
-      {
+      if (url == "/dashboard?state=kick") {
         router.push("/dashboard");
         setKickUser(true);
       }
@@ -174,7 +168,7 @@ export default function DashboardPage() {
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
-      {kickUser &&
+      {kickUser && (
         <>
           <div
             className="fixed inset-0 bg-black/60 z-40"
@@ -182,12 +176,12 @@ export default function DashboardPage() {
           ></div>
           <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
             <div className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
-              <h1 className="text-red-700 text-[24px]">Vous avez été kick du serveur !!</h1>
-              <p className="">Ouf pas loin du ban comportez vous bien la prochaine fois ...</p>
+              <h1 className="text-red-700 text-[24px]">{t("kickass")}</h1>
+              <p className="">{t("kickassEscape")}</p>
             </div>
           </section>
         </>
-      }
+      )}
       {actionServer !== "" && (
         <ActionServer
           action={actionServer}
@@ -217,21 +211,19 @@ export default function DashboardPage() {
                 alt="Logo"
               />
             </li>
-            {
-              (serverList ?? []).map((item: Server, index: number) => (
-                <li key={item.id} className={index === 0 ? "mt-3" : ""}>
-                  <button onClick={() => router.push(`/server/${item.id}`)}>
-                    <Image
-                      src="/logo.png"
-                      width={48}
-                      height={48}
-                      className="rounded-2xl aspect-square cursor-pointer mb-3"
-                      alt="Logo"
-                    />
-                  </button>
-                </li>
-              ))
-            }
+            {(serverList ?? []).map((item: Server, index: number) => (
+              <li key={item.id} className={index === 0 ? "mt-3" : ""}>
+                <button onClick={() => router.push(`/server/${item.id}`)}>
+                  <Image
+                    src="/logo.png"
+                    width={48}
+                    height={48}
+                    className="rounded-2xl aspect-square cursor-pointer mb-3"
+                    alt="Logo"
+                  />
+                </button>
+              </li>
+            ))}
             <li>
               <div
                 onClick={() => setActionServer("create")}
@@ -240,7 +232,7 @@ export default function DashboardPage() {
                 <Plus size="26" />
               </div>
             </li>
-          </ul >
+          </ul>
           <div className="flex-1 bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl overflow-hidden p-2.5">
             <div className="border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14">
               <button className="bg-[#3e2550] w-full h-full text-xl text-white rounded-xl cursor-pointer">
@@ -254,13 +246,17 @@ export default function DashboardPage() {
             </div>
             <div className="flex flex-col pt-2.5">
               <h2 className="flex items-center pl-3 justify-between text-[rgb(224,224,224)] text-[20px]">
-                {t("header")}<Plus size="18" />
+                {t("header")}
+                <Plus size="18" />
               </h2>
               <ul>
                 {(friend ?? [])
                   .filter((item: Friend) => item.accept)
                   .map((frd: Friend, index: number) => (
-                    <li key={index} onClick={() => handleUserDiscussion(frd.sender.id)}>
+                    <li
+                      key={index}
+                      onClick={() => handleUserDiscussion(frd.sender.id)}
+                    >
                       <UserInfo name={frd.sender.name} />
                     </li>
                   ))}
@@ -270,7 +266,7 @@ export default function DashboardPage() {
           <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2">
             <UserPanel />
           </div>
-        </Resizable >
+        </Resizable>
         <div className="flex-1 bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] pb-2.5 pt-2.5 pr-6 pl-6">
           <div className="flex border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14 gap-4">
             <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
@@ -295,12 +291,12 @@ export default function DashboardPage() {
                 onClick={() => setNavbar("add")}
                 className={`text-[22px] h-full gap-2 text-white bg-[rgb(68,82,187)] hover:bg-[#4f5dce] font-medium ${navbar == "add" && "bg-[rgb(68,82,187,.3)] text-[rgb(93,112,255)]"} cursor-pointer pl-3 pr-3 rounded-xl`}
               >
-               {t("add")}
+                {t("add")}
               </button>
             </div>
           </div>
           <div className="relative h-[83vh] pb-2.5">
-            {navbar == "online" ? 
+            {navbar == "online" ? (
               <>
                 <input
                   className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
@@ -308,18 +304,21 @@ export default function DashboardPage() {
                 />
                 <p className="text-[22px] text-white mt-6">{t("online")}- 24</p>
               </>
-            : navbar == "add" ?
+            ) : navbar == "add" ? (
               <>
-                <h1 className="font-medium text-3xl text-white mt-4"> {t("add")}</h1>
+                <h1 className="font-medium text-3xl text-white mt-4">
+                  {" "}
+                  {t("add")}
+                </h1>
                 <h2 className="text-white text-xl">{t("addaFriend")}</h2>
                 <form onSubmit={handleFriendRequest}>
-                <input
-                  onChange={(e) => setIdentifier(e.target.value)}
-                  value={identifier}
-                  className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-                  placeholder={t("addaFriend")}
-                />
-              </form>
+                  <input
+                    onChange={(e) => setIdentifier(e.target.value)}
+                    value={identifier}
+                    className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
+                    placeholder={t("addaFriend")}
+                  />
+                </form>
                 <ul className="flex flex-col gap-4">
                   {(friend ?? [])
                     .filter((item: Friend) => !item.accept)
@@ -363,7 +362,7 @@ export default function DashboardPage() {
                     ))}
                 </ul>
               </>
-            : (
+            ) : (
               navbar == "discussion" && (
                 <>
                   <div>
@@ -395,11 +394,11 @@ export default function DashboardPage() {
           </div>
           {navbar == "discussion" && (
             <form
-              onSubmit={e => handleSendPrivateMessage(e)}
+              onSubmit={(e) => handleSendPrivateMessage(e)}
               className="w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
             >
               <input
-                onChange={e => setUserMessage(e.target.value)}
+                onChange={(e) => setUserMessage(e.target.value)}
                 value={userMessage}
                 className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
                 placeholder="Envoyer un message à user"
@@ -409,7 +408,7 @@ export default function DashboardPage() {
         </div>
 
         <div className="bg-[#45295b] w-86 h-full"></div>
-      </div >
-    </div >
+      </div>
+    </div>
   );
 }
