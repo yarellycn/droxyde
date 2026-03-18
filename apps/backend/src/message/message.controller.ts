@@ -14,6 +14,7 @@ import {
 } from './dto/get-messages.dto';
 import { DeleteMessageParamDto } from './dto/delete-message.dto';
 import { MessageService } from './message.service';
+import type { AuthenticatedRequest } from '@shared-types/index';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -35,13 +36,9 @@ export class MessageChannelsController {
   async addMessage(
     @Body() body: AddMessageBodyDto,
     @Param() params: AddMessageParamDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
-    return this.messageService.addMessage(
-      params.id,
-      (req as any).user.id,
-      body,
-    );
+    return this.messageService.addMessage(params.id, req.user.id, body);
   }
 
   @Get(':id/messages')

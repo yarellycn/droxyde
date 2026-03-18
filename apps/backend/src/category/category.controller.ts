@@ -22,7 +22,7 @@ export class CategoryController {
 
   @Post()
   async addCategory(@Body() addCategoryDto: AddCategoryRequeteDto) {
-    this.categoryService.addCategory(addCategoryDto);
+    await this.categoryService.addCategory(addCategoryDto);
   }
 
   @Get()
@@ -42,13 +42,13 @@ export class CategoryController {
     @Param(':id') id: string,
     @Body() data: Partial<UpdateCategoryRequeteDto>,
   ) {
-    this.categoryService.updateCategory(id, data);
+    await this.categoryService.updateCategory(id, data);
   }
 
   @Delete(':id')
   async deleteCategory(
     @Param(':id') deleteCategoryDto: DeleteCategoryRequeteDto,
   ) {
-    this.categoryService.deleteCategory(deleteCategoryDto);
+    await this.categoryService.deleteCategory(deleteCategoryDto);
   }
 }

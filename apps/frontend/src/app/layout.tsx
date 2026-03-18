@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { Genos } from "next/font/google";
 import "./globals.css";
-import { SocketProvider } from "@/providers/SocketProvider";
 import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
-import { ServerProvider } from "@/hooks/useServerSocket";
 import { UserProvider } from "@/hooks/useUserSocket";
 import { NextIntlClientProvider } from "next-intl";
 import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { cookies } from "next/headers";
 import { messages, AppLocale } from "@/messages";
+import { ServerProvider } from "@/hooks/useServerSocket";
 
 const genos = Genos({
   subsets: ["latin"],
@@ -37,16 +36,14 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages[locale]}>
           <ToastProvider>
             <AuthGate>
-              <SocketProvider>
-                <ServerProvider>
-                  <UserProvider>
-                    <div className="w-full flex justify-end p-4">
-                      <LanguageSwitcher />
-                    </div>
-                    {children}
-                  </UserProvider>
-                </ServerProvider>
-              </SocketProvider>
+              <ServerProvider>
+                <UserProvider>
+                  <div className="w-full flex justify-end p-4">
+                    <LanguageSwitcher />
+                  </div>
+                  {children}
+                </UserProvider>
+              </ServerProvider>
             </AuthGate>
           </ToastProvider>
         </NextIntlClientProvider>

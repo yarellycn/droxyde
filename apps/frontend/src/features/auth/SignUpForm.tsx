@@ -11,7 +11,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpValues } from "./schemas";
 import { Eye, EyeOff } from "lucide-react";
-import {useFormatter, useTranslations} from "next-intl";
+import {useTranslations} from "next-intl";
 
 const getIdentifier = () => {
   const random = Math.floor(Math.random() * 10000);
@@ -20,7 +20,6 @@ const getIdentifier = () => {
 
 const SignUpForm = () => {
   const router = useRouter();
-  const format = useFormatter();
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const t = useTranslations("registerForm");

@@ -23,8 +23,8 @@ export class PrivateMessageService {
         message: true,
         createdAt: true,
         name: true,
-        id: true
-      }
+        id: true,
+      },
     });
   }
 
@@ -67,7 +67,7 @@ export class PrivateMessageService {
   // Supprimer un message d'une conversation privé
   async deletePrivateMessage(messageId: string) {
     return await this.prisma.privateMessage.delete({
-      where: { id: messageId }
-    })
+      where: { id: messageId },
+    });
   }
 }

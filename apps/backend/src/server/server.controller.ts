@@ -23,6 +23,7 @@ import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import { RoleService } from 'src/role/role.service';
 import { UserService } from 'src/user/user.service';
+import type { AuthenticatedRequest } from '@shared-types/index';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -49,29 +50,31 @@ export class ServersController {
   @Post()
   async addServer(
     @Body() addServerDto: AddServerRequeteDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     const server = await this.serverService.addServer(addServerDto);
     const addUserDto: AddUserToServerRequeteDto = { serverId: server.id };
-    const user = await this.userService.getUser((req as any).user.id);
+    const user = await this.userService.getUser(req.user.id);
 
     if (user == null) return;
 
     await this.roleService.assignRole(
       server.id,
-      (req as any).user.id,
+      req.user.id,
       user.name,
       'Admin',
     );
     return await this.serverService.addUserToServer(
       addUserDto.serverId,
-      (req as any).user.id,
+      req.user.id,
     );
   }
 
   @Get()
-  async getServerForUser(@Req() req: Request): Promise<GetServerForUser[]> {
-    return await this.serverService.getServerForUser((req as any).user.id);
+  async getServerForUser(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<GetServerForUser[]> {
+    return await this.serverService.getServerForUser(req.user.id);
   }
 
   @Get()
@@ -95,34 +98,28 @@ export class ServersController {
   @Post(':serverId/join')
   async addUserToServer(
     @Param() params: AddUserToServerRequeteDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
-    const user = await this.userService.getUser((req as any).user.id);
+    const user = await this.userService.getUser(req.user.id);
 
     if (user == null) return;
 
     await this.roleService.assignRole(
       params.serverId,
-      (req as any).user.id,
+      req.user.id,
       user.name,
       'Membre',
     );
-    await this.serverService.addUserToServer(
-      params.serverId,
-      (req as any).user.id,
-    );
+    await this.serverService.addUserToServer(params.serverId, req.user.id);
   }
 
   @Post(':id/leave')
   async removeUserFromServer(
     @Param() params: RemoveUserFromServerRequeteDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
-    await this.roleService.deleteAllRoles(params.id, (req as any).user.id);
-    await this.serverService.removeUserFromServer(
-      params.id,
-      (req as any).user.id,
-    );
+    await this.roleService.deleteAllRoles(params.id, req.user.id);
+    await this.serverService.removeUserFromServer(params.id, req.user.id);
   }
 
   @Get(':id')

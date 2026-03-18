@@ -127,32 +127,43 @@ export type SocketServerType =
   | UserRole;
 
 export type SocketChannelType = | UserMessage;
+export type SocketTypes<D = SocketMsgType> =  D;
 
 export type SocketMsgType = 
   | SocketUserType
   | SocketServerType
-  | SocketChannelType;
+  | SocketChannelType
+  
+export type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
 export interface UserContextType {
   privateMessage: PrivateMessage[];
-  setPrivateMessage: React.Dispatch<React.SetStateAction<PrivateMessage[]>>;
+  setPrivateMessage: Setter<PrivateMessage[]>;
   countNotify: number;
-  setCountNotify: React.Dispatch<React.SetStateAction<number>>;
+  setCountNotify: Setter<number>;
   friend: Friend[];
-  setFriend: React.Dispatch<React.SetStateAction<Friend[]>>;
+  setFriend: Setter<Friend[]>;
+  userData: User | undefined;
+  setUserData: Setter<User | undefined>;
   serverList: Server[];
-  setServerList: React.Dispatch<React.SetStateAction<Server[]>>;
+  setServerList: Setter<Server[]>;
+  socket: any;
 }
 
 export interface ServerContextType {
-  roomChannel: string;
-  setRoomChannel: React.Dispatch<React.SetStateAction<string>>;
   channelList: Channel[];
-  setChannelList: React.Dispatch<React.SetStateAction<Channel[]>>;
+  setChannelList: Setter<Channel[]>;
+  roomChannel: string;
+  setRoomChannel: Setter<string>;
   roomServer: string;
-  setRoomServer: React.Dispatch<React.SetStateAction<string>>;
+  setRoomServer: Setter<string>;
   message: Message[];
-  setMessage: React.Dispatch<React.SetStateAction<Message[]>>;
+  setMessage: Setter<Message[]>;
   userServer: Record<string, Role[]>;
-  setUserServer: React.Dispatch<React.SetStateAction<Record<string, Role[]>>>;
+  setUserServer: Setter<Record<string, Role[]>>;
+}
+
+
+export interface AuthenticatedRequest extends Request {
+  user: User;
 }

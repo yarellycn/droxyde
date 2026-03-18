@@ -10,18 +10,18 @@ import {
 import { NotifyService } from './notify.service';
 import { DeleteNotifyDTO } from './dto/delete-notify.dto';
 import { AddNotifyBodyDTO } from './dto/add-notify.dto';
+import type { AuthenticatedRequest } from '@shared-types/index';
 
 @Controller('notify')
 export class NotifyController {
   constructor(private readonly notifyService: NotifyService) {}
 
   @Post()
-  async addNotify(@Body() body: AddNotifyBodyDTO, @Req() req: Request) {
-    await this.notifyService.addNotification(
-      (req as any).user.id,
-      body.id,
-      body.type,
-    );
+  async addNotify(
+    @Body() body: AddNotifyBodyDTO,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.notifyService.addNotification(req.user.id, body.id, body.type);
   }
 
   @Get()
@@ -32,10 +32,10 @@ export class NotifyController {
   @Get('type/:type')
   async getUserTypeNotifications(
     @Param() params: AddNotifyBodyDTO,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     return await this.notifyService.getUserTypeNotifications(
-      (req as any).user.id,
+      req.user.id,
       params.type,
     );
   }

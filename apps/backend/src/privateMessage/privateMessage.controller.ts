@@ -15,6 +15,7 @@ import {
   UpdatePrivateMessageParamDto,
   UpdatePrivateMessageRequeteDto,
 } from './dto/update-privateMessage.dto';
+import type { AuthenticatedRequest } from '@shared-types/index';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('messages/private')
@@ -24,10 +25,10 @@ export class PrivateMessageController {
   @Post()
   async addPrivateMessage(
     @Body() body: AddPrivateMessageDTO,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     return await this.privateMessageService.addPrivateMessage(
-      (req as any).user.id,
+      req.user.id,
       body,
     );
   }
@@ -35,10 +36,10 @@ export class PrivateMessageController {
   @Get(':receiverId')
   async getPrivateMessage(
     @Param() params: GetPrivateMessageDTO,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     return await this.privateMessageService.getPrivateMessage(
-      (req as any).user.id,
+      req.user.id,
       params.receiverId,
     );
   }
@@ -48,20 +49,18 @@ export class PrivateMessageController {
     @Body() body: UpdatePrivateMessageRequeteDto,
     @Param() params: UpdatePrivateMessageParamDto,
   ) {
-    const updatedMessage = await this.privateMessageService.updatePrivateMessage(
-    params.id,
-    body.message
-  );
+    const updatedMessage =
+      await this.privateMessageService.updatePrivateMessage(
+        params.id,
+        body.message,
+      );
 
-  // Return the updated message (so frontend has the correct id)
-  return updatedMessage;
+    // Return the updated message (so frontend has the correct id)
+    return updatedMessage;
   }
 
-  @Delete(":messageId")
-  async deletePrivateMessage(
-    @Body() body: GetPrivateMessageDTO,
-    @Req() req: Request,
-  ) {
+  @Delete(':messageId')
+  async deletePrivateMessage(@Body() body: GetPrivateMessageDTO) {
     await this.privateMessageService.deletePrivateMessage(body.messageId);
   }
 }

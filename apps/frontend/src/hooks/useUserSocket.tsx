@@ -3,28 +3,32 @@
 import { api } from "@/lib/axios";
 import { useRouter } from "next/navigation";
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from "react";
-import { SocketTypes, useEventSocket } from "./useEventSocket";
-import { Friend, PrivateMessage, Server, SocketUserType, User, UserContextType } from "@shared-types/index";
+import { useEventSocket } from "./useEventSocket";
+import { Friend, PrivateMessage, Server, SocketTypes, SocketUserType, User, UserContextType } from "@shared-types/index";
+import { getSocket, socketJoin } from "@/services/socket";
+import { type Socket } from "socket.io-client";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
 export const UserProvider = ({ children }: PropsWithChildren) => {
     const [serverList, setServerList] = useState<Server[]>([]);
     const [privateMessage, setPrivateMessage] = useState<PrivateMessage[]>([]);
-    const [userData, setUserData] = useState<User | undefined >(undefined);
+    const [userData, setUserData] = useState<User>();
     const [countNotify, setCountNotify] = useState(0);
     const [friend, setFriend] = useState<Friend[]>([]);
+    const [socket] = useState<Socket | null>(getSocket());
     const router = useRouter();
 
     useEffect(() => {
       const fetcherServer = async () => {
-          // Charger la liste des serveurs de l'utilisateur
-          const res = await api.get("/servers", { withCredentials: true });
-          setServerList(res.data);
+        // Charger la liste des serveurs de l'utilisateur
+        const res = await api.get("/servers", { withCredentials: true });
+        setServerList(res.data);
 
-          // Récupération des infos de l'utilisateur
-          const user = await api.get("/me", { withCredentials: true });
-          setUserData(user.data);
+        // Récupération des infos de l'utilisateur
+        const user = await api.get("/me", { withCredentials: true });
+        setUserData(user.data);
+        socketJoin(res.data.id);
       }
       fetcherServer();
     }, []);
@@ -61,7 +65,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
     }, [router, countNotify]));
 
   return (
-    <UserContext.Provider value={{ privateMessage, setPrivateMessage, setCountNotify, countNotify, setFriend, friend, serverList, setServerList }}>
+    <UserContext.Provider value={{ socket, userData, setUserData, privateMessage, setPrivateMessage, setCountNotify, countNotify, setFriend, friend, serverList, setServerList }}>
       {children}
     </UserContext.Provider>
   );

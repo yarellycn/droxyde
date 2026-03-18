@@ -10,6 +10,7 @@ import {
 import { RoleService } from './role.service';
 import { AssignRoleDto, ParamRoleDto } from './dto/add-role.dto';
 import { UserService } from 'src/user/user.service';
+import type { AuthenticatedRequest } from '@shared-types/index';
 
 @Controller('role')
 export class RolesController {
@@ -32,23 +33,26 @@ export class RoleController {
   async assignRole(
     @Param() params: ParamRoleDto,
     @Body() body: AssignRoleDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     // Récupération du name du user pour le passer dans le role
-    const user = await this.userService.getUser((req as any).user.id);
+    const user = await this.userService.getUser(req.user.id);
 
     if (user == null) return;
     return this.roleService.assignRole(
       params.serverId,
-      (req as any).user.id,
+      req.user.id,
       user.name,
       body.role,
     );
   }
 
   @Get('user/:serverId')
-  async getUserRoles(@Param() params: ParamRoleDto, @Req() req: Request) {
-    return this.roleService.getUserRoles(params.serverId, (req as any).user.id);
+  async getUserRoles(
+    @Param() params: ParamRoleDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.roleService.getUserRoles(params.serverId, req.user.id);
   }
 
   @Get(':serverId')
@@ -57,10 +61,10 @@ export class RoleController {
   }
 
   @Delete(':serverId')
-  async deleteAllRoles(@Param() params: ParamRoleDto, @Req() req: Request) {
-    return await this.roleService.deleteAllRoles(
-      params.serverId,
-      (req as any).user.id,
-    );
+  async deleteAllRoles(
+    @Param() params: ParamRoleDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return await this.roleService.deleteAllRoles(params.serverId, req.user.id);
   }
 }

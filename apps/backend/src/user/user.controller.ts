@@ -6,6 +6,7 @@ import { PostFriendParamDto } from './dto/post-friend.dto';
 import { PostResponseFriendParamDto } from './dto/response-friend.dto';
 import { GetUserParamDto } from './dto/get-user.dto';
 import { NotifyService } from 'src/notify/notify.service';
+import type { AuthenticatedRequest } from '@shared-types/index';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('me')
@@ -13,8 +14,10 @@ export class UserController {
   constructor(private readonly userService: UserService) {}
 
   @Get()
-  async getUser(@Req() req: Request): Promise<GetUsersResponseDto | null> {
-    return this.userService.getUser((req as any).user.id);
+  async getUser(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<GetUsersResponseDto | null> {
+    return this.userService.getUser(req.user.id);
   }
 }
 
@@ -26,8 +29,10 @@ export class UsersController {
   ) {}
 
   @Get()
-  async getAllFriends(@Req() req: Request): Promise<GetFriendDto | null> {
-    return await this.userService.getAllFriends((req as any).user.id);
+  async getAllFriends(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<GetFriendDto | null> {
+    return await this.userService.getAllFriends(req.user.id);
   }
 
   @Get(':userId')
@@ -38,15 +43,15 @@ export class UsersController {
   @Post('send')
   async sendFriendRequest(
     @Body() params: PostFriendParamDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     const identifier = decodeURIComponent(params.identifier);
     const targetUserSend = await this.userService.sendFriendRequest(
-      (req as any).user.id,
+      req.user.id,
       identifier,
     );
     await this.notifyService.addNotification(
-      (req as any).user.id,
+      req.user.id,
       targetUserSend.userId,
       'friend_request',
     );
@@ -56,10 +61,10 @@ export class UsersController {
   @Post('response')
   async responseFriendRequest(
     @Body() params: PostResponseFriendParamDto,
-    @Req() req: Request,
+    @Req() req: AuthenticatedRequest,
   ) {
     await this.userService.responseFriendRequest(
-      (req as any).user.id,
+      req.user.id,
       params.senderId,
       params.accept,
     );
