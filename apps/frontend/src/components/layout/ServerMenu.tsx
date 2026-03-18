@@ -4,6 +4,9 @@ import React from "react";
 import { ChevronDown } from "lucide-react";
 import type { MenuProps } from "antd";
 import { ConfigProvider, Dropdown, Space } from "antd";
+import {useTranslations} from "next-intl";
+
+
 
 interface ServerMenuProps {
   serverName?: string;
@@ -16,14 +19,16 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
   onOpenProfile,
   inviteLink,
 }) => {
+  const t = useTranslations("serverMenu");
+  
   const items: MenuProps["items"] = [
     {
-      label: "Profil du serveur",
+      label: t("serverSettings"),
       key: "0",
       onClick: onOpenProfile,
     },
     {
-      label: "Inviter sur le serveur",
+      label: t("invitePeople"),
       key: "1",
       onClick: inviteLink,
     },
@@ -31,7 +36,7 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
       type: "divider",
     },
     {
-      label: "Supprimer le serveur",
+      label: t("deleteServer"),
       key: "2",
       danger: true,
     },

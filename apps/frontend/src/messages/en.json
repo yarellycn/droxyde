@@ -66,11 +66,11 @@
     "friendRequestDeclined": "Friend request declined. Must be a spy!",
 
     "messageSendSuccess": "Message sent successfully! Let the chat begin!",
-    "messageSendError": "An error occurred while sending the message.",
+    "messageSendError": "Unable to send your message at the moment. 1, 2, 3 King of Silence! ",
 
     "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
     "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
-    "identifierFieldRequired": "Oops! Add a username or an email.",
+    "identifierFieldRequired": "No changes made. Random username proposal Xx_Sasuke_xX",
 
     "usernameFieldRequired": "A username is required. Enter your username or email to continue!",
     "emailFieldRequired": "An email address is required. Enter your email to continue!",
@@ -86,7 +86,16 @@
     "Label3": "Create a category",
     "Label4": "Invite to the server",
     "Label5": "Delete channel",
-    "Label6": "Edit the living room"
+    "Label6": "Edit the living room",
+    "Recherche": "Search",
+    "Msg1": "Send a message in",
+
+    "serverProfile": "Server profile",
+    "serverName": "Server name",
+    "editButton": "Edit server profile",
+    "registerModif":"Save changes",
+    "backButton": "Back"
+
   },
 
   "Dashboard": {
@@ -97,5 +106,63 @@
     "add": "Add",
     "searchOrStart": "Search or start a conversation",
     "addaFriend": "You can add friends using their Discord usernames."
-  }
+  },
+
+  "actionServer": {
+  "title": "Create your server",
+  "subtitle": "Give your server a name and an icon to start chatting with your friends. You can change them later.",
+  "serverName": "Server name",
+  "serverNamePlaceholder": "E.g.: The server of ",
+  "createButton": "Create",
+  "invitationButton": "Already have an invite?",
+  "joinServer": "Join a server",
+  "backButton": "Back",
+  "join": "Join",
+  "subtitle2": "Enter an invitation link below to join an existing server.",
+  "inviteLink": "Invitation link",
+  "inviteLinkPlaceholder": "E.g.: ABC123",
+  "joinButton": "Join server",
+  "createServer": "No invitation code?",
+  "createServerButton": "Create a server"
+ },
+        "configChannel": {
+        "createChannel": "Create a channel",
+        "channelType": "Channel type",
+        "textChannel": "Text channel",
+        "textChannelDescription": "Sharing images, GIFs, emojis, opinions, and jokes.",
+        "voiceChannel": "Voice channel",
+        "voiceChannelDescription": "Join your friends for voice, video, and screen sharing.",
+        "channelName": "Channel name",
+        "createButton": "Create channel",
+        "Canceled": "Cancel",
+        "createButton1": "Create channel"
+      
+    },
+        "messageList": {
+        "modifyMessage": "Modify message",
+        "deleteMessage": "Delete message"
+    },
+      "serverMenu": {
+        "serverSettings": "Server settings",
+        "manageChannels": "Manage channels",
+        "manageMembers": "Manage members",
+        "invitePeople": "Invite people",
+        "leaveServer": "Leave server",
+        "deleteServer": "Delete server"
+    },
+
+    "userProfile": {
+        "title": "My profile",
+        "userName": "Username",
+        "email": "Email address",
+        "editButton": "Edit my profile",
+        "logoutButton": "Log out",
+        "editButton2": "Edit your profile",
+        "registerModif":"Save changes",
+        "backButton": "Back",
+        "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
+        "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
+        "identifierFieldRequired": "No changes made. Random username proposal Xx_Sasuke_xX"
+
+    }
 }

@@ -8,6 +8,7 @@ import { authClient } from "@/lib/auth-client";
 import { api } from "@/lib/axios";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
+import {useTranslations} from "next-intl";
 
 
 interface ServerProfileProps {
@@ -25,6 +26,7 @@ export default function ServerProfile({
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
+  const t = useTranslations("toastMessages"); 
 
   useEffect(() => {
     setServerName(initialName);
@@ -35,7 +37,7 @@ export default function ServerProfile({
 
     if (!serverName)
     {
-      addToast(TOAST_MESSAGES.UNAUTHORIZED, "error");
+      addToast(t("unauthorized"), "error");
       return;
     }
 
@@ -47,11 +49,11 @@ export default function ServerProfile({
         { withCredentials: true },
       );
 
-      addToast(TOAST_MESSAGES.SERVER_UPDATE_SUCCESS, "success");
+      addToast(t("serverUpdateSuccess"), "success");
       setIsEditing(false);
     } catch (error)
     {
-      addToast(TOAST_MESSAGES.SERVER_UPDATE_ERROR, "error");
+      addToast(t("serverUpdateError"), "error");
     }
   };
 
@@ -59,11 +61,11 @@ export default function ServerProfile({
     <section>
       <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
         <h1 className="text-white text-center text-5xl font-semibold mt-4">
-          Profil du serveur
+         {t("serverProfile")}
         </h1>
         <div className="w-full uppercase">
           <label className="pl-5 text-xl">
-            Nom du serveur
+            {t("serverName")}
             <br />
             <Input
               type="text"
@@ -81,8 +83,8 @@ export default function ServerProfile({
           <div className="flex items-center justify-center gap-4">
             {isEditing ? <Check /> : <Pencil />}
             {isEditing
-              ? "Enregistrer les modifications"
-              : "Modifier mon profil"}
+              ? t("registerModif")
+              : t("editButton")}
           </div>
         </Button>
         <Button
@@ -98,7 +100,7 @@ export default function ServerProfile({
             }
           }}
         >
-          Retour
+          {t("backButton")}
         </Button>
       </form>
     </section>

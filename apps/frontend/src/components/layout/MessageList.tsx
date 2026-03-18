@@ -5,6 +5,8 @@ import { useEffect, useState } from 'react';
 import Button from '../ui/Button';
 import { socketSendUser } from "@/services/socket";
 import Image from "next/image";
+import {useTranslations} from "next-intl";
+
 
 export default function MessageList(
   {
@@ -28,6 +30,7 @@ export default function MessageList(
   const [isEditing, setIsEditing] = useState(false);
   const [message, setMessage] = useState("");
   const [localId, setLocalId] = useState("");
+  const t = useTranslations("messageList");
 
   useEffect(() => {
     setMessage(currentMessage);
@@ -49,7 +52,7 @@ export default function MessageList(
   const items: MenuProps["items"] = [
     {
       key: "1",
-      label: "Modifier le message",
+      label: t("modifyMessage"),
       onClick: () => setIsEditing(true),
     },
     {
@@ -57,7 +60,7 @@ export default function MessageList(
     },
     {
       key: "2",
-      label: "Supprimer le message",
+      label: t("deleteMessage"),
       danger: true,
       onClick: () => handleDelete(),
     },
