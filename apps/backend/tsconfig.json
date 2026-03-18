@@ -14,6 +14,7 @@
     "sourceMap": true,
     "outDir": "./dist",
     "baseUrl": "./",
+    "rootDir": "src",
     "incremental": true,
     "skipLibCheck": true,
     "strictNullChecks": true,
@@ -22,10 +23,9 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@frontend/*": ["../frontend/src/*"],
-      "@shared-types/*": ["../types/*"]
+      "@frontend/*": ["../frontend/src/*"]
     }
   },
-  "include": ["src/**/*", "generated/**/*", "prisma.config.ts"]
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "test", "**/*spec.ts", "prisma.config.ts"]
 }
-
