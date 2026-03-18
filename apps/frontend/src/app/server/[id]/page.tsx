@@ -51,6 +51,8 @@ export default function ServerPage() {
   const handleOpenServer = (id: string) => router.push(`/server/${id}`);
   const handleDashboard = () => router.push(`/dashboard`);
 
+
+
   // Création d'un channel
   const handleCreateChannel = (newChannelRoom: Channel) => {
     socketSendUser(roomServer, "room_server_channel_create", newChannelRoom);
@@ -175,6 +177,22 @@ export default function ServerPage() {
     fetcher();
   }, [addToast, id, setChannelList, setRoomServer, setUserData, setUserServer]);
 
+  const handleDeleteServer = async () => {
+
+  try {
+    await api.delete(`/servers/${id}`, {
+      withCredentials: true,
+    });
+
+    addToast(TOAST_MESSAGES.SERVER_DELETE_SUCCESS, "success");
+    router.push("/dashboard");
+  } catch (e) {
+    addToast(TOAST_MESSAGES.SERVER_DELETE_ERROR, "error");
+    console.log(e);
+  }
+};
+
+
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
       <div className="h-10 flex justify-center items-center text-white text-2xl">
@@ -182,6 +200,7 @@ export default function ServerPage() {
           serverName={currentServer?.name}
           onOpenProfile={() => setShowServerProfile(true)}
           inviteLink={handleCopieInviteLink}
+          onDeleteServer={handleDeleteServer}
           />
       </div>
       <div className="flex w-full flex-1">

@@ -30,6 +30,10 @@ export const TOAST_MESSAGES = {
     "Serveur mis à jour avec succès ! Le serveur gagne +1000 Aura !",
     SERVER_UPDATE_ERROR:
     "Impossible de mettre à jour le serveur. T'es sûr ton pote ne t'as pas kick.",
+    SERVER_DELETE_SUCCESS:
+    "Serveur supprimé avec succès ! Au revoir l'équipage !",
+    SERVER_DELETE_ERROR:
+    "Impossible de supprimer le serveur. T'es sûr ton pote ne t'as pas kick.",
     USER_UPDATE_SUCCESS:
     "Profil mis à jour avec succès ! Tu gagne +1000 d'Aura !",
     USER_UPDATE_ERROR:

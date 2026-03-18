@@ -146,9 +146,9 @@ export class ServerService {
   }
 
   // Supprimer un serveur
-  async deleteServer(id: string) {
-    await this.prisma.server.delete({
-      where: { id },
-    });
+async deleteServer(id: string) {
+  return this.prisma.server.delete({
+    where: { id },
+  });
   }
 }
