@@ -14,7 +14,7 @@ import {
 } from './dto/get-messages.dto';
 import { DeleteMessageParamDto } from './dto/delete-message.dto';
 import { MessageService } from './message.service';
-import type { AuthenticatedRequest } from '@shared-types/index';
+import type { AuthenticatedRequest } from '@repo/types';
 
 // Controller permettant la vérification des données avant le traitement
 

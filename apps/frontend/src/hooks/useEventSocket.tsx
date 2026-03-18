@@ -1,5 +1,5 @@
 import { getSocket } from "@/services/socket";
-import { SocketMsgType, SocketTypes } from "@shared-types/index";
+import { SocketMsgType, SocketTypes } from "@repo/types";
 import { useEffect, useRef } from "react";
 
 export function useEventSocket<T extends SocketMsgType>(

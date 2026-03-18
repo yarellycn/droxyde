@@ -6,7 +6,7 @@ import { PostFriendParamDto } from './dto/post-friend.dto';
 import { PostResponseFriendParamDto } from './dto/response-friend.dto';
 import { GetUserParamDto } from './dto/get-user.dto';
 import { NotifyService } from 'src/notify/notify.service';
-import type { AuthenticatedRequest } from '@shared-types/index';
+import type { AuthenticatedRequest } from '@repo/types';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('me')

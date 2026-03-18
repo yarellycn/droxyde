@@ -13,7 +13,7 @@ import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
-import { Friend, Server, PrivateMessage } from "@shared-types/index";
+import { Friend, Server, PrivateMessage } from "@repo/types";
 import Image from "next/image";
 import UserInfo from "@/components/layout/UserInfo";
 

@@ -23,7 +23,7 @@ import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import { RoleService } from 'src/role/role.service';
 import { UserService } from 'src/user/user.service';
-import type { AuthenticatedRequest } from '@shared-types/index';
+import type { AuthenticatedRequest } from '@repo/types';
 
 // Controller permettant la vérification des données avant le traitement
 

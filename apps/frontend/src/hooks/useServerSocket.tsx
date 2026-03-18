@@ -2,7 +2,7 @@
 
 import { useEventSocket } from "./useEventSocket";
 import { createContext, PropsWithChildren, useCallback, useContext, useState } from "react";
-import { Channel, Message, Role, ServerContextType, SocketChannelType, SocketServerType } from "@shared-types/index";
+import { Channel, Message, Role, ServerContextType, SocketChannelType, SocketServerType } from "@repo/types";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 

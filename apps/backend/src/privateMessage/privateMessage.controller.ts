@@ -15,7 +15,7 @@ import {
   UpdatePrivateMessageParamDto,
   UpdatePrivateMessageRequeteDto,
 } from './dto/update-privateMessage.dto';
-import type { AuthenticatedRequest } from '@shared-types/index';
+import type { AuthenticatedRequest } from '@repo/types';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('messages/private')

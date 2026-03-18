@@ -10,7 +10,7 @@ import {
 import { RoleService } from './role.service';
 import { AssignRoleDto, ParamRoleDto } from './dto/add-role.dto';
 import { UserService } from 'src/user/user.service';
-import type { AuthenticatedRequest } from '@shared-types/index';
+import type { AuthenticatedRequest } from '@repo/types';
 
 @Controller('role')
 export class RolesController {

@@ -10,7 +10,7 @@ import {
 import { NotifyService } from './notify.service';
 import { DeleteNotifyDTO } from './dto/delete-notify.dto';
 import { AddNotifyBodyDTO } from './dto/add-notify.dto';
-import type { AuthenticatedRequest } from '@shared-types/index';
+import type { AuthenticatedRequest } from '@repo/types';
 
 @Controller('notify')
 export class NotifyController {

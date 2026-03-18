@@ -4,7 +4,7 @@ import { api } from "@/lib/axios";
 import { useRouter } from "next/navigation";
 import { createContext, PropsWithChildren, useCallback, useContext, useEffect, useState } from "react";
 import { useEventSocket } from "./useEventSocket";
-import { Friend, PrivateMessage, Server, SocketTypes, SocketUserType, User, UserContextType } from "@shared-types/index";
+import { Friend, PrivateMessage, Server, SocketTypes, SocketUserType, User, UserContextType } from "@repo/types";
 import { getSocket, socketJoin } from "@/services/socket";
 import { type Socket } from "socket.io-client";
 
