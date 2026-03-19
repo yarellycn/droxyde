@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import { api } from "@/lib/axios";
 import { useParams } from "next/navigation";
@@ -17,27 +17,30 @@ export default function InviteToken() {
   useEffect(() => {
     // redirection de l'utilisateur vers le serveur et ajout de l'utilisateur au serveur
     const redirect = async () => {
-      try
-      {
+      try {
         // récupération du serveur avec le token
-        const findServer = await api.get(`/invite/token/${token}`, { withCredentials: true });
+        const findServer = await api.get(`/invite/token/${token}`, {
+          withCredentials: true,
+        });
 
         // Ajout de l'utilisateur au serveur
-        await api.post(`/servers/${findServer.data.link}/join`, {}, { withCredentials: true });
+        await api.post(
+          `/servers/${findServer.data.link}/join`,
+          {},
+          { withCredentials: true },
+        );
 
         // redirection vers le serveur
         addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
         router.push(`/server/${findServer.data.link}`);
-      } catch (e)
-      {
+      } catch (e) {
         addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
-        router.push("/dashboard");
+        router.push("/");
         console.log(e);
       }
     };
 
-    if (token)
-    {
+    if (token) {
       redirect();
     }
   }, [token, router, addToast]);

@@ -11,7 +11,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { signUpSchema, SignUpValues } from "./schemas";
 import { Eye, EyeOff } from "lucide-react";
-import {useTranslations} from "next-intl";
+import { useTranslations } from "next-intl";
 
 const getIdentifier = () => {
   const random = Math.floor(Math.random() * 10000);
@@ -23,7 +23,7 @@ const SignUpForm = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const t = useTranslations("registerForm");
-  const wordLists: string[] = t("scoreWords").split(',');
+  const wordLists: string[] = t("scoreWords").split(",");
 
   const {
     register,
@@ -59,7 +59,7 @@ const SignUpForm = () => {
     }
 
     if (data) {
-      router.push("/dashboard");
+      router.push("/");
     }
   };
 
@@ -113,7 +113,7 @@ const SignUpForm = () => {
       <Input
         label={t("confirmPassword")}
         type="password"
-        placeholder={t("confirmPasswordPlaceholder")}       
+        placeholder={t("confirmPasswordPlaceholder")}
         error={errors.passwordConfirm?.message}
         {...register("passwordConfirm")}
       />
@@ -127,7 +127,7 @@ const SignUpForm = () => {
       </Button>
 
       <p className="text-lg">
-       {t("registerSubtitle")}{" "}
+        {t("registerSubtitle")}{" "}
         <Link href="/login" className="font-semibold hover:underline">
           {t("register")}
         </Link>
