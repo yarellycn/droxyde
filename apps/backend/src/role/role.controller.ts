@@ -1,16 +1,6 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Req,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
 import { RoleService } from './role.service';
-import { AssignRoleDto, ParamRoleDto } from './dto/add-role.dto';
-import { UserService } from 'src/user/user.service';
-import type { AuthenticatedRequest } from '@repo/types';
+import { AddRoleDto, ParamRoleDto, ServerParamDto } from './dto/add-role.dto';
 
 @Controller('role')
 export class RolesController {
@@ -24,47 +14,10 @@ export class RolesController {
 
 @Controller('roles')
 export class RoleController {
-  constructor(
-    private readonly roleService: RoleService,
-    private readonly userService: UserService,
-  ) {}
+  constructor(private readonly roleService: RoleService) {}
 
   @Post(':serverId')
-  async assignRole(
-    @Param() params: ParamRoleDto,
-    @Body() body: AssignRoleDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    // Récupération du name du user pour le passer dans le role
-    const user = await this.userService.getUser(req.user.id);
-
-    if (user == null) return;
-    return this.roleService.assignRole(
-      params.serverId,
-      req.user.id,
-      user.name,
-      body.role,
-    );
-  }
-
-  @Get('user/:serverId')
-  async getUserRoles(
-    @Param() params: ParamRoleDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    return this.roleService.getUserRoles(params.serverId, req.user.id);
-  }
-
-  @Get(':serverId')
-  async getAllRoles(@Param() params: ParamRoleDto) {
-    return this.roleService.getAllRoles(params.serverId);
-  }
-
-  @Delete(':serverId')
-  async deleteAllRoles(
-    @Param() params: ParamRoleDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    return await this.roleService.deleteAllRoles(params.serverId, req.user.id);
+  async addRole(@Body() body: AddRoleDto, @Param() params: ServerParamDto) {
+    await this.roleService.addRole(params.serverId, body.name);
   }
 }

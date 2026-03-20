@@ -145,6 +145,40 @@ export class ServerService {
     });
   }
 
+  // Permet de récupérer les utilisateur associés aux roles du serveur
+  // en regroupant les utilisateur par rôle et en regroupant les utilisateurs sans rôle
+  async getRolesOfServer(id: string) {
+    return await this.prisma.server.findMany({
+      where: { id },
+      select: {
+        roles: {
+          select: {
+            name: true,
+            id: true,
+            serverId: true,
+            users: {
+              select: {
+                id: true,
+                name: true,
+              },
+            },
+          },
+        },
+        users: {
+          where: {
+            roles: {
+              none: {},
+            },
+          },
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+  }
+
   // Supprimer un serveur
   async deleteServer(id: string) {
     await this.prisma.server.delete({

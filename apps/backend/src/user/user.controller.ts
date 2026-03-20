@@ -7,6 +7,7 @@ import { PostResponseFriendParamDto } from './dto/response-friend.dto';
 import { GetUserParamDto } from './dto/get-user.dto';
 import { NotifyService } from 'src/notify/notify.service';
 import type { AuthenticatedRequest } from '@repo/types';
+import { RoleRequestDTO } from './dto/delete-user.dto';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('me')
@@ -27,6 +28,22 @@ export class UsersController {
     private readonly userService: UserService,
     private readonly notifyService: NotifyService,
   ) {}
+
+  @Post('role/assign/:roleId')
+  async assignRole(
+    @Req() req: AuthenticatedRequest,
+    @Param() params: RoleRequestDTO,
+  ) {
+    await this.userService.assignRole(req.user.id, params.roleId);
+  }
+
+  @Post('role/unassign/:roleId')
+  async unassign(
+    @Req() req: AuthenticatedRequest,
+    @Param() params: RoleRequestDTO,
+  ) {
+    await this.userService.unassign(req.user.id, params.roleId);
+  }
 
   @Get()
   async getAllFriends(
