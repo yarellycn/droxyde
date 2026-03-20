@@ -6,8 +6,8 @@ import Button from "../ui/Button";
 import Input from "../ui/Input";
 import { useRouter } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
-import { User } from "@shared-types/index";
-import {useTranslations} from "next-intl";
+import { User } from "@repo/types";
+import { useTranslations } from "next-intl";
 
 export default function ActionServer({
   action,
@@ -30,25 +30,23 @@ export default function ActionServer({
     const fetch = async () => {
       const usr = await api.get("/me", { withCredentials: true });
       setUsername(usr.data);
-    }
+    };
     fetch();
   }, []);
 
   const handleSubmitServer = async (e: React.FormEvent) => {
     e.preventDefault();
-    try
-    {
+    try {
       const serverData = await api.post("/servers", data, {
         withCredentials: true,
       });
       addToast(t("serverCreationSuccess"), "success");
       onClose();
-      setServerList(prev => [...prev, serverData.data]);
+      setServerList((prev) => [...prev, serverData.data]);
       router.push(`/server/${serverData.data.id}`);
-    } catch (e)
-    {
+    } catch (e) {
       addToast(t("serverCreationError"), "error");
-      console.error(e)
+      console.error(e);
     }
  };
 
@@ -79,7 +77,7 @@ export default function ActionServer({
           <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
             <div className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
               <h1 className="text-white text-center text-5xl font-semibold mt-4">
-               {t("title")}
+                {t("title")}
               </h1>
               <h2 className="text-center text-xl text-(--text-color-dark)">
                 {t("subtitle")}
