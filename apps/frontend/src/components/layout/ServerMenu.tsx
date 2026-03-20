@@ -4,9 +4,7 @@ import React from "react";
 import { ChevronDown } from "lucide-react";
 import type { MenuProps } from "antd";
 import { ConfigProvider, Dropdown, Space } from "antd";
-import {useTranslations} from "next-intl";
-
-
+import { useTranslations } from "next-intl";
 
 interface ServerMenuProps {
   serverName?: string;
@@ -20,7 +18,7 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
   inviteLink,
 }) => {
   const t = useTranslations("serverMenu");
-  
+
   const items: MenuProps["items"] = [
     {
       label: t("serverSettings"),
@@ -51,7 +49,7 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
           colorText: "white",
           colorSplit: "rgba(121,121,121,0.3)",
           controlItemBgHover: "#3e2550",
-        }
+        },
       }}
     >
       <Dropdown menu={{ items }} trigger={["click"]}>

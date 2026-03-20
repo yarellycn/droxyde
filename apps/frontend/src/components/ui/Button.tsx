@@ -2,9 +2,12 @@ import { ReactNode, ButtonHTMLAttributes } from "react";
 import { Loader2 } from "lucide-react";
 
 type ButtonProps = {
-  children: ReactNode;
+  children?: ReactNode;
   variant?: "primary" | "secondary" | "text" | "danger";
   loading?: boolean;
+  className?: string;
+  type?: string;
+  disabled?: boolean;
 } & ButtonHTMLAttributes<HTMLButtonElement>;
 
 const variantStyles = {
