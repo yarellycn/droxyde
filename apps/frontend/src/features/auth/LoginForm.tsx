@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { loginSchema, LoginValues } from "./schemas";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
-import {useTranslations} from "next-intl";
+import { useTranslations } from "next-intl";
 
 const LoginForm = () => {
   const router = useRouter();
@@ -39,16 +39,16 @@ const LoginForm = () => {
     const { identifier, password } = values;
     const isEmail = !!validateEmail(identifier);
 
-    const { data, error } = isEmail 
+    const { data, error } = isEmail
       ? await authClient.signIn.email({
           email: identifier,
           password,
-          callbackURL: "/dashboard",
+          callbackURL: "/",
         })
       : await authClient.signIn.username({
           username: identifier,
           password,
-          callbackURL: "/dashboard",
+          callbackURL: "/",
         });
 
     if (error) {
@@ -57,7 +57,7 @@ const LoginForm = () => {
     }
 
     if (data) {
-      router.push("/dashboard");
+      router.push("/");
     }
   };
 
@@ -72,7 +72,7 @@ const LoginForm = () => {
         error={errors.identifier?.message}
         {...register("identifier")}
       />
-      
+
       <Input
         label={t("password")}
         type={showPassword ? "text" : "password"}
@@ -97,9 +97,9 @@ const LoginForm = () => {
       <Button type="submit" loading={isSubmitting}>
         {t("login")}
       </Button>
-      
+
       <p className="flex gap-1.5 text-lg">
-       {t("loginSubtitle")}
+        {t("loginSubtitle")}
         <Link href="/register" className="font-semibold underline">
           {t("login")}
         </Link>

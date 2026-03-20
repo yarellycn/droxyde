@@ -105,10 +105,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         setPrivateMessage,
         countNotify,
         setCountNotify,
-
         friend,
         setFriend,
-
         serverList,
         setServerList,
       }}

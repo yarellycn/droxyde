@@ -19,7 +19,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       if (!session && !isPublicRoute) {
         router.push("/login");
       } else if (session && isPublicRoute) {
-        router.push("/dashboard");
+        router.push("/");
       }
     }
   }, [session, isPending, isPublicRoute, router]);

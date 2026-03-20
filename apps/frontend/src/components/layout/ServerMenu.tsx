@@ -10,12 +10,14 @@ interface ServerMenuProps {
   serverName?: string;
   onOpenProfile?: () => void;
   inviteLink?: () => void;
+  onDeleteServer?: () => void;
 }
 
 const ServerMenu: React.FC<ServerMenuProps> = ({
   serverName,
   onOpenProfile,
   inviteLink,
+  onDeleteServer,
 }) => {
   const t = useTranslations("serverMenu");
 
@@ -37,6 +39,7 @@ const ServerMenu: React.FC<ServerMenuProps> = ({
       label: t("deleteServer"),
       key: "2",
       danger: true,
+      onClick: onDeleteServer,
     },
   ];
 

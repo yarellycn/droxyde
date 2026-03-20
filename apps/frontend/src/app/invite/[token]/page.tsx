@@ -35,7 +35,7 @@ export default function InviteToken() {
         router.push(`/server/${findServer.data.link}`);
       } catch (e) {
         addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
-        router.push("/dashboard");
+        router.push("/");
         console.log(e);
       }
     };

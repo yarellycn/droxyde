@@ -62,7 +62,7 @@ export default function ServerPage() {
   };
   const handleShowInvite = (state: string) => setInvite(state);
   const handleOpenServer = (id: string) => router.push(`/server/${id}`);
-  const handleDashboard = () => router.push(`/dashboard`);
+  const handleHome = () => router.push(`/`);
 
   // Création d'un channel
   const handleCreateChannel = (newChannelRoom: Channel) => {
@@ -201,6 +201,20 @@ export default function ServerPage() {
     userData?.id,
   ]);
 
+  const handleDeleteServer = async () => {
+    try {
+      await api.delete(`/servers/${id}`, {
+        withCredentials: true,
+      });
+
+      addToast(TOAST_MESSAGES.SERVER_DELETE_SUCCESS, "success");
+      router.push("/");
+    } catch (e) {
+      addToast(TOAST_MESSAGES.SERVER_DELETE_ERROR, "error");
+      console.log(e);
+    }
+  };
+
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
       <div className="h-10 flex justify-center items-center text-white text-2xl">
@@ -208,13 +222,14 @@ export default function ServerPage() {
           serverName={currentServer?.name}
           onOpenProfile={() => setShowServerProfile(true)}
           inviteLink={handleCopieInviteLink}
+          onDeleteServer={handleDeleteServer}
         />
       </div>
       <div className="flex w-full flex-1">
         <div className="relative flex h-full">
           <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center overflow-y-auto">
             <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-              <button onClick={handleDashboard}>
+              <button onClick={handleHome}>
                 <Image
                   src="/logo.png"
                   width={48}
