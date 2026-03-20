@@ -153,6 +153,7 @@
     "manageChannels": "Manage channels",
     "manageMembers": "Manage members",
     "invitePeople": "Invite people",
+    "createRole": "Create a role",
     "leaveServer": "Leave server",
     "deleteServer": "Delete server"
   },

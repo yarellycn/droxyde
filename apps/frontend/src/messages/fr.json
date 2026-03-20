@@ -154,6 +154,7 @@
     "manageChannels": "Gérer les salons",
     "manageMembers": "Gérer les membres",
     "invitePeople": "Inviter des personnes",
+    "createRole": "Créer un rôle",
     "leaveServer": "Quitter le serveur",
     "deleteServer": "Supprimer le serveur"
   },
