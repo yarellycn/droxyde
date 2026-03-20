@@ -93,7 +93,7 @@
     "serverProfile": "Profil du serveur",
     "serverName": "Nom du serveur",
     "editButton": "Modifier le profil du serveur",
-    "registerModif":"Enregistrer les modifications",
+    "registerModif": "Enregistrer les modifications",
     "backButton": "Retour"
   },
 
@@ -116,62 +116,59 @@
   },
 
   "actionServer": {
-      
-            "title": "Crée ton serveur",
-            "subtitle": "Donne un nom et une icône à ton serveur pour commencer à discuter avec tes amis. Tu pourras les modifier plus tard.",
-            "serverName": "Nom du serveur",
-            "serverNamePlaceholder": "Ex: Le serveur de ",
-            "createButton": "Créer",
-            "invitationButton": "Tu as déjà une invitation ?",
-            "joinServer": "Rejoindre un serveur",
-            "backButton": "Retour",
-            "join": "Rejoindre",
-            "subtitle2": "Saisis un lien d'invitation ci-dessous pour rejoindre un serveur existant.",
-            "inviteLink": "Lien d'invitation",
-            "inviteLinkPlaceholder": "Ex: ABC123",
-            "joinButton": "Rejoindre le serveur",
-            "createServer": "Tu n'as pas de code d'invitation ?",
-            "createServerButton": "Créer un serveur"
-    },
-        "configChannel": {
-        "createChannel": "Créer un salon",
-        "channelType": "Type de salon",
-        "textChannel": "Salon textuel",
-        "textChannelDescription": "Partage des images, des GIF, des émojis, des opinions et des blagues.",
-        "voiceChannel": "Salon vocal",
-        "voiceChannelDescription": "Rejoins tes amis en vocal, en vidéo et avec le partage d'écran.",
-        "channelName": "Nom du salon",
-        "createButton": "Créer le salon",
-        "Canceled": "Annuler",
-        "createButton1": "Créer le salon"
-    },
-        "messageList": {
-        "modifyMessage": "Modifier le message",
-        "deleteMessage": "Supprimer le message"
-    },
-      "serverMenu": {
-        "serverSettings": "Paramètres du serveur",
-        "manageChannels": "Gérer les salons",
-        "manageMembers": "Gérer les membres",
-        "invitePeople": "Inviter des personnes",
-        "leaveServer": "Quitter le serveur",
-        "deleteServer": "Supprimer le serveur"
-    },
+    "title": "Crée ton serveur",
+    "subtitle": "Donne un nom et une icône à ton serveur pour commencer à discuter avec tes amis. Tu pourras les modifier plus tard.",
+    "serverName": "Nom du serveur",
+    "serverNamePlaceholder": "Ex: Le serveur de ",
+    "createButton": "Créer",
+    "invitationButton": "Tu as déjà une invitation ?",
+    "joinServer": "Rejoindre un serveur",
+    "backButton": "Retour",
+    "join": "Rejoindre",
+    "subtitle2": "Saisis un lien d'invitation ci-dessous pour rejoindre un serveur existant.",
+    "inviteLink": "Lien d'invitation",
+    "inviteLinkPlaceholder": "Ex: ABC123",
+    "joinButton": "Rejoindre le serveur",
+    "createServer": "Tu n'as pas de code d'invitation ?",
+    "createServerButton": "Créer un serveur"
+  },
+  "configChannel": {
+    "createChannel": "Créer un salon",
+    "channelType": "Type de salon",
+    "textChannel": "Salon textuel",
+    "textChannelDescription": "Partage des images, des GIF, des émojis, des opinions et des blagues.",
+    "voiceChannel": "Salon vocal",
+    "voiceChannelDescription": "Rejoins tes amis en vocal, en vidéo et avec le partage d'écran.",
+    "channelName": "Nom du salon",
+    "createButton": "Créer le salon",
+    "Canceled": "Annuler",
+    "createButton1": "Créer le salon"
+  },
+  "messageList": {
+    "modifyMessage": "Modifier le message",
+    "deleteMessage": "Supprimer le message"
+  },
+  "serverMenu": {
+    "serverSettings": "Paramètres du serveur",
+    "manageChannels": "Gérer les salons",
+    "manageMembers": "Gérer les membres",
+    "invitePeople": "Inviter des personnes",
+    "createRole": "Créer un rôle",
+    "leaveServer": "Quitter le serveur",
+    "deleteServer": "Supprimer le serveur"
+  },
 
-    "userProfile": {
-        "title": "Mon profil",
-        "userName": "Nom d'utilisateur",
-        "email": "Adresse email",
-        "editButton2": "Modifier mon profil",
-        "logoutButton": "Se déconnecter",
-        "editButton": "Edit user profile",
-        "registerModif":"Save changes",
-        "backButton": "Retour",
-        "userUpdateSuccess":  "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
-        "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
-        "identifierFieldRequired": "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Sasuke_xX"
-
-    }
-
-
+  "userProfile": {
+    "title": "Mon profil",
+    "userName": "Nom d'utilisateur",
+    "email": "Adresse email",
+    "editButton2": "Modifier mon profil",
+    "logoutButton": "Se déconnecter",
+    "editButton": "Edit user profile",
+    "registerModif": "Save changes",
+    "backButton": "Retour",
+    "userUpdateSuccess": "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
+    "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
+    "identifierFieldRequired": "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Sasuke_xX"
   }
+}

@@ -7,9 +7,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { api } from "@/lib/axios";
 import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
-import {useTranslations} from "next-intl";
-
+import { useTranslations } from "next-intl";
 
 interface ServerProfileProps {
   onClose: () => void;
@@ -26,7 +24,8 @@ export default function ServerProfile({
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
-  const t = useTranslations("toastMessages"); 
+  const t = useTranslations("toastMessages");
+  const [roleName, setRoleName] = useState("");
 
   useEffect(() => {
     setServerName(initialName);
@@ -35,14 +34,12 @@ export default function ServerProfile({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!serverName)
-    {
+    if (!serverName) {
       addToast(t("unauthorized"), "error");
       return;
     }
 
-    try
-    {
+    try {
       await api.patch(
         `/servers/${serverId}`,
         { name: serverName },
@@ -51,17 +48,25 @@ export default function ServerProfile({
 
       addToast(t("serverUpdateSuccess"), "success");
       setIsEditing(false);
-    } catch (error)
-    {
+    } catch (e) {
       addToast(t("serverUpdateError"), "error");
+      console.error(e);
     }
   };
 
+  const handleCreateRole = async () => {
+    await api.post(
+      `/roles/${serverId}`,
+      { name: roleName },
+      { withCredentials: true },
+    );
+  };
+
   return (
-    <section>
-      <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
+    <section className="flex items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
+      <form>
         <h1 className="text-white text-center text-5xl font-semibold mt-4">
-         {t("serverProfile")}
+          {t("serverProfile")}
         </h1>
         <div className="w-full uppercase">
           <label className="pl-5 text-xl">
@@ -82,25 +87,34 @@ export default function ServerProfile({
         >
           <div className="flex items-center justify-center gap-4">
             {isEditing ? <Check /> : <Pencil />}
-            {isEditing
-              ? t("registerModif")
-              : t("editButton")}
+            {isEditing ? t("registerModif") : t("editButton")}
           </div>
         </Button>
         <Button
           type="button"
           variant="primary"
           onClick={() => {
-            if (isEditing)
-            {
+            if (isEditing) {
               setIsEditing(true);
-            } else
-            {
+            } else {
               onClose();
             }
           }}
         >
           {t("backButton")}
+        </Button>
+      </form>
+      <form>
+        <h1 className="text-white text-center text-5xl font-semibold mt-4">
+          Create Role
+        </h1>
+        <Input
+          type="text"
+          value={roleName}
+          onChange={(e) => setRoleName(e.target.value)}
+        />
+        <Button type="button" onClick={handleCreateRole}>
+          Valider le rôle
         </Button>
       </form>
     </section>

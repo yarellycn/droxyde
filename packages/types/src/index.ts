@@ -7,6 +7,7 @@ export interface User {
   image?: string | null;
   username?: string | null;
   displayUsername?: string | null;
+  role?: Role[];
 }
 
 export interface Friend {
@@ -19,6 +20,7 @@ export interface Friend {
 }
 
 export interface Server {
+  flag: "role_toggle";
   id: string;
   name: string;
   avatar?: string | null;
@@ -26,6 +28,7 @@ export interface Server {
   categories?: Category[];
   users?: User[];
   roles?: Role[];
+  data?: any;
 }
 
 export interface Category {
@@ -55,10 +58,9 @@ export interface Message {
 
 export interface Role {
   id: string;
-  role: string;
   name: string;
-  idServer: string;
-  userId: String;
+  serverId: string;
+  users: User[];
 }
 
 export interface PrivateMessage {
@@ -95,21 +97,24 @@ export interface UserPrivateMessage {
 }
 
 export interface ChannelMessage {
-  flag:
-      | "room_server_channel_create"
-      | "room_server_channel_delete"
+  flag: "server_channel_create" | "server_channel_delete";
   room?: string;
   data: Channel;
 }
 
 export interface UserMessage {
-  flag: "room_message";
+  flag: "channel_message";
   room?: string;
   data: Message;
 }
 
+type RoleToggleEvent = {
+  flag: "role_toggle";
+  data: string;
+};
+
 export interface UserRole {
-  flag: "room_server_update_list";
+  flag: "role_toggle";
   room?: string;
   data: {
     role: Record<string, Role[]>;
@@ -120,21 +125,24 @@ export interface UserRole {
 export type SocketUserType =
   | UserKick
   | UserPrivateMessage
-  | {flag: "user_send_notify" | "user_accept_notify", room?: string};
+  | { flag: "user_send_notify" | "user_accept_notify"; room?: string };
 
-export type SocketServerType = 
-  | ChannelMessage
-  | UserRole;
+export type SocketServerType = ChannelMessage | UserRole | RoleToggleEvent;
 
-export type SocketChannelType = | UserMessage;
-export type SocketTypes<D = SocketMsgType> =  D;
+export type SocketChannelType = UserMessage;
+export type SocketTypes<D = SocketMsgType> = D;
 
-export type SocketMsgType = 
+export type SocketMsgType =
   | SocketUserType
   | SocketServerType
-  | SocketChannelType
-  
+  | SocketChannelType;
+
 export type Setter<T> = (value: T | ((prev: T) => T)) => void;
+
+export type RoleChecked = {
+  roleId: string;
+  checked: boolean;
+};
 
 export interface UserContextType {
   privateMessage: PrivateMessage[];
@@ -159,10 +167,9 @@ export interface ServerContextType {
   setRoomServer: Setter<string>;
   message: Message[];
   setMessage: Setter<Message[]>;
-  userServer: Record<string, Role[]>;
-  setUserServer: Setter<Record<string, Role[]>>;
+  userList: Server[];
+  setUserList: Setter<Server[]>;
 }
-
 
 export interface AuthenticatedRequest extends Request {
   user: User;

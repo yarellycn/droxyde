@@ -1,8 +1,24 @@
-"use client"
+"use client";
 
 import { useEventSocket } from "./useEventSocket";
-import { createContext, PropsWithChildren, useCallback, useContext, useState } from "react";
-import { Channel, Message, Role, ServerContextType, SocketChannelType, SocketServerType } from "@repo/types";
+import {
+  createContext,
+  PropsWithChildren,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import {
+  Channel,
+  Message,
+  Server,
+  ServerContextType,
+  SocketChannelType,
+  SocketServerType,
+} from "@repo/types";
+import { User } from "better-auth";
+import { api } from "@/lib/axios";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
@@ -11,75 +27,128 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [roomServer, setRoomServer] = useState("");
   const [message, setMessage] = useState<Message[]>([]);
   const [channelList, setChannelList] = useState<Channel[]>([]);
-  const [userServer, setUserServer] = useState<Record<string, Role[]>>({});
+  const [userList, setUserList] = useState<Server[]>([]);
+  const [userData, setUserData] = useState<User>();
 
-  useEventSocket(roomServer, useCallback( async (el: SocketServerType) => {
-    switch (el.flag) {
-      case "room_server_channel_create": {
-        setChannelList((prev) => [...prev, el.data]);
-        break;
+  useEffect(() => {
+    const fetcherServer = async () => {
+      // Récupération des infos de l'utilisateur
+      const user = await api.get("/me", { withCredentials: true });
+      setUserData(user.data);
+    };
+    fetcherServer();
+  }, []);
+
+  useEventSocket(
+    roomServer,
+    useCallback(
+      async (el: SocketServerType) => {
+        switch (el.flag) {
+          case "server_channel_create": {
+            setChannelList((prev) => [...prev, el.data]);
+            break;
+          }
+
+          case "server_channel_delete": {
+            setChannelList((prev) =>
+              prev.filter((channel) => channel.id !== el.data.id),
+            );
+            break;
+          }
+
+          case "role_toggle":
+            if (!userData) break;
+
+            setUserList((prev) =>
+              prev.map((server) => {
+                let userStillHasRole = false;
+
+                const newRoles = (server.roles ?? []).map((role) => {
+                  // Si ce n’est pas le rôle à toggle, on retourne tel quel
+                  if (role.id !== el.data) return role;
+
+                  // Vérifie si userData est déjà dans ce rôle
+                  const userExists = role.users.some(
+                    (u) => u.id === userData.id,
+                  );
+
+                  // Ajouter si absent, supprimer si présent
+                  const updatedUsers = userExists
+                    ? role.users.filter((u) => u.id !== userData.id)
+                    : [...role.users, userData];
+
+                  // Si le l'utilisateur est présent dans ce rôle après update
+                  if (updatedUsers.some((u) => u.id === userData.id)) {
+                    userStillHasRole = true;
+                  }
+
+                  return {
+                    ...role,
+                    users: updatedUsers,
+                  };
+                });
+
+                // Gestion du tableau des users sans rôle
+                let updatedUsersWithoutRole = server.users ?? [];
+
+                if (userStillHasRole) {
+                  // Si userData a maintenant au moins un rôle → on le retire du tableau sans rôle
+                  updatedUsersWithoutRole = updatedUsersWithoutRole.filter(
+                    (u) => u.id !== userData.id,
+                  );
+                } else {
+                  // Si userData n’a plus aucun rôle on l’ajoute dan le tableau sans rôle s’il n’y est pas déjà
+                  if (
+                    !updatedUsersWithoutRole.some((u) => u.id === userData.id)
+                  ) {
+                    updatedUsersWithoutRole = [
+                      ...updatedUsersWithoutRole,
+                      userData,
+                    ];
+                  }
+                }
+
+                return {
+                  ...server,
+                  roles: newRoles,
+                  users: updatedUsersWithoutRole,
+                };
+              }),
+            );
+            break;
+        }
+      },
+      [userData],
+    ),
+  );
+
+  useEventSocket(
+    roomChannel,
+    useCallback(async (el: SocketChannelType) => {
+      switch (el.flag) {
+        case "channel_message": {
+          setMessage((prev) => [...prev, el.data]);
+          break;
+        }
       }
-
-      case "room_server_channel_delete": {
-        setChannelList(prev => prev.filter(channel => channel.id !== el.data.id));
-        break;
-      }
-
-      case "room_server_update_list": {
-        // Les données de "msg.data.role" ressembles à ça :
-        // Admin: [
-        //   user: "user1",
-        //   user: "user5"
-        // ]
-        // Membre: [
-        //   user: "user8",
-        //   user: "user2"
-        // ]
-        setUserServer(
-          Object.fromEntries(
-            // Object.entries permet déconstuire l'objet "msg.data.role" en tableau soit :
-            // [Admin, [user1, user2, ...]], [Mod, [user9, user6, ...]]
-            // cela permet de mapper les éléments en séparant les roles des users
-            (Object.entries(el.data.role)).map(([roles, users]) => {
-
-              // On va ensuite filtrer uniquement les roles dans notre tableau pour garder
-              // uniquement les utilisateur ayant un id différent de "msg.data.userId"
-              // à cette étape les roles restent intactes
-              return [
-                roles,
-                users.filter(u => u.userId === el.data.userId)
-              ]
-            // Une fois que l'utilisateur ciblé est supprimé, on a plus cas vérifier si des roles
-            // ne possèdent plus d'utilisateur dans ce cas la on supprime également les roles concernés
-            }).filter(([users]) => users.length > 0)
-
-            // Une fois tout le traitement terminé, Object.fromEntries va permettre de reconstruire le tableau à
-            // sont état d'origine avec les données mis à jours on retrouve alors cette structure :
-            // Les données de "msg.data.role" ressembles à ça :
-            // Admin: [
-            //   user: "user1",
-            // ]
-            // Membre: [
-            //   user: "user8",
-            // ]
-          )
-        )
-      }
-      break;
-    }
-  }, []));
-
-  useEventSocket(roomChannel, useCallback( async (el: SocketChannelType) => {
-    switch (el.flag) {
-      case "room_message": {
-        setMessage((prev) => [...prev, el.data]);
-        break;
-      }
-    }
-  }, []));
+    }, []),
+  );
 
   return (
-    <ServerContext.Provider value={{ message, setMessage, channelList, setChannelList, roomServer, setRoomServer, roomChannel, setRoomChannel, userServer, setUserServer }}>
+    <ServerContext.Provider
+      value={{
+        message,
+        setMessage,
+        channelList,
+        setChannelList,
+        roomServer,
+        setRoomServer,
+        roomChannel,
+        setRoomChannel,
+        userList,
+        setUserList,
+      }}
+    >
       {children}
     </ServerContext.Provider>
   );
