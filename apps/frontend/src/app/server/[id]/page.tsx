@@ -32,6 +32,7 @@ import { Channel, Message, Role, Server } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import Image from "next/image";
 import UserInfo from "@/components/layout/UserInfo";
+import type { AxiosError } from "axios";
 
 export default function ServerPage() {
   const [actionServer, setActionServer] = useState("");
@@ -148,6 +149,8 @@ export default function ServerPage() {
     setRoomServer(String(id));
     socketJoin(String(id));
 
+    
+
     const fetcher = async () => {
       try {
         // Récupération des utilisateurs d'un serveur sous la forme :
@@ -159,6 +162,9 @@ export default function ServerPage() {
         //   user: "user8",
         //   user: "user2"
         // ]
+        await api.get(`/servers/${id}/access`, {
+        withCredentials: true,
+         });
         const userToServer = await api.get(`/roles/${id}`, {
           withCredentials: true,
         });
@@ -187,10 +193,17 @@ export default function ServerPage() {
         const allRole: Role[] = roles.data.map((r: any) => r.role as Role);
         setUserRole(allRole);
       } catch (e) {
+        const err = e as AxiosError;
+          
+        if (err.response?.status === 403) {
+        addToast(TOAST_MESSAGES.SERVER_FORBIDDEN, "error");
+        router.push("/"); 
+        return;
+      } 
         addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
         console.log(e);
       }
-    };
+      };
     fetcher();
   }, [addToast, id, setChannelList, setRoomServer, setUserData, setUserServer]);
 
@@ -206,7 +219,9 @@ export default function ServerPage() {
       addToast(TOAST_MESSAGES.SERVER_DELETE_ERROR, "error");
       console.log(e);
     }
-  };
+    };
+
+  
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">

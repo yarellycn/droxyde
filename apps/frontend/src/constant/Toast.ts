@@ -32,6 +32,8 @@ export const TOAST_MESSAGES = {
     "Impossible de mettre à jour le serveur. T'es sûr ton pote ne t'as pas kick.",
     SERVER_DELETE_SUCCESS:
     "Serveur supprimé avec succès ! Au revoir l'équipage !",
+    SERVER_FORBIDDEN:
+    "Accès au serveur interdit. Vous ne passerez pas !!",
     SERVER_DELETE_ERROR:
     "Impossible de supprimer le serveur. T'es sûr ton pote ne t'as pas kick.",
     USER_UPDATE_SUCCESS:
