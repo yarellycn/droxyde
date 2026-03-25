@@ -13,7 +13,6 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { api } from "@/lib/axios";
-// import ContextMenu from "@/components/layout/ContextMenu";
 import ConfigChannel from "@/components/layout/ConfigChannel";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
@@ -28,12 +27,11 @@ import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
 import { useTranslations } from "next-intl";
-import { Channel, Message, Role, Server } from "@repo/types";
+import { Channel, Message, Server } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import Image from "next/image";
+import UserContextMenu from "@/components/layout/UserContextMenu";
 import * as ContextMenu from "@radix-ui/react-context-menu";
-import UserInfo from "@/components/layout/UserInfo";
-import type { AxiosError } from "axios";
 
 export default function ServerPage() {
   const [actionServer, setActionServer] = useState("");
@@ -42,8 +40,6 @@ export default function ServerPage() {
   const [invite, setInvite] = useState("");
   const [data, setData] = useState({ message: "" });
   const [showServerProfile, setShowServerProfile] = useState(false);
-
-  const [checkedRoles, setCheckedRoles] = useState<RoleChecked[]>([]);
   const { userList, setUserList } = useServer();
   const { message, setMessage } = useServer();
   const { serverList } = useUser();
@@ -136,18 +132,31 @@ export default function ServerPage() {
 
   // Permet d'expulser un utilisateur du serveur
   const handleKickUser = (targetUserId: string) => {
+    console.log("ID du user", targetUserId);
     socketSendUser(targetUserId, "user_kick", { id: id, url: pathname });
   };
 
   // Permet de d'ajouter ou de supprimer un rôle d'un utilisateur
-  const handleToggleRole = async (toggleRole: boolean, roleId: string) => {
+  const handleToggleRole = async (
+    toggleRole: boolean,
+    roleId: string,
+    userId: string,
+  ) => {
     if (toggleRole) {
-      await api.post(`/users/role/assign/${roleId}`);
+      await api.post(
+        `/users/role/assign/${roleId}/${userId}`,
+        {},
+        { withCredentials: true },
+      );
     } else {
-      await api.post(`/users/role/unassign/${roleId}`);
+      await api.post(
+        `/users/role/unassign/${roleId}/${userId}`,
+        {},
+        { withCredentials: true },
+      );
     }
 
-    socketSendUser(roomServer, "role_toggle", roleId);
+    socketSendUser(roomServer, "role_priority_update");
   };
 
   useEffect(() => {
@@ -187,14 +196,7 @@ export default function ServerPage() {
         const users = await api.get(`/servers/roles/${id}`, {
           withCredentials: true,
         });
-        console.log(users.data);
         setUserList(users.data);
-        setCheckedRoles(
-          users.data?.[0]?.roles?.map((role: Role) => ({
-            roleId: role.id,
-            checked: role.users.some((user) => user.id === userData?.id),
-          })) || [],
-        );
 
         // Permet de stocker le nom de l'utilisateur
         const nameUser = await api.get("/me", { withCredentials: true });
@@ -435,133 +437,59 @@ export default function ServerPage() {
         </div>
 
         <div className="bg-[#45295b] w-86 h-full pl-2 pt-2">
-          {/* userList contient 2 tableaux : roles[] et users[]
-          roles[] contient la liste des utilisateurs ayant un rôle
-          users[] contient les utilisateurs qui n'ont pas de rôle */}
-          {userList.map((prev, i) => (
+          {userList.map((server, i) => (
             <div key={i}>
-              {(prev.roles ?? []).map(
-                (role, i) =>
-                  role.users.length > 0 && (
-                    <div key={i}>
-                      <h1>{role.name}</h1>
-                      {role.users.map((user, i) => (
-                        <ContextMenu.Root key={i}>
-                          <ContextMenu.Trigger className="bg-gray-700 text-white rounded">
-                            <li>
-                              <UserInfo name={user.name} />
-                            </li>
-                          </ContextMenu.Trigger>
-                          <ContextMenu.Content className="bg-gray-800 text-white rounded shadow-lg min-w-50">
-                            <ContextMenu.Sub>
-                              <ContextMenu.SubTrigger className="flex justify-between items-center px-4 py-2 hover:bg-gray-700 cursor-pointer">
-                                <span>Rôles</span> {">"}
-                              </ContextMenu.SubTrigger>
-                              <ContextMenu.SubContent className="bg-gray-800 text-white rounded shadow-lg min-w-45">
-                                {(prev.roles ?? []).map((rl, i) => (
-                                  <ContextMenu.Item
-                                    key={i}
-                                    onSelect={(e) => {
-                                      e.preventDefault();
-                                      e.stopPropagation();
-                                      const role: RoleChecked | undefined =
-                                        checkedRoles.find(
-                                          (r) => r.roleId === rl.id,
-                                        );
+              {(server.roles ?? []).map((role) => {
+                if (!role.users || role.users.length === 0) return null;
 
-                                      const newChecked: boolean = role
-                                        ? !role.checked
-                                        : true;
-                                      handleToggleRole(newChecked, rl.id);
-                                      setCheckedRoles((prev) =>
-                                        prev.map((r) =>
-                                          r.roleId === rl.id
-                                            ? { ...r, checked: !r.checked }
-                                            : r,
-                                        ),
-                                      );
-                                    }}
-                                    onChange={() => {}}
-                                  >
-                                    {rl.name}
-                                    <input
-                                      type="checkbox"
-                                      checked={
-                                        checkedRoles.find(
-                                          (r) => r.roleId === rl.id,
-                                        )?.checked || false
-                                      }
-                                      onChange={() => {}}
-                                    />
-                                  </ContextMenu.Item>
-                                ))}
-                              </ContextMenu.SubContent>
-                            </ContextMenu.Sub>
-                            <ContextMenu.Item
-                              onSelect={() => alert("Clicked!")}
-                            >
-                              Expulser .{user.name}
-                            </ContextMenu.Item>
-                          </ContextMenu.Content>
-                        </ContextMenu.Root>
-                      ))}
-                    </div>
-                  ),
-              )}
-              {(prev.users ?? []).map((usr, i) => (
-                <ContextMenu.Root key={i}>
-                  <ContextMenu.Trigger className="bg-gray-700 text-white rounded">
-                    <li>
-                      <UserInfo name={usr.name} />
-                    </li>
-                  </ContextMenu.Trigger>
-                  <ContextMenu.Content className="bg-gray-800 text-white rounded shadow-lg min-w-50">
-                    <ContextMenu.Sub>
-                      <ContextMenu.SubTrigger className="flex justify-between items-center px-4 py-2 hover:bg-gray-700 cursor-pointer">
-                        <span>Rôles</span> {">"}
-                      </ContextMenu.SubTrigger>
-                      <ContextMenu.SubContent className="bg-gray-800 text-white rounded shadow-lg min-w-45">
-                        {(prev.roles ?? []).map((rl, i) => (
-                          <ContextMenu.Item
-                            key={i}
-                            onSelect={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                              const role: RoleChecked | undefined =
-                                checkedRoles.find((r) => r.roleId === rl.id);
+                const roleId = role.id;
 
-                              const newChecked: boolean = role
-                                ? !role.checked
-                                : true;
-                              handleToggleRole(newChecked, rl.id);
-                              setCheckedRoles((prev) =>
-                                prev.map((r) =>
-                                  r.roleId === rl.id
-                                    ? { ...r, checked: !r.checked }
-                                    : r,
-                                ),
-                              );
-                            }}
-                            onChange={() => {}}
-                          >
-                            {rl.name}
-                            <input
-                              type="checkbox"
-                              checked={
-                                checkedRoles.find((r) => r.roleId === rl.id)
-                                  ?.checked || false
-                              }
-                              onChange={() => {}}
-                            />
-                          </ContextMenu.Item>
-                        ))}
-                      </ContextMenu.SubContent>
-                    </ContextMenu.Sub>
-                    <ContextMenu.Item onSelect={() => alert("Clicked!")}>
-                      Expulser .{usr.name}
-                    </ContextMenu.Item>
-                  </ContextMenu.Content>
-                </ContextMenu.Root>
+                const userHighPriority = role.users.filter((user) => {
+                  let highPriority = Infinity;
+                  let roleIdAssociate = "";
+
+                  (user.roles ?? []).forEach((rl) => {
+                    const prio = Number(rl.priority);
+                    if (prio < highPriority) {
+                      highPriority = prio;
+                      roleIdAssociate = rl.id;
+                    }
+                  });
+
+                  return roleIdAssociate === roleId;
+                });
+
+                if (userHighPriority.length === 0) return null;
+
+                return (
+                  <div key={role.id}>
+                    <h1>{role.name}</h1>
+
+                    {userHighPriority.map((user) => (
+                      <UserContextMenu
+                        key={user.id}
+                        user={user}
+                        roles={server.roles ?? []}
+                        handleKickUser={handleKickUser}
+                        handleToggleRole={handleToggleRole}
+                        socketSendUser={socketSendUser}
+                        roomServer={roomServer}
+                      />
+                    ))}
+                  </div>
+                );
+              })}
+
+              {(server.users ?? []).map((user) => (
+                <UserContextMenu
+                  key={user.id}
+                  user={user}
+                  roles={server.roles ?? []}
+                  handleKickUser={handleKickUser}
+                  handleToggleRole={handleToggleRole}
+                  socketSendUser={socketSendUser}
+                  roomServer={roomServer}
+                />
               ))}
             </div>
           ))}
@@ -587,24 +515,13 @@ export default function ServerPage() {
             onSwitch={(value) => setActionServer(value)}
           />
         )}
-        {showServerProfile && currentServer && id && (
-          <>
-            <div
-              className="fixed inset-0 bg-black/60 z-40"
-              onClick={() => setShowServerProfile(false)}
-            />
 
-            <div className="fixed inset-0 flex items-center justify-center z-50 pointer-events-none">
-              <div className="pointer-events-auto">
-                <ServerProfile
-                  serverId={id}
-                  initialName={currentServer?.name || ""}
-                  onClose={() => setShowServerProfile(false)}
-                />
-              </div>
-            </div>
-          </>
-        )}
+        <ServerProfile
+          serverId={roomServer}
+          servName={currentServer?.name || ""}
+          close={showServerProfile}
+          onClose={() => setShowServerProfile(false)}
+        />
       </div>
     </div>
   );
