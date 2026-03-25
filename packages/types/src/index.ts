@@ -2,12 +2,12 @@ export interface User {
   id: string;
   name: string;
   email: string;
-  avatar?: string | null;
-  userIdentifier?: string | null;
-  image?: string | null;
-  username?: string | null;
-  displayUsername?: string | null;
-  role?: Role[];
+  avatar: string | null;
+  userIdentifier: string | null;
+  image: string | null;
+  username: string | null;
+  displayUsername: string | null;
+  roles: Role[];
 }
 
 export interface Friend {
@@ -60,6 +60,7 @@ export interface Role {
   id: string;
   name: string;
   serverId: string;
+  priority: string;
   users: User[];
 }
 
@@ -122,12 +123,24 @@ export interface UserRole {
   };
 }
 
+export interface RolePriorityUpdate {
+  flag: "role_priority_update";
+  room?: string;
+  data: {
+    roles: Role[];
+  };
+}
+
 export type SocketUserType =
   | UserKick
   | UserPrivateMessage
   | { flag: "user_send_notify" | "user_accept_notify"; room?: string };
 
-export type SocketServerType = ChannelMessage | UserRole | RoleToggleEvent;
+export type SocketServerType =
+  | ChannelMessage
+  | UserRole
+  | RoleToggleEvent
+  | RolePriorityUpdate;
 
 export type SocketChannelType = UserMessage;
 export type SocketTypes<D = SocketMsgType> = D;
@@ -140,9 +153,25 @@ export type SocketMsgType =
 export type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
 export type RoleChecked = {
+  userId: string;
   roleId: string;
   checked: boolean;
 };
+
+export interface UserContextMenuProps {
+  user: User;
+  roles: Role[];
+  handleToggleRole: (checked: boolean, roleId: string, userId: string) => void;
+  handleKickUser: (targetUserId: string) => void;
+  socketSendUser: (room: string, event: string) => void;
+  roomServer: string;
+}
+
+export interface RolePriority {
+  id: string;
+  name: string;
+  priority: string;
+}
 
 export interface UserContextType {
   privateMessage: PrivateMessage[];
@@ -169,6 +198,10 @@ export interface ServerContextType {
   setMessage: Setter<Message[]>;
   userList: Server[];
   setUserList: Setter<Server[]>;
+  rolePriority: RolePriority[];
+  setRolePriority: Setter<RolePriority[]>;
+  userData: User | undefined;
+  setUserData: Setter<User | undefined>;
 }
 
 export interface AuthenticatedRequest extends Request {
