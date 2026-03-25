@@ -180,11 +180,10 @@ model Role {
   id       String @id @default(cuid())
   role     String
   name     String
-  idServer String
-  userId   String
+  serverId String
+  priority String
 
-  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
 
-  @@index([idServer])
+  @@index([serverId])
 }

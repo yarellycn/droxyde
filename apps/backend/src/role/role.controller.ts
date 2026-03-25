@@ -30,41 +30,16 @@ export class RoleController {
   ) {}
 
   @Post(':serverId')
-  async assignRole(
-    @Param() params: ParamRoleDto,
-    @Body() body: AssignRoleDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    // Récupération du name du user pour le passer dans le role
-    const user = await this.userService.getUser(req.user.id);
-
-    if (user == null) return;
-    return this.roleService.assignRole(
+  async addRole(@Body() body: AddRoleDto, @Param() params: ServerParamDto) {
+    return await this.roleService.addRole(
       params.serverId,
-      req.user.id,
-      user.name,
-      body.role,
+      body.name,
+      body.priority,
     );
   }
 
-  @Get('user/:serverId')
-  async getUserRoles(
-    @Param() params: ParamRoleDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    return this.roleService.getUserRoles(params.serverId, req.user.id);
-  }
-
-  @Get(':serverId')
-  async getAllRoles(@Param() params: ParamRoleDto) {
-    return this.roleService.getAllRoles(params.serverId);
-  }
-
-  @Delete(':serverId')
-  async deleteAllRoles(
-    @Param() params: ParamRoleDto,
-    @Req() req: AuthenticatedRequest,
-  ) {
-    return await this.roleService.deleteAllRoles(params.serverId, req.user.id);
+  @Patch()
+  async updateRoles(@Body() body: UpdateRolesDto) {
+    await this.roleService.updateRoles(body.roles);
   }
 }

@@ -6,18 +6,20 @@ import { PrismaService } from 'src/prisma/prisma.service';
 export class RoleService {
   constructor(private prisma: PrismaService) {}
 
-  // Assigner un role à un utilisateur
-  async assignRole(
-    serverId: string,
-    userId: string,
-    name: string,
-    role: string,
-  ) {
-    const roleExist = await this.prisma.role.findFirst({
-      where: {
-        idServer: serverId,
+  // Creer un rôle dans un serveur
+  async addRole(serverId: string, name: string, priority: string) {
+    return this.prisma.role.create({
+      data: {
         name: name,
-        role: role,
+        priority: priority,
+        server: {
+          connect: { id: serverId },
+        },
+      },
+      select: {
+        id: true,
+        name: true,
+        priority: true,
       },
     });
 
@@ -115,6 +117,16 @@ export class RoleService {
     return dict;
   }
 
+  async updateRoles(roles: { id: string; priority: string }[]) {
+    return await this.prisma.$transaction(
+      roles.map((role) =>
+        this.prisma.role.update({
+          where: { id: role.id },
+          data: { priority: role.priority },
+        }),
+      ),
+    );
+  }
   // Supprimer le role d'un utilisateur d'un serveur
   async deleteRole(id: string) {
     return await this.prisma.role.delete({

@@ -28,6 +28,22 @@ export class UsersController {
     private readonly notifyService: NotifyService,
   ) {}
 
+  @Post('role/assign/:roleId/:userId')
+  async assignRole(
+    @Req() req: AuthenticatedRequest,
+    @Param() params: RoleRequestDTO,
+  ) {
+    await this.userService.assignRole(params.userId, params.roleId);
+  }
+
+  @Post('role/unassign/:roleId/:userId')
+  async unassign(
+    @Req() req: AuthenticatedRequest,
+    @Param() params: RoleRequestDTO,
+  ) {
+    await this.userService.unassign(params.userId, params.roleId);
+  }
+
   @Get()
   async getAllFriends(
     @Req() req: AuthenticatedRequest,

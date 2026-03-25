@@ -80,7 +80,7 @@ export class ServersController {
 
   @Get()
   async getAllServers(): Promise<GetServersResponseDto[]> {
-  return await this.serverService.getAllServer();
+    return await this.serverService.getAllServer();
   }
 
   @Patch(':id')
@@ -94,7 +94,7 @@ export class ServersController {
   @Delete(':id')
   async deleteServer(@Param() params: DeleteServerParamDto) {
     await this.serverService.deleteServer(params.id);
-     return { success: true };
+    return { success: true };
   }
 
   @Post(':serverId/join')
@@ -115,13 +115,20 @@ export class ServersController {
     await this.serverService.addUserToServer(params.serverId, req.user.id);
   }
 
-  @Post(':id/leave')
+  @Post(':serverId/leave')
   async removeUserFromServer(
-    @Param() params: RemoveUserFromServerRequeteDto,
+    @Param() params: AddUserToServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    await this.roleService.deleteAllRoles(params.id, req.user.id);
-    await this.serverService.removeUserFromServer(params.id, req.user.id);
+    return await this.serverService.removeUserFromServer(
+      params.serverId,
+      req.user.id,
+    );
+  }
+
+  @Get('/roles/:serverId')
+  async getRolesOfServer(@Param() params: ParamRoleDto) {
+    return this.serverService.getRolesOfServer(params.serverId);
   }
 
   @Get(':id')
@@ -131,22 +138,20 @@ export class ServersController {
     return await this.serverService.getUsersToServer(params.id);
   }
 
-  @Get(":id/access")
-async checkServerAccess(
-  @Param("id") id: string,
-  @Req() req: AuthenticatedRequest,
-) {
-  const hasAccess = await this.serverService.userHasAccessToServer(
-    id,
-    req.user.id,
-  );
+  @Get(':id/access')
+  async checkServerAccess(
+    @Param('id') id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const hasAccess = await this.serverService.userHasAccessToServer(
+      id,
+      req.user.id,
+    );
 
-  if (!hasAccess) {
-    
-    throw new ForbiddenException("You are not a member of this server");
+    if (!hasAccess) {
+      throw new ForbiddenException('You are not a member of this server');
+    }
+
+    return { access: true };
   }
-
-  return { access: true };
-};
-  
 }

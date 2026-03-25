@@ -10,3 +10,21 @@ export class ParamRoleDto {
   readonly serverId: string;
   readonly id: string;
 }
+
+export class ServerParamDto {
+  @IsString()
+  readonly serverId: string;
+}
+
+export class AddRoleDto {
+  @IsString()
+  readonly name: string;
+  readonly priority: string;
+}
+
+export class UpdateRolesDto {
+  roles: {
+    id: string;
+    priority: string;
+  }[];
+}
