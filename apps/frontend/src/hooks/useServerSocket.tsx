@@ -12,12 +12,13 @@ import {
 import {
   Channel,
   Message,
+  RolePriority,
   Server,
   ServerContextType,
   SocketChannelType,
   SocketServerType,
+  User,
 } from "@repo/types";
-import { User } from "better-auth";
 import { api } from "@/lib/axios";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
@@ -29,6 +30,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [channelList, setChannelList] = useState<Channel[]>([]);
   const [userList, setUserList] = useState<Server[]>([]);
   const [userData, setUserData] = useState<User>();
+  const [rolePriority, setRolePriority] = useState<RolePriority[]>([]);
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -37,7 +39,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       setUserData(user.data);
     };
     fetcherServer();
-  }, []);
+  }, [setUserData]);
 
   useEventSocket(
     roomServer,
@@ -56,69 +58,16 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
-          case "role_toggle":
-            if (!userData) break;
-
-            setUserList((prev) =>
-              prev.map((server) => {
-                let userStillHasRole = false;
-
-                const newRoles = (server.roles ?? []).map((role) => {
-                  // Si ce n’est pas le rôle à toggle, on retourne tel quel
-                  if (role.id !== el.data) return role;
-
-                  // Vérifie si userData est déjà dans ce rôle
-                  const userExists = role.users.some(
-                    (u) => u.id === userData.id,
-                  );
-
-                  // Ajouter si absent, supprimer si présent
-                  const updatedUsers = userExists
-                    ? role.users.filter((u) => u.id !== userData.id)
-                    : [...role.users, userData];
-
-                  // Si le l'utilisateur est présent dans ce rôle après update
-                  if (updatedUsers.some((u) => u.id === userData.id)) {
-                    userStillHasRole = true;
-                  }
-
-                  return {
-                    ...role,
-                    users: updatedUsers,
-                  };
-                });
-
-                // Gestion du tableau des users sans rôle
-                let updatedUsersWithoutRole = server.users ?? [];
-
-                if (userStillHasRole) {
-                  // Si userData a maintenant au moins un rôle → on le retire du tableau sans rôle
-                  updatedUsersWithoutRole = updatedUsersWithoutRole.filter(
-                    (u) => u.id !== userData.id,
-                  );
-                } else {
-                  // Si userData n’a plus aucun rôle on l’ajoute dan le tableau sans rôle s’il n’y est pas déjà
-                  if (
-                    !updatedUsersWithoutRole.some((u) => u.id === userData.id)
-                  ) {
-                    updatedUsersWithoutRole = [
-                      ...updatedUsersWithoutRole,
-                      userData,
-                    ];
-                  }
-                }
-
-                return {
-                  ...server,
-                  roles: newRoles,
-                  users: updatedUsersWithoutRole,
-                };
-              }),
-            );
+          case "role_priority_update": {
+            const users = await api.get(`/servers/roles/${roomServer}`, {
+              withCredentials: true,
+            });
+            setUserList(users.data);
             break;
+          }
         }
       },
-      [userData],
+      [roomServer],
     ),
   );
 
@@ -147,6 +96,10 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
         setRoomChannel,
         userList,
         setUserList,
+        rolePriority,
+        setRolePriority,
+        userData,
+        setUserData,
       }}
     >
       {children}
