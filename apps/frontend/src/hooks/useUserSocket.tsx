@@ -20,7 +20,7 @@ import {
   User,
   UserContextType,
 } from "@repo/types";
-import { getSocket, socketJoin } from "@/services/socket";
+import { getSocket, socketJoin, socketSendUser } from "@/services/socket";
 import { type Socket } from "socket.io-client";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -54,17 +54,24 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
       async (el: SocketTypes<SocketUserType>) => {
         switch (el.flag) {
           case "user_kick": {
+            // Suppression de l'utilisateur au serveur
             await api.post(
-              `/servers/${el.data?.id}/leave`,
+              `/servers/${el.data.id}/leave`,
               {},
               { withCredentials: true },
             );
+
+            // Mise à jour de la liste des serveurs de l'utilisateur kick
             setServerList((prev) =>
-              prev.filter((prv) => prv.id !== el.data?.id),
+              prev.filter((prv) => prv.id !== el.data.id),
             );
-            if (el.data?.url == `/server/${el.data?.id}`) {
-              router.push("/dashboard?state=kick");
+
+            if (el.data.url == `/server/${el.data.id}`) {
+              router.push("/?state=kick");
             }
+
+            // Actualisation de la liste des utilisateurs du serveur après la suppression de l'utilisateur kick
+            socketSendUser(el.data.id, "role_priority_update");
             break;
           }
 
