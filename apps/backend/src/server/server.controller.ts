@@ -59,7 +59,7 @@ export class ServersController {
 
   @Get()
   async getAllServers(): Promise<GetServersResponseDto[]> {
-  return await this.serverService.getAllServer();
+    return await this.serverService.getAllServer();
   }
 
   @Patch(':id')
@@ -73,7 +73,7 @@ export class ServersController {
   @Delete(':id')
   async deleteServer(@Param() params: DeleteServerParamDto) {
     await this.serverService.deleteServer(params.id);
-     return { success: true };
+    return { success: true };
   }
 
   @Post(':serverId/join')
@@ -82,6 +82,17 @@ export class ServersController {
     @Req() req: AuthenticatedRequest,
   ) {
     return await this.serverService.addUserToServer(
+      params.serverId,
+      req.user.id,
+    );
+  }
+
+  @Post(':serverId/leave')
+  async removeUserFromServer(
+    @Param() params: AddUserToServerRequeteDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return await this.serverService.removeUserFromServer(
       params.serverId,
       req.user.id,
     );

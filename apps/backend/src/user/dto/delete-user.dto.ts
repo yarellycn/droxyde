@@ -8,4 +8,5 @@ export class DeleteUserRequeteDto {
 export class RoleRequestDTO {
   @IsString()
   readonly roleId: string;
+  readonly userId: string;
 }

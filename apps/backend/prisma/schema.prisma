@@ -179,6 +179,7 @@ model InviteLink {
 model Role {
   id       String   @id @default(cuid())
   name     String
+  priority String
 
   server   Server   @relation(fields: [serverId], references: [id])
   serverId String

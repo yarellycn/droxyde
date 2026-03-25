@@ -1,6 +1,11 @@
-import { Body, Controller, Delete, Get, Param, Post } from '@nestjs/common';
+import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
 import { RoleService } from './role.service';
-import { AddRoleDto, ParamRoleDto, ServerParamDto } from './dto/add-role.dto';
+import {
+  AddRoleDto,
+  ParamRoleDto,
+  ServerParamDto,
+  UpdateRolesDto,
+} from './dto/add-role.dto';
 
 @Controller('role')
 export class RolesController {
@@ -18,6 +23,15 @@ export class RoleController {
 
   @Post(':serverId')
   async addRole(@Body() body: AddRoleDto, @Param() params: ServerParamDto) {
-    await this.roleService.addRole(params.serverId, body.name);
+    return await this.roleService.addRole(
+      params.serverId,
+      body.name,
+      body.priority,
+    );
+  }
+
+  @Patch()
+  async updateRoles(@Body() body: UpdateRolesDto) {
+    await this.roleService.updateRoles(body.roles);
   }
 }

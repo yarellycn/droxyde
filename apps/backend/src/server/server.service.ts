@@ -155,11 +155,19 @@ export class ServerService {
           select: {
             name: true,
             id: true,
+            priority: true,
             serverId: true,
             users: {
               select: {
                 id: true,
                 name: true,
+                roles: {
+                  select: {
+                    id: true,
+                    priority: true,
+                    name: true,
+                  },
+                },
               },
             },
           },
@@ -180,9 +188,9 @@ export class ServerService {
   }
 
   // Supprimer un serveur
-async deleteServer(id: string) {
-  return this.prisma.server.delete({
-    where: { id },
-  });
+  async deleteServer(id: string) {
+    return this.prisma.server.delete({
+      where: { id },
+    });
   }
 }

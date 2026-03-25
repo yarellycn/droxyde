@@ -13,10 +13,18 @@ export class ParamRoleDto {
 
 export class ServerParamDto {
   @IsString()
-  serverId: string;
+  readonly serverId: string;
 }
 
 export class AddRoleDto {
   @IsString()
-  name: string;
+  readonly name: string;
+  readonly priority: string;
+}
+
+export class UpdateRolesDto {
+  roles: {
+    id: string;
+    priority: string;
+  }[];
 }
