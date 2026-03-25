@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
+import { socketSendUser } from "@/services/socket";
 
 export default function InviteToken() {
   const router = useRouter();
@@ -33,10 +34,11 @@ export default function InviteToken() {
         // redirection vers le serveur
         addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
         router.push(`/server/${findServer.data.link}`);
+        socketSendUser(findServer.data.link, "role_priority_update");
       } catch (e) {
         addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
         router.push("/");
-        console.log(e);
+        console.error(e);
       }
     };
 
