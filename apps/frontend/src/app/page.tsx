@@ -10,7 +10,6 @@ import { socketSendUser } from "@/services/socket";
 import { api } from "@/lib/axios";
 import MessageList from "@/components/layout/MessageList";
 import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
 import { Friend, Server, PrivateMessage } from "@repo/types";

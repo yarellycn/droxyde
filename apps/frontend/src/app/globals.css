@@ -4,13 +4,17 @@
   --background-light: rgba(36, 17, 51, 1);
   --background-dark: rgba(26, 16, 34, 1);
   --container-background: rgba(35, 25, 46);
+  --container-popup: rgb(28, 20, 36);
   --text-color-light: rgba(173, 157, 185);
-  --text-color-dark: rgba(125, 108, 138); 
+  --text-color-dark: rgba(125, 108, 138);
   --primary-button: rgba(146, 19, 236);
   --input-background: rgb(21, 17, 24);
   --input-border: rgba(65, 53, 75);
 }
 
-body, button, input, ul {
+body,
+button,
+input,
+ul {
   font-family: "Genos";
 }
