@@ -66,8 +66,9 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
               prev.filter((prv) => prv.id !== el.data.id),
             );
 
+            // Redirection vers le dashboard
             if (el.data.url == `/server/${el.data.id}`) {
-              router.push("/?state=kick");
+              router.push(`/?state=${el.data.state}`);
             }
 
             // Actualisation de la liste des utilisateurs du serveur après la suppression de l'utilisateur kick
