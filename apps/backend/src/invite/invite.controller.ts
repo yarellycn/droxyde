@@ -8,7 +8,7 @@ export class InviteLinkController {
 
   @Get(':link')
   async createToken(@Param() params: AddInviteBodyDto) {
-    return this.inviteLinkService.createToken(params.link);
+    return await this.inviteLinkService.createToken(params.link);
   }
 
   @Get('token/:token')

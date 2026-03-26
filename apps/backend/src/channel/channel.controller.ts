@@ -34,7 +34,7 @@ export class ChannelController {
   async getChannel(
     @Param() params: GetChannelParamDto,
   ): Promise<GetChannelResponseDto | null> {
-    return this.channelService.getChannel(params.id);
+    return await this.channelService.getChannel(params.id);
   }
 
   @Patch(':id')
@@ -42,12 +42,12 @@ export class ChannelController {
     @Param() params: UpdateChannelparamDto,
     @Body() data: Partial<UpdateChannelRequeteDto>,
   ) {
-    return this.channelService.updateChannel(params.id, data);
+    return await this.channelService.updateChannel(params.id, data);
   }
 
   @Delete(':id')
   async deleteChannel(@Param() params: DeleteChannelParamDto) {
-    await this.channelService.deleteChannel(params.id);
+    return await this.channelService.deleteChannel(params.id);
   }
 }
 
@@ -60,13 +60,13 @@ export class ChannelServerController {
     @Body() body: AddChannelBodyDto,
     @Param() params: AddChannelParamDto,
   ): Promise<PostChannelsResponseDto> {
-    return this.channelService.addChannel(params.serverId, body);
+    return await this.channelService.addChannel(params.serverId, body);
   }
 
   @Get(':serverId/channels')
   async getAllChannels(
     @Param() params: GetChannelsParamDto,
   ): Promise<GetChannelsResponseDto[]> {
-    return this.channelService.getAllChannels(params.serverId);
+    return await this.channelService.getAllChannels(params.serverId);
   }
 }

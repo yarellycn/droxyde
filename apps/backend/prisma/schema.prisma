@@ -9,26 +9,26 @@ datasource db {
 }
 
 model User {
-  id             String    @id
-  name           String
-  email          String
-  emailVerified  Boolean   @default(false)
-  avatar         String?
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
-  userIdentifier String?   @default("")
-  sessions       Session[]
-  accounts       Account[]
-  servers        Server[]
-  messages       Message[]
-  notified       Notified[]
-  roles          Role[]
+  id               String    @id
+  name             String
+  email            String
+  emailVerified    Boolean   @default(false)
+  avatar           String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  userIdentifier   String?   @default("")
+  sessions         Session[]
+  accounts         Account[]
+  servers          Server[]
+  messages         Message[]
+  notified         Notified[]
+  roles            Role[]
 
   sentRequests     Friend[] @relation("FriendSender")
   receivedRequests Friend[] @relation("FriendReceiver")
 
-  username        String?
-  displayUsername String?
+  username         String?
+  displayUsername  String?
 
   image String?
 
@@ -48,7 +48,7 @@ model Session {
   userAgent String?
   userId    String
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
   @@index([userId])
@@ -89,15 +89,16 @@ model Verification {
 }
 
 model Server {
-  id        String   @id @default(cuid())
-  avatar    String?
-  name      String
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  avatar     String?
+  name       String
+  createdAt  DateTime @default(now())
 
   channels   Channel[]
   categories Category[]
   users      User[]
   roles      Role[]
+  bans       Ban[]
 }
 
 model Channel {
@@ -131,7 +132,7 @@ model Category {
   idServer String
   name     String
 
-  server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
+  server   Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
 
   channels Channel[]
 }
@@ -143,8 +144,8 @@ model Message {
   message   String
   createdAt DateTime @default(now())
 
-  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-  channel Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  channel   Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
 }
 
 model Notified {
@@ -153,7 +154,7 @@ model Notified {
   userId         String
   type           String
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user           User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
@@ -181,8 +182,18 @@ model Role {
   name     String
   priority String
 
-  server   Server   @relation(fields: [serverId], references: [id])
+  server   Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
   serverId String
 
   users    User[]
+}
+
+model Ban {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  serverId  String
+  expiresAt DateTime?
+  
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
 }
