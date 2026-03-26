@@ -32,9 +32,12 @@ import { InviteLinkService } from './invite/invite.service';
 import { InviteLinkController } from './invite/invite.controller';
 import { RoleController, RolesController } from './role/role.controller';
 import { RoleService } from './role/role.service';
+import { ScheduleModule } from '@nestjs/schedule';
+import { BanController } from './role copy/ban.controller';
+import { BanService } from './role copy/ban.service';
 
 @Module({
-  imports: [AuthModule.forRoot({ auth })],
+  imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot()],
   controllers: [
     AppController,
     InviteLinkController,
@@ -51,6 +54,7 @@ import { RoleService } from './role/role.service';
     CategoryController,
     RolesController,
     RoleController,
+    BanController,
   ],
   providers: [
     AppService,
@@ -65,6 +69,7 @@ import { RoleService } from './role/role.service';
     PrismaService,
     ChatGateway,
     RoleService,
+    BanService,
   ],
 })
 export class AppModule {}

@@ -25,6 +25,8 @@ import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import { RoleService } from 'src/role/role.service';
 import { UserService } from 'src/user/user.service';
 import type { AuthenticatedRequest } from '@repo/types';
+import { ParamRoleDto } from 'src/role/dto/add-role.dto';
+import { UserService } from 'src/user/user.service';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -44,7 +46,6 @@ export class ServerController {
 export class ServersController {
   constructor(
     private readonly serverService: ServerService,
-    private readonly roleService: RoleService,
     private readonly userService: UserService,
   ) {}
 
@@ -88,7 +89,10 @@ export class ServersController {
     @Body() updateServerRequeteDto: Partial<UpdateServerRequeteDto>,
     @Param() params: UpdateServerParamDto,
   ) {
-    await this.serverService.updateServer(params.id, updateServerRequeteDto);
+    return await this.serverService.updateServer(
+      params.id,
+      updateServerRequeteDto,
+    );
   }
 
   @Delete(':id')
@@ -120,6 +124,14 @@ export class ServersController {
     @Param() params: AddUserToServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
+    const roleList = await this.serverService.getRolesOfServer(params.serverId);
+
+    for (const prev of roleList) {
+      for (const prv of prev.roles) {
+        await this.userService.unassign(req.user.id, prv.id);
+      }
+    }
+
     return await this.serverService.removeUserFromServer(
       params.serverId,
       req.user.id,
