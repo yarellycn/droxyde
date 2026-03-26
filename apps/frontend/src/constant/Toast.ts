@@ -13,6 +13,8 @@ export const TOAST_MESSAGES = {
     "Rejoint le serveur avec succès ! Bienvenue chez les chti !",
   SERVER_JOIN_ERROR:
     "Serveur injoignable, Serveur ! Crez-en un pour commencer l'aventure !",
+  SERVER_BAN_ERROR: "Vous êtes banni de ce serveur !",
+  USER_BAN_ERROR: "Ce personne est déjà banni du serveur !",
   SESSION_EXPIRED: "Session expirée. Recharge ton ki ! ou la page..",
   UNAUTHORIZED: "Accès non autorisé. Vous ne passerez pas !!",
   FRIEND_REQUEST_SUCCESS:

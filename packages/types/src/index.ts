@@ -84,11 +84,24 @@ export interface SocketChatMessage {
   room: string;
 }
 
+export interface Ban {
+  id: string;
+  userId: string;
+  serverId: string;
+  expireAt: Date;
+}
+
+export interface BanUser {
+  userId: string;
+  name: string;
+  expiresAt: Date | null;
+}
 export interface UserKick {
   flag: "user_kick";
   data: {
     id: string;
     url: string;
+    state: string;
   };
 }
 
@@ -164,6 +177,7 @@ export interface UserContextMenuProps {
   handleToggleRole: (checked: boolean, roleId: string, userId: string) => void;
   handleKickUser: (targetUserId: string) => void;
   socketSendUser: (room: string, event: string) => void;
+  handleBan: (userId: string, serverId: string, expireAt?: Date) => void;
   roomServer: string;
 }
 

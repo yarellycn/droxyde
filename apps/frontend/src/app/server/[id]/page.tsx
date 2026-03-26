@@ -132,8 +132,33 @@ export default function ServerPage() {
 
   // Permet d'expulser un utilisateur du serveur
   const handleKickUser = (targetUserId: string) => {
-    console.log("ID du user", targetUserId);
-    socketSendUser(targetUserId, "user_kick", { id: id, url: pathname });
+    socketSendUser(targetUserId, "user_kick", {
+      id: id,
+      url: pathname,
+      state: "kick",
+    });
+  };
+
+  // Permet de bannir un utilisateur du serveur
+  const handleBan = async (
+    userId: string,
+    serverId: string,
+    expireAt?: Date,
+  ) => {
+    const checkBan = await api.post(
+      `/ban/${serverId}/${userId}`,
+      { expireAt: expireAt },
+      { withCredentials: true },
+    );
+    if (checkBan.data.exists) {
+      socketSendUser(userId, "user_kick", {
+        id: serverId,
+        url: pathname,
+        state: "ban",
+      });
+    } else {
+      addToast(TOAST_MESSAGES.USER_BAN_ERROR, "error");
+    }
   };
 
   // Permet de d'ajouter ou de supprimer un rôle d'un utilisateur
@@ -473,6 +498,7 @@ export default function ServerPage() {
                         handleKickUser={handleKickUser}
                         handleToggleRole={handleToggleRole}
                         socketSendUser={socketSendUser}
+                        handleBan={handleBan}
                         roomServer={roomServer}
                       />
                     ))}
@@ -488,6 +514,7 @@ export default function ServerPage() {
                   handleKickUser={handleKickUser}
                   handleToggleRole={handleToggleRole}
                   socketSendUser={socketSendUser}
+                  handleBan={handleBan}
                   roomServer={roomServer}
                 />
               ))}
@@ -515,13 +542,13 @@ export default function ServerPage() {
             onSwitch={(value) => setActionServer(value)}
           />
         )}
-
-        <ServerProfile
-          serverId={roomServer}
-          servName={currentServer?.name || ""}
-          close={showServerProfile}
-          onClose={() => setShowServerProfile(false)}
-        />
+        {showServerProfile && (
+          <ServerProfile
+            serverId={roomServer}
+            servName={currentServer?.name || ""}
+            onClose={() => setShowServerProfile(false)}
+          />
+        )}
       </div>
     </div>
   );

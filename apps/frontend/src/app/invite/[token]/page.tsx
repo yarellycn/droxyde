@@ -24,17 +24,26 @@ export default function InviteToken() {
           withCredentials: true,
         });
 
-        // Ajout de l'utilisateur au serveur
-        await api.post(
-          `/servers/${findServer.data.link}/join`,
-          {},
-          { withCredentials: true },
-        );
+        const checkUserBan = await api.get(`/ban/${findServer.data.link}`, {
+          withCredentials: true,
+        });
 
-        // redirection vers le serveur
-        addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
-        router.push(`/server/${findServer.data.link}`);
-        socketSendUser(findServer.data.link, "role_priority_update");
+        if (checkUserBan.data.length === 0) {
+          // Ajout de l'utilisateur au serveur
+          await api.post(
+            `/servers/${findServer.data.link}/join`,
+            {},
+            { withCredentials: true },
+          );
+
+          // redirection vers le serveur
+          addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
+          router.push(`/server/${findServer.data.link}`);
+          socketSendUser(findServer.data.link, "role_priority_update");
+        } else {
+          addToast(TOAST_MESSAGES.SERVER_BAN_ERROR, "error");
+          router.push("/");
+        }
       } catch (e) {
         addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
         router.push("/");
