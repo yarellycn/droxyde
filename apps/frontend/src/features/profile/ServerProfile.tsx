@@ -6,19 +6,17 @@ import { api } from "@/lib/axios";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import RoleSorter from "@/components/layout/SortableItem";
-import { Role, RolePriority } from "@repo/types";
+import { BanUser, Role, RolePriority } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { socketSendUser } from "@/services/socket";
 
 interface ServerProfileProps {
-  close: boolean;
   serverId: string;
   servName: string;
   onClose: () => void;
 }
 
 export default function ServerProfile({
-  close,
   serverId,
   servName,
   onClose,
@@ -26,6 +24,8 @@ export default function ServerProfile({
   const [serverName] = useState(servName);
   const [roleName, setRoleName] = useState("");
   const [priority, setPriority] = useState("");
+  const [navbar, setNavbar] = useState("profil");
+  const [banList, setBanList] = useState<BanUser[] | undefined>();
   const { rolePriority, setRolePriority } = useServer();
   const { addToast } = useToast();
   const t = useTranslations("toastMessages");
@@ -80,9 +80,6 @@ export default function ServerProfile({
     rolePriority.map((prev) => {
       if (Number(prev.priority) >= currentPriority) {
         prev.priority = (Number(prev.priority) + 1).toString();
-        console.log(
-          `${prev.priority} = ${Number(prev.priority + 1).toString()};`,
-        );
         roleUpdate.push({ id: prev.id, priority: prev.priority });
       }
     });
@@ -95,7 +92,6 @@ export default function ServerProfile({
     );
 
     // Appel API pour update les priorités
-    console.log("UPDATE", roleUpdate);
     await api.patch("/roles", {
       roles: roleUpdate.map((role) => ({
         id: role.id,
@@ -125,36 +121,59 @@ export default function ServerProfile({
     }
   };
 
+  const handleGetUsersBan = async () => {
+    const getBanServerList = await api.get<BanUser[]>(`/ban/list/${serverId}`, {
+      withCredentials: true,
+    });
+
+    setBanList(getBanServerList.data);
+  };
+
+  const handleUnban = async (userId: string) => {
+    await api.delete(`/ban/${serverId}/${userId}`, { withCredentials: true });
+    setBanList((prev) => (prev ?? []).filter((user) => user.userId !== userId));
+  };
+
   return (
     <>
-      {close && (
-        <>
-          <div
-            className="fixed top-0 left-0 w-full h-full bg-[rgb(0,0,0,.5)] z-998"
-            onClick={onClose}
-          ></div>
-          <section className="flex absolute overflow-hidden top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 z-999 w-[88%] h-[86vh] bg-(--container-background) rounded-3xl gap-4 text-(--text-color-light)">
-            <div className="bg-(--container-popup) p-3 w-60">
-              <div className="flex items-center gap-2 cursor-pointer mb-4">
-                <div className="bg-red-700 w-10 h-10 rounded-full"></div>
-                <div className="flex flex-col">
-                  <span className="text-[20px]">zarco70</span>
-                  <span>Modier votre profil</span>
-                </div>
-              </div>
-              <nav>
-                <ul>
-                  <li className="text-[18px] cursor-pointer">
-                    Profile du serveur
-                  </li>
-                  <li className="text-[18px] cursor-pointer">
-                    Rôles & Permissions
-                  </li>
-                </ul>
-              </nav>
+      <div
+        className="fixed top-0 left-0 w-full h-full bg-[rgb(0,0,0,.5)] z-998"
+        onClick={onClose}
+      ></div>
+      <section className="flex absolute overflow-hidden top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 z-999 w-[88%] h-[86vh] bg-(--container-background) rounded-3xl gap-4 text-(--text-color-light)">
+        <div className="bg-(--container-popup) p-3 w-60">
+          <div className="flex items-center gap-2 cursor-pointer mb-4">
+            <div className="bg-red-700 w-10 h-10 rounded-full"></div>
+            <div className="flex flex-col">
+              <span className="text-[20px]">zarco70</span>
+              <span>Modier votre profil</span>
             </div>
-            <div className="w-full flex items-center justify-center">
-              <div className="w-170 h-full mt-50">
+          </div>
+          <nav>
+            <ul>
+              <li className="text-[18px] cursor-pointer">Profile du serveur</li>
+              <li
+                className="text-[18px] cursor-pointer"
+                onClick={() => setNavbar("role")}
+              >
+                Rôles & Permissions
+              </li>
+              <li
+                className="text-[18px] cursor-pointer"
+                onClick={() => {
+                  setNavbar("blacklist");
+                  handleGetUsersBan();
+                }}
+              >
+                BlackList
+              </li>
+            </ul>
+          </nav>
+        </div>
+        <div className="w-full flex items-center justify-center">
+          <div className="w-170 h-full mt-50">
+            {navbar === "role" ? (
+              <>
                 <h2 className="text-[22px] font-medium">Créer un rôle</h2>
                 <form className="flex gap-4">
                   <div className="w-full">
@@ -195,11 +214,61 @@ export default function ServerProfile({
                     />
                   </li>
                 </ul>
-              </div>
-            </div>
-          </section>
-        </>
-      )}
+              </>
+            ) : (
+              navbar === "blacklist" && (
+                <>
+                  <table className="w-full text-center border-collapse bg-gray-900 rounded-lg overflow-hidden shadow-lg">
+                    <thead className="bg-gray-800 text-gray-300 uppercase text-sm">
+                      <tr>
+                        <th className="py-3 px-4">Pseudo</th>
+                        <th className="py-3 px-4">Durée</th>
+                        <th className="py-3 px-4">Actions</th>
+                      </tr>
+                    </thead>
+
+                    <tbody className="text-gray-200">
+                      {(banList ?? []).map((prev, index) => {
+                        return (
+                          <tr
+                            key={index}
+                            className="border-b border-gray-700 hover:bg-gray-800 transition duration-200"
+                          >
+                            <th className="py-3 px-4 font-medium">
+                              {prev.name}
+                            </th>
+
+                            <td className="py-3 px-4">
+                              <span
+                                className={`px-2 py-1 rounded-full text-xs font-semibold ${
+                                  prev.expiresAt
+                                    ? "bg-yellow-500/20 text-yellow-400"
+                                    : "bg-red-500/20 text-red-400"
+                                }`}
+                              >
+                                {prev.expiresAt ? "Temporaire" : "Définitif"}
+                              </span>
+                            </td>
+
+                            <td className="py-3 px-4">
+                              <button
+                                onClick={() => handleUnban(prev.userId)}
+                                className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded-md transition cursor-pointer"
+                              >
+                                Unban
+                              </button>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </>
+              )
+            )}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
