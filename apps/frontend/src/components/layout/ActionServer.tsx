@@ -103,7 +103,7 @@ export default function ActionServer({
           </section>
         </div>
       ) : (
-        action == t("join") && (
+        action == "join" && (
           <div>
             <div
               className="fixed inset-0 bg-black/60 z-40"
