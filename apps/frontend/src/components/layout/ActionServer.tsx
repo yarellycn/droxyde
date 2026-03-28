@@ -1,5 +1,4 @@
 import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
 import { api } from "@/lib/axios";
 import { useEffect, useState } from "react";
 import { Link2 } from "lucide-react";
@@ -24,6 +23,7 @@ export default function ActionServer({
   const { setServerList } = useUser();
   const { addToast } = useToast();
   const router = useRouter();
+  const [inviteLink, setInviteLink] = useState("");
   const t = useTranslations("actionServer");
 
   useEffect(() => {
@@ -50,8 +50,24 @@ export default function ActionServer({
       addToast(t("serverCreationError"), "error");
       console.error(e)
     }
-  };
+ };
 
+    const handleJoinSubmit = (e: React.FormEvent) => {
+  e.preventDefault();
+
+  const url = inviteLink.trim();
+  const token = url.split("/").filter(Boolean).pop();
+
+  if (!token) {
+    addToast(t("serverJoinError"), "error");
+    return;
+  }
+
+  console.log("[JOIN] token =", token);
+  router.push(`/invite/${token}`);
+};
+
+  
   return (
     <div>
       {action == "create" ? (
@@ -103,14 +119,15 @@ export default function ActionServer({
           </section>
         </div>
       ) : (
-        action == "join" && (
+         action == "join" && (
           <div>
             <div
               className="fixed inset-0 bg-black/60 z-40"
               onClick={onClose}
             ></div>
             <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
-              <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
+              <form className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)"
+                 onSubmit={handleJoinSubmit} >
                 <h1 className="text-white text-center text-5xl font-semibold mt-4">
                   {t("joinServer")}
                 </h1>
@@ -121,7 +138,10 @@ export default function ActionServer({
                   <label className="pl-5 text-xl">
                     {t("inviteLink")}
                     <br />
-                    <Input type="text" placeholder="https://chat.app/h9937D" />
+                    <Input type="text" placeholder="https://chat.app/h9937D" 
+                      value={inviteLink}
+                      onChange={(e) => setInviteLink(e.target.value)}
+                      />
                   </label>
                 </div>
                 <Button type="submit">{t("joinButton")}</Button>
@@ -139,4 +159,5 @@ export default function ActionServer({
       )}
     </div>
   );
+
 }
