@@ -1,4 +1,4 @@
-import { Injectable, Param } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
@@ -121,5 +121,33 @@ export class UserService {
         },
       });
     }
+  }
+
+  // Ajouter un rôle à un utilisateur
+  async assignRole(userId: string, roleId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        roles: {
+          connect: {
+            id: roleId,
+          },
+        },
+      },
+    });
+  }
+
+  // Retirer un rôle à un utilisateur
+  async unassign(userId: string, roleId: string) {
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        roles: {
+          disconnect: {
+            id: roleId,
+          },
+        },
+      },
+    });
   }
 }

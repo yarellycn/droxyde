@@ -19,11 +19,8 @@ import {
 import { AddServerRequeteDto } from './dto/add-servers.dto';
 import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
-import { RemoveUserFromServerRequeteDto } from './dto/remove-UserFromServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
-import { RoleService } from 'src/role/role.service';
-import { UserService } from 'src/user/user.service';
 import type { AuthenticatedRequest } from '@repo/types';
 import { ParamRoleDto } from 'src/role/dto/add-role.dto';
 import { UserService } from 'src/user/user.service';
@@ -54,22 +51,8 @@ export class ServersController {
     @Body() addServerDto: AddServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    const server = await this.serverService.addServer(addServerDto);
-    const addUserDto: AddUserToServerRequeteDto = { serverId: server.id };
-    const user = await this.userService.getUser(req.user.id);
-
-    if (user == null) return;
-
-    await this.roleService.assignRole(
-      server.id,
-      req.user.id,
-      user.name,
-      'Admin',
-    );
-    return await this.serverService.addUserToServer(
-      addUserDto.serverId,
-      req.user.id,
-    );
+    const serverData = await this.serverService.addServer(addServerDto);
+    return await this.serverService.addUserToServer(serverData.id, req.user.id);
   }
 
   @Get()
@@ -106,17 +89,10 @@ export class ServersController {
     @Param() params: AddUserToServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    const user = await this.userService.getUser(req.user.id);
-
-    if (user == null) return;
-
-    await this.roleService.assignRole(
+    return await this.serverService.addUserToServer(
       params.serverId,
       req.user.id,
-      user.name,
-      'Membre',
     );
-    await this.serverService.addUserToServer(params.serverId, req.user.id);
   }
 
   @Post(':serverId/leave')

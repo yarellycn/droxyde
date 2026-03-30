@@ -1,16 +1,12 @@
-import {
-  Body,
-  Controller,
-  Delete,
-  Get,
-  Param,
-  Post,
-  Req,
-} from '@nestjs/common';
+import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
 import { RoleService } from './role.service';
-import { AssignRoleDto, ParamRoleDto } from './dto/add-role.dto';
+import {
+  AddRoleDto,
+  ParamRoleDto,
+  ServerParamDto,
+  UpdateRolesDto,
+} from './dto/add-role.dto';
 import { UserService } from 'src/user/user.service';
-import type { AuthenticatedRequest } from '@repo/types';
 
 @Controller('role')
 export class RolesController {

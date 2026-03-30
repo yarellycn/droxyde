@@ -179,9 +179,7 @@ model InviteLink {
 
 model Role {
   id       String @id @default(cuid())
-  role     String
   name     String
-  serverId String
   priority String
 
   server   Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)

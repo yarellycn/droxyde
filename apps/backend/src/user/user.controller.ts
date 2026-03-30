@@ -7,6 +7,7 @@ import { PostResponseFriendParamDto } from './dto/response-friend.dto';
 import { GetUserParamDto } from './dto/get-user.dto';
 import { NotifyService } from 'src/notify/notify.service';
 import type { AuthenticatedRequest } from '@repo/types';
+import { RoleRequestDTO } from './dto/delete-user.dto';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('me')

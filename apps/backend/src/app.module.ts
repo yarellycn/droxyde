@@ -33,8 +33,8 @@ import { InviteLinkController } from './invite/invite.controller';
 import { RoleController, RolesController } from './role/role.controller';
 import { RoleService } from './role/role.service';
 import { ScheduleModule } from '@nestjs/schedule';
-import { BanController } from './role copy/ban.controller';
-import { BanService } from './role copy/ban.service';
+import { BanController } from './ban/ban.controller';
+import { BanService } from './ban/ban.service';
 
 @Module({
   imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot()],
