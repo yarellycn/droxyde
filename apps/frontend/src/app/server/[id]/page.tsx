@@ -192,6 +192,19 @@ export default function ServerPage() {
 
     const fetcher = async () => {
       try {
+        // Récupération des utilisateurs d'un serveur sous la forme :
+        // Admin: [
+        //   user: "user1",
+        //   user: "user5"
+        // ]
+        // Membre: [
+        //   user: "user8",
+        //   user: "user2"
+        // ]
+        await api.get(`/servers/${id}/access`, {
+          withCredentials: true,
+        });
+
         // Récupération de la liste des channels
         const resChannel = await api.get(`/servers/${id}/channels`, {
           withCredentials: true,

@@ -130,7 +130,8 @@
     "inviteLinkPlaceholder": "Ex: ABC123",
     "joinButton": "Rejoindre le serveur",
     "createServer": "Tu n'as pas de code d'invitation ?",
-    "createServerButton": "Créer un serveur"
+    "createServerButton": "Créer un serveur",
+    "serverJoin": "Tu as rejoint le serveur avec succès !  a l'abordage !"
   },
   "configChannel": {
     "createChannel": "Créer un salon",

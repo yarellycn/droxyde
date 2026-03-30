@@ -7,6 +7,7 @@ import {
   Patch,
   Post,
   Req,
+  ForbiddenException,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
 import { GetServersResponseDto } from './dto/get-servers.dto';
@@ -123,5 +124,22 @@ export class ServersController {
     @Param() params: GetUsersToServerResponseDto,
   ): Promise<GetUsersToServerResponseDto | null> {
     return await this.serverService.getUsersToServer(params.id);
+  }
+
+  @Get(':id/access')
+  async checkServerAccess(
+    @Param('id') id: string,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const hasAccess = await this.serverService.userHasAccessToServer(
+      id,
+      req.user.id,
+    );
+
+    if (!hasAccess) {
+      throw new ForbiddenException('You are not a member of this server');
+    }
+
+    return { access: true };
   }
 }

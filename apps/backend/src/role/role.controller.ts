@@ -6,6 +6,7 @@ import {
   ServerParamDto,
   UpdateRolesDto,
 } from './dto/add-role.dto';
+import { UserService } from 'src/user/user.service';
 
 @Controller('role')
 export class RolesController {

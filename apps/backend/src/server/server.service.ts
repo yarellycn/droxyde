@@ -193,4 +193,21 @@ export class ServerService {
       where: { id },
     });
   }
+
+  async userHasAccessToServer(
+    serverId: string,
+    userId: string,
+  ): Promise<boolean> {
+    const server = await this.prisma.server.findFirst({
+      where: {
+        id: serverId,
+        users: {
+          some: { id: userId },
+        },
+      },
+      select: { id: true },
+    });
+
+    return !!server;
+  }
 }
