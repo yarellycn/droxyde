@@ -116,12 +116,13 @@ export default function MessageList(
           src="/logo.png"
           width={48}
           height={48}
+          style={{width: "48px", height: "48px"}}
           className="rounded-2xl aspect-square cursor-pointer mb-3"
           alt="Logo"
         />
         <div className="flex flex-col flex-1 min-w-0">
           {/** Header */}
-          <div className="text-white font-bold text-[18px] -mb-1 ">
+          <div className="text-white font-bold text-[18px] -mb-1">
             {name}
             <span className="text-sm text-gray-400 font-normal ml-1">
               {`${dateObj.getHours().toString().padStart(2, "0")}:${dateObj.getMinutes().toString().padStart(2, "0")}`}
