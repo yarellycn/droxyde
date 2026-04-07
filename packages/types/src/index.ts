@@ -106,7 +106,7 @@ export interface UserKick {
 }
 
 export interface UserPrivateMessage {
-  flag: "user_private_message";
+  flag: "user_private_message" |"user_update_message";
   data: PrivateMessage;
 }
 

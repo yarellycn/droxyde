@@ -81,6 +81,11 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
+          case "user_update_message": {
+            setPrivateMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)));
+            break;
+          }
+
           case "user_send_notify": {
             setCountNotify(countNotify + 1);
             const friendList = await api.get("/users", {
