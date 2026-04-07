@@ -20,7 +20,7 @@ export class MessageService {
       select: {
         message: true,
         createdAt: true,
-      }
+      },
     });
   }
 

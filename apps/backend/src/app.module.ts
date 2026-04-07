@@ -23,7 +23,7 @@ import {
 } from './message/message.controller';
 import { CategoryController } from './category/category.controller';
 import { CategoryService } from './category/category.service';
-import { ChatGateway } from './socket';
+import { ChatGateway } from './service/socket';
 import { NotifyController } from './notify/notify.controller';
 import { NotifyService } from './notify/notify.service';
 import { PrivateMessageController } from './privateMessage/privateMessage.controller';
@@ -35,6 +35,7 @@ import { RoleService } from './role/role.service';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BanController } from './ban/ban.controller';
 import { BanService } from './ban/ban.service';
+import { TypingService } from './service/typing';
 
 @Module({
   imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot()],
@@ -70,6 +71,7 @@ import { BanService } from './ban/ban.service';
     ChatGateway,
     RoleService,
     BanService,
+    TypingService,
   ],
 })
 export class AppModule {}

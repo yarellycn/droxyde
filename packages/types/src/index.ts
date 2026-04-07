@@ -53,7 +53,7 @@ export interface Message {
   message: string;
   createdAt: string | Date;
   user?: User;
-  name?: string; // Utilisé dans certains contextes (ex: PrivateMessage)
+  name?: string;
 }
 
 export interface Role {
@@ -147,6 +147,7 @@ export interface RolePriorityUpdate {
 export type SocketUserType =
   | UserKick
   | UserPrivateMessage
+  | TypingMessageUsers
   | { flag: "user_send_notify" | "user_accept_notify"; room?: string };
 
 export type SocketServerType =
@@ -155,7 +156,7 @@ export type SocketServerType =
   | RoleToggleEvent
   | RolePriorityUpdate;
 
-export type SocketChannelType = UserMessage;
+export type SocketChannelType = UserMessage | TypingMessageUsers;
 export type SocketTypes<D = SocketMsgType> = D;
 
 export type SocketMsgType =
@@ -170,6 +171,19 @@ export type RoleChecked = {
   roleId: string;
   checked: boolean;
 };
+
+export interface TypingMessageUsers {
+  flag: "channel_load_typing_message";
+  data: {
+    userId: string;
+    name: string;
+  };
+}
+
+export interface TypingUser {
+  userId: string;
+  name: string;
+}
 
 export interface UserContextMenuProps {
   user: User;
@@ -198,6 +212,8 @@ export interface UserContextType {
   setUserData: Setter<User | undefined>;
   serverList: Server[];
   setServerList: Setter<Server[]>;
+  typingUsers: TypingUser[];
+  setTypingUsers: Setter<TypingUser[]>;
   socket: any;
 }
 
@@ -216,6 +232,8 @@ export interface ServerContextType {
   setRolePriority: Setter<RolePriority[]>;
   userData: User | undefined;
   setUserData: Setter<User | undefined>;
+  typingUsers: TypingUser[];
+  setTypingUsers: Setter<TypingUser[]>;
 }
 
 export interface AuthenticatedRequest extends Request {

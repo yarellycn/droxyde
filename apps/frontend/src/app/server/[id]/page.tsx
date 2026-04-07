@@ -21,7 +21,12 @@ import ServerMenu from "@/components/layout/ServerMenu";
 import ServerProfile from "@/features/profile/ServerProfile";
 import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
-import { socketJoin, socketSendUser } from "@/services/socket";
+import {
+  socketJoin,
+  socketSendUser,
+  socketTypingStart,
+  socketTypingStop,
+} from "@/services/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
@@ -38,7 +43,7 @@ export default function ServerPage() {
   const [showChannelConfig, setShowChannelConfig] = useState(false);
   const [currentServer, setCurrentServer] = useState<Server | null>(null);
   const [invite, setInvite] = useState("");
-  const [data, setData] = useState({ message: "" });
+  const [inputMessage, setInputMessage] = useState("");
   const [showServerProfile, setShowServerProfile] = useState(false);
   const { userList, setUserList } = useServer();
   const { message, setMessage } = useServer();
@@ -47,19 +52,33 @@ export default function ServerPage() {
   const { roomChannel, setRoomChannel } = useServer();
   const { roomServer, setRoomServer } = useServer();
   const { userData, setUserData } = useUser();
+  const { typingUsers, setTypingUsers } = useServer();
+  const { addToast } = useToast();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
-  const { addToast } = useToast();
   const t = useTranslations("toastMessages");
+
+  const handleShowInvite = (state: string) => setInvite(state);
 
   const handleChannelConfig = () => {
     setShowChannelConfig(!showChannelConfig);
   };
-  const handleShowInvite = (state: string) => setInvite(state);
-  const handleOpenServer = (id: string) => router.push(`/server/${id}`);
-  const handleHome = () => router.push(`/`);
+
+  const handleOpenServer = (serverId: string) => {
+    router.push(`/server/${serverId}`);
+    setRoomServer(serverId);
+    setRoomChannel("");
+    setTypingUsers([]);
+  };
+
+  const handleHome = () => {
+    router.push(`/`);
+    setRoomChannel("");
+    setRoomServer("");
+    setTypingUsers([]);
+  };
 
   // Création d'un channel
   const handleCreateChannel = (newChannelRoom: Channel) => {
@@ -91,9 +110,10 @@ export default function ServerPage() {
         withCredentials: true,
       });
       setMessage(responseMessage.data);
+      socketSendUser(channelId, "channel_load_typing_message");
     } catch (e) {
       addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -104,14 +124,14 @@ export default function ServerPage() {
     try {
       const responseMessage = await api.post(
         `/channels/${roomChannel}/messages`,
-        data,
+        { message: inputMessage },
         {
           withCredentials: true,
         },
       );
 
       socketSendUser(roomChannel, "channel_message", responseMessage);
-      setData({ message: "" });
+      setInputMessage("");
     } catch (e) {
       addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
       console.log(e);
@@ -192,15 +212,6 @@ export default function ServerPage() {
 
     const fetcher = async () => {
       try {
-        // Récupération des utilisateurs d'un serveur sous la forme :
-        // Admin: [
-        //   user: "user1",
-        //   user: "user5"
-        // ]
-        // Membre: [
-        //   user: "user8",
-        //   user: "user2"
-        // ]
         await api.get(`/servers/${id}/access`, {
           withCredentials: true,
         });
@@ -252,8 +263,28 @@ export default function ServerPage() {
       router.push("/");
     } catch (e) {
       addToast(TOAST_MESSAGES.SERVER_DELETE_ERROR, "error");
-      console.log(e);
+      console.error(e);
     }
+  };
+
+  const handleTypingMessage = async (typingMessage: string) => {
+    if (typingMessage.trim().length >= 1 && inputMessage.trim().length === 0) {
+      socketTypingStart(roomChannel, userData?.id, userData?.name);
+      socketSendUser(roomChannel, "channel_load_typing_message", {
+        name: userData?.name,
+        userId: userData?.id,
+      });
+    } else if (
+      typingMessage.trim().length === 0 &&
+      inputMessage.trim().length >= 1
+    ) {
+      socketTypingStop(roomChannel, userData?.id);
+      socketSendUser(roomChannel, "channel_load_typing_message", {
+        name: userData?.name,
+        userId: userData?.id,
+      });
+    }
+    setInputMessage(typingMessage);
   };
 
   return (
@@ -450,11 +481,36 @@ export default function ServerPage() {
             onSubmit={handleSendMessage}
             className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] shrink-0"
           >
+            <div className="flex">
+              {(() => {
+                const usersToShow = typingUsers.filter(
+                  (u) => u.userId !== userData?.id,
+                );
+
+                if (usersToShow.length === 0) return null;
+
+                return (
+                  <>
+                    <ul className="flex">
+                      {usersToShow.map((user, index) => (
+                        <li key={index} className="text-sm text-gray-400 mb-1">
+                          {user.name}
+                          {index < usersToShow.length - 1 && ", "}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <p className="text-sm text-gray-400 mb-1">
+                      &nbsp;{usersToShow.length === 1 ? "est" : "sont"} en train
+                      d&apos;écrire
+                    </p>
+                  </>
+                );
+              })()}
+            </div>
             <input
-              value={data.message}
-              onChange={(e) =>
-                setData((prev) => ({ ...prev, message: e.target.value }))
-              }
+              value={inputMessage}
+              onChange={(e) => handleTypingMessage(e.target.value)}
               className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
               placeholder={`${t("Msg1")} # general`}
             />

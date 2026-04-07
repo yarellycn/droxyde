@@ -17,10 +17,16 @@ import {
   Server,
   SocketTypes,
   SocketUserType,
+  TypingUser,
   User,
   UserContextType,
 } from "@repo/types";
-import { getSocket, socketJoin, socketSendUser } from "@/services/socket";
+import {
+  getSocket,
+  socketJoin,
+  socketSendUser,
+  socketTypingGet,
+} from "@/services/socket";
 import { type Socket } from "socket.io-client";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
@@ -32,6 +38,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [countNotify, setCountNotify] = useState(0);
   const [friend, setFriend] = useState<Friend[]>([]);
   const [socket] = useState<Socket | null>(getSocket());
+  const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const router = useRouter();
 
   useEffect(() => {
@@ -43,7 +50,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
       // Récupération des infos de l'utilisateur
       const user = await api.get("/me", { withCredentials: true });
       setUserData(user.data);
-      socketJoin(res.data.id);
+      socketJoin(user.data.id);
     };
     fetcherServer();
   }, []);
@@ -97,10 +104,22 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             setFriend(friendList.data.friends);
             break;
           }
+
+          case "channel_load_typing_message": {
+            if (!userData?.id) return null;
+            socketTypingGet(userData?.id).then((res) => {
+              console.log("Typing users:", res);
+              if (res.ok) {
+                setTypingUsers(res.payload);
+              }
+            });
+            break;
+          }
         }
       },
-      [router, countNotify],
+      [router, countNotify, userData?.id, setTypingUsers],
     ),
+    userData,
   );
 
   return (
@@ -117,6 +136,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         friend,
         serverList,
         setServerList,
+        typingUsers,
+        setTypingUsers,
       }}
     >
       {children}

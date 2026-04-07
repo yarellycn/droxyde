@@ -4,10 +4,10 @@ let socketInstance: Socket | null = null;
 
 export function getSocket(): Socket {
   if (!socketInstance) {
-    const socketUrl = process.env.NEXT_PUBLIC_API_URL 
-      ? process.env.NEXT_PUBLIC_API_URL.replace('/api', '') 
+    const socketUrl = process.env.NEXT_PUBLIC_API_URL
+      ? process.env.NEXT_PUBLIC_API_URL.replace("/api", "")
       : "http://localhost:3001";
-      
+
     socketInstance = io(`${socketUrl}/chat`, {
       transports: ["websocket"],
       autoConnect: true,
@@ -26,9 +26,45 @@ export function getSocket(): Socket {
 }
 
 export const socketJoin = async (id: string) => {
-  getSocket().emit('joinRoom', id);
+  getSocket().emit("joinRoom", id);
 };
 
-export const socketSendUser = async (room: string, flag: string, data?: unknown) => {
-  getSocket().emit('userToServer', {room, flag, data});
+export const socketSendUser = async (
+  room: string,
+  flag: string,
+  data?: unknown,
+) => {
+  getSocket().emit("userToServer", { room, flag, data });
+};
+
+export const socketTypingStart = async (
+  roomId: string,
+  userId: string | undefined,
+  name: string | undefined,
+) => {
+  getSocket().emit("typing_start", { roomId, userId, name });
+};
+
+export const socketTypingStop = async (
+  roomId: string,
+  userId: string | undefined,
+) => {
+  getSocket().emit("typing_stop", { roomId, userId });
+};
+
+export const socketTypingLoad = async (roomId: string) => {
+  getSocket().emit("typing_load", { roomId });
+};
+
+type TypingGetResponse = {
+  ok: boolean;
+  payload: { userId: string; name: string }[];
+};
+
+export const socketTypingGet = (roomId: string): Promise<TypingGetResponse> => {
+  return new Promise((resolve) => {
+    getSocket().emit("typing_get", { roomId }, (ack: TypingGetResponse) => {
+      resolve(ack);
+    });
+  });
 };
