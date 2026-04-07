@@ -17,9 +17,11 @@ import {
   ServerContextType,
   SocketChannelType,
   SocketServerType,
+  TypingUser,
   User,
 } from "@repo/types";
 import { api } from "@/lib/axios";
+import { socketTypingGet } from "@/services/socket";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
@@ -31,6 +33,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [userList, setUserList] = useState<Server[]>([]);
   const [userData, setUserData] = useState<User>();
   const [rolePriority, setRolePriority] = useState<RolePriority[]>([]);
+  const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -73,14 +76,29 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
 
   useEventSocket(
     roomChannel,
-    useCallback(async (el: SocketChannelType) => {
-      switch (el.flag) {
-        case "channel_message": {
-          setMessage((prev) => [...prev, el.data]);
-          break;
+    useCallback(
+      async (el: SocketChannelType) => {
+        switch (el.flag) {
+          case "channel_message": {
+            setMessage((prev) => [...prev, el.data]);
+            break;
+          }
+
+          case "channel_load_typing_message": {
+            console.log("test channel load");
+            socketTypingGet(roomChannel).then((res) => {
+              console.log("Typing users:", res);
+              if (res.ok) {
+                setTypingUsers(res.payload);
+              }
+            });
+            break;
+          }
         }
-      }
-    }, []),
+      },
+      [roomChannel],
+    ),
+    userData,
   );
 
   return (
@@ -100,6 +118,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
         setRolePriority,
         userData,
         setUserData,
+        typingUsers,
+        setTypingUsers,
       }}
     >
       {children}

@@ -1,17 +1,18 @@
-import { getSocket } from "@/services/socket";
-import { SocketMsgType, SocketTypes } from "@repo/types";
+import { getSocket, socketSendUser, socketTypingStop } from "@/services/socket";
+import { SocketMsgType, SocketTypes, User } from "@repo/types";
 import { useEffect, useRef } from "react";
 
 export function useEventSocket<T extends SocketMsgType>(
   roomId: string | null,
-  onMessage: (msg: T) => void
+  onMessage: (msg: T) => void,
+  userData?: User,
 ) {
   const socket = getSocket();
 
   // Ref stable pour éviter de re-déclencher le useEffect
   // si le parent redéfinit la fonction onMessage à chaque render
   const onMessageRef = useRef(onMessage);
-  
+
   useEffect(() => {
     onMessageRef.current = onMessage;
   }, [onMessage]);
@@ -29,12 +30,24 @@ export function useEventSocket<T extends SocketMsgType>(
       }
     };
 
+    const handleBeforeUnload = () => {
+      if (userData) {
+        socketTypingStop(roomId, userData.id);
+        socketSendUser(roomId, "channel_load_typing_message", {
+          userId: userData?.id,
+        });
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
     socket.on("serverToUser", handleMessage);
 
     return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      handleBeforeUnload();
       socket.emit("leaveRoom", roomId);
       socket.off("serverToUser", handleMessage);
     };
     // onMessage intentionnellement absent des deps (géré via ref)
-  }, [socket, roomId]);
+  }, [socket, roomId, userData]);
 }
