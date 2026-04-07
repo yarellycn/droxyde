@@ -6,12 +6,17 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
-import { socketSendUser } from "@/services/socket";
+import {
+  socketSendUser,
+  socketTypingStart,
+  socketTypingStop,
+} from "@/services/socket";
 import { api } from "@/lib/axios";
 import MessageList from "@/components/layout/MessageList";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
+import { useEventSocket } from "@/hooks/useEventSocket";
 import { Friend, Server, PrivateMessage } from "@repo/types";
 import Image from "next/image";
 import UserInfo from "@/components/layout/UserInfo";
@@ -22,13 +27,14 @@ export default function Home() {
   const [identifier, setIdentifier] = useState("");
   const [receiverId, setReceiverId] = useState("");
   const [userMessage, setUserMessage] = useState("");
-  const { addToast } = useToast();
   const [kickUser, setKickUser] = useState(false);
   const { userData } = useUser();
   const { serverList } = useUser();
   const { privateMessage, setPrivateMessage } = useUser();
   const { countNotify, setCountNotify } = useUser();
   const { friend, setFriend } = useUser();
+  const { typingUsers } = useUser();
+  const { addToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -127,6 +133,26 @@ export default function Home() {
     }
   };
 
+  const handleTypingMessage = async (typingMessage: string) => {
+    if (typingMessage.trim().length >= 1 && userMessage.trim().length === 0) {
+      socketTypingStart(receiverId, userData?.id, userData?.name);
+      socketSendUser(receiverId, "channel_load_typing_message", {
+        name: userData?.name,
+        userId: userData?.id,
+      });
+    } else if (
+      typingMessage.trim().length === 0 &&
+      userMessage.trim().length >= 1
+    ) {
+      socketTypingStop(receiverId, userData?.id);
+      socketSendUser(receiverId, "channel_load_typing_message", {
+        name: userData?.name,
+        userId: userData?.id,
+      });
+    }
+    setUserMessage(typingMessage);
+  };
+
   useEffect(() => {
     const fetcherServer = async () => {
       // Charger la liste d'ami
@@ -164,6 +190,13 @@ export default function Home() {
 
     fetcherServer();
   }, [router, setCountNotify, setFriend, url]);
+
+  // Pour gérer le beforeunload sur receiverId pour les messages privés
+  useEventSocket(
+    receiverId || null,
+    () => {}, // callback vide, on ne traite pas les messages ici
+    userData,
+  );
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">
@@ -396,8 +429,32 @@ export default function Home() {
               onSubmit={(e) => handleSendPrivateMessage(e)}
               className="w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
             >
+              {(() => {
+                const usersToShow = typingUsers.filter(
+                  (u) => u.userId !== userData?.id,
+                );
+
+                if (usersToShow.length === 0) return null;
+
+                return (
+                  <div className="flex items-center">
+                    <ul className="flex">
+                      {usersToShow.map((user, index) => (
+                        <li key={index} className="text-sm text-gray-400 mb-1">
+                          {user.name}
+                          {index < usersToShow.length - 1 && ", "}
+                        </li>
+                      ))}
+                    </ul>
+
+                    <p className="text-sm text-gray-400 mb-1">
+                      &nbsp;est en train d&apos;écrire
+                    </p>
+                  </div>
+                );
+              })()}
               <input
-                onChange={(e) => setUserMessage(e.target.value)}
+                onChange={(e) => handleTypingMessage(e.target.value)}
                 value={userMessage}
                 className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
                 placeholder="Envoyer un message à user"
