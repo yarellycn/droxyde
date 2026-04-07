@@ -81,7 +81,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
-          case "user_update_message": {
+          case "user_private_message_update": {
             setPrivateMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)));
             break;
           }

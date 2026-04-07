@@ -92,7 +92,7 @@ export default function MessageList(
 
     try {
       setPrivateMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedMessage.data : msg)));
-      socketSendUser(roomId, "user_update_message", updatedMessage.data);
+      socketSendUser(roomId, "user_private_message_update", updatedMessage.data);
 
       setIsEditing(false);
     } catch (error)
