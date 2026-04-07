@@ -452,16 +452,12 @@ export default function ServerPage() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {
-                // currentMessage: string;
-                // name: string;
-                // date: string | Date;
-                // messageId: string;
-                // senderId: string;
-                // roomId: string;
-                // isDM: boolean
-
-                (message ?? []).map((msg: Message, index: number) => (
+              {(message ?? []).sort(
+                    (a: Message, b: Message) =>
+                      new Date(a.createdAt).getTime() -
+                      new Date(b.createdAt).getTime(),
+                  )
+                  .map((msg: Message, index: number) => (
                   <li key={index}>
                     <MessageList
                       currentMessage={msg.message}

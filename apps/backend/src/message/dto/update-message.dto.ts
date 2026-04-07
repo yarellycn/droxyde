@@ -5,3 +5,8 @@ export class UpdateMessageRequeteDto {
   @IsString()
   readonly message: string;
 }
+
+export class UpdateMessageParamDto {
+  @IsString()
+  readonly id: string;
+}

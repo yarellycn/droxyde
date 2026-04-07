@@ -24,6 +24,16 @@ export class MessageService {
     });
   }
 
+  //Modification d'un message
+  async updateMessage(id: string, newMessage: string) {
+    return await this.prisma.message.update({
+      where: { id },
+      data: {
+        message: newMessage,
+      },
+    });
+  }
+
   // Récupérer tous les messages d'un channel
   async getAllMessages(id: string): Promise<GetMessagesResponseDto[]> {
     return await this.prisma.message.findMany({

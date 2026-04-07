@@ -7,6 +7,7 @@ import { socketSendUser } from "@/services/socket";
 import Image from "next/image";
 import {useTranslations} from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
+import { set } from "zod";
 
 
 export default function MessageList(
@@ -17,6 +18,7 @@ export default function MessageList(
     messageId,
     senderId,
     roomId,
+    isDM,
   }:{
     currentMessage: string;
     name?: string;
@@ -84,16 +86,25 @@ export default function MessageList(
       return;
     }
 
-    const updatedMessage = await api.patch(
-        `/messages/private/${messageId}`,
-        { message: message },
-        { withCredentials: true },
-      )
-
     try {
-      setPrivateMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedMessage.data : msg)));
-      socketSendUser(roomId, "user_private_message_update", updatedMessage.data);
+      if (isDM) {
+        const updatedPrivateMessage = await api.patch(
+          `/messages/private/${messageId}`,
+          { message: message },
+          { withCredentials: true },
+        );
 
+        setPrivateMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedPrivateMessage.data : msg)));
+        socketSendUser(roomId, "user_private_message_update", updatedPrivateMessage.data);
+    } else {
+        const updatedChannelMessage = await api.patch(
+          `/messages/${messageId}`,
+          { message: message },
+          { withCredentials: true },
+        );
+        setMessage(updatedChannelMessage.data.message);
+        socketSendUser(roomId, "channel_message_update", updatedChannelMessage.data);
+    }
       setIsEditing(false);
     } catch (error)
     {
