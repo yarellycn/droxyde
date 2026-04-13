@@ -5,6 +5,7 @@ import {
   Get,
   Param,
   Post,
+  Patch,
   Req,
 } from '@nestjs/common';
 import { AddMessageBodyDto, AddMessageParamDto } from './dto/add-message.dto';
@@ -15,12 +16,28 @@ import {
 import { DeleteMessageParamDto } from './dto/delete-message.dto';
 import { MessageService } from './message.service';
 import type { AuthenticatedRequest } from '@repo/types';
+import {
+  UpdateMessageParamDto,
+  UpdateMessageRequeteDto,
+} from './dto/update-message.dto';
 
 // Controller permettant la vérification des données avant le traitement
 
 @Controller('messages')
 export class MessageController {
   constructor(private readonly messageService: MessageService) {}
+
+  @Patch(':id')
+  async updateMessage(
+    @Body() body: UpdateMessageRequeteDto,
+    @Param() params: UpdateMessageParamDto,
+  ) {
+    const updatedMessage = await this.messageService.updateMessage(
+      params.id,
+      body.message,
+    );
+    return updatedMessage;
+  }
 
   @Delete(':id')
   async deleteMessage(@Param() params: DeleteMessageParamDto) {

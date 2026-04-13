@@ -7,6 +7,8 @@ import { socketSendUser } from "@/services/socket";
 import Image from "next/image";
 import {useTranslations} from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
+import { set } from "zod";
+import { useServer } from "@/hooks/useServerSocket";
 
 
 export default function MessageList(
@@ -17,6 +19,7 @@ export default function MessageList(
     messageId,
     senderId,
     roomId,
+    isDM,
   }:{
     currentMessage: string;
     name?: string;
@@ -29,13 +32,14 @@ export default function MessageList(
 ) {
   const dateObj = new Date(date);
   const [isEditing, setIsEditing] = useState(false);
-  const [message, setMessage] = useState("");
+  const [editedMessage, setEditedMessage] = useState("");
   const [localId, setLocalId] = useState("");
   const t = useTranslations("messageList");
   const { setPrivateMessage } = useUser();
+  const { setMessage } = useServer();
 
   useEffect(() => {
-    setMessage(currentMessage);
+    setEditedMessage(currentMessage);
   }, [currentMessage]);
 
   useEffect(() => {
@@ -71,7 +75,7 @@ export default function MessageList(
   /** Fonction qui rétablit le message dans son état initial avant toute tentative de modification et définit la variable boolean isEditing à faux. */
   const handleCancelEdit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage(currentMessage);
+    setEditedMessage(currentMessage);
     setIsEditing(false);
   };
 
@@ -79,22 +83,32 @@ export default function MessageList(
   const handleSubmitEdit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!message) {
+    if (!editedMessage) {
       console.error("Le message ne peut pas être vide.");
       return;
     }
 
-    const updatedMessage = await api.patch(
-        `/messages/private/${messageId}`,
-        { message: message },
-        { withCredentials: true },
-      )
-
     try {
-      setPrivateMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedMessage.data : msg)));
-      socketSendUser(roomId, "user_private_message_update", updatedMessage.data);
+      if (isDM) {
+        const updatedPrivateMessage = await api.patch(
+          `/messages/private/${messageId}`,
+          { message: editedMessage },
+          { withCredentials: true },
+        );
 
+        setPrivateMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedPrivateMessage.data : msg)));
+        socketSendUser(roomId, "user_private_message_update", updatedPrivateMessage.data);
+    } else {
+        const updatedChannelMessage = await api.patch(
+          `/messages/${messageId}`,
+          { message: editedMessage },
+          { withCredentials: true },
+        );
+        setMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedChannelMessage.data : msg)));;
+        socketSendUser(roomId, "channel_message_update", updatedChannelMessage.data);
+    }
       setIsEditing(false);
+      console.log("Room Id: ", roomId, "Message Id: ", messageId);
     } catch (error)
     {
       console.error("Error updating server", error);
@@ -138,14 +152,14 @@ export default function MessageList(
           {isEditing ? (
             <textarea
               // type="text"
-              value={message}
+              value={editedMessage}
               className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal mt-2 pt-4 pb-4 pr-2 pl-2 bg-[#341f43] rounded-xl focus:outline-none border-2 border-[rgba(121,121,121,0.3)] resize-none"
               disabled={!isEditing}
-              onChange={(e) => setMessage(e.target.value)}
+              onChange={(e) => setEditedMessage(e.target.value)}
             />
           ) : (
             <p className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal">
-              {message}
+              {editedMessage}
             </p>
           )}
 

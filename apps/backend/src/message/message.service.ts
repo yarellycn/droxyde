@@ -18,8 +18,21 @@ export class MessageService {
         message: body.message,
       },
       select: {
+        id: true,
+        userId: true,
+        idChannel: true,
         message: true,
         createdAt: true,
+      },
+    });
+  }
+
+  //Modification d'un message
+  async updateMessage(id: string, newMessage: string) {
+    return await this.prisma.message.update({
+      where: { id },
+      data: {
+        message: newMessage,
       },
     });
   }
@@ -31,6 +44,7 @@ export class MessageService {
       select: {
         id: true,
         userId: true,
+        idChannel: true,
         message: true,
         createdAt: true,
       },

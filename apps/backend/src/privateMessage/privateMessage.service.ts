@@ -54,7 +54,7 @@ export class PrivateMessageService {
     });
   }
 
-  // Mettre à jour un message
+  // Modification d'un message
   async updatePrivateMessage(id: string, newMessage: string) {
     return await this.prisma.privateMessage.update({
       where: { id },
