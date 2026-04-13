@@ -18,6 +18,9 @@ export class MessageService {
         message: body.message,
       },
       select: {
+        id: true,
+        userId: true,
+        idChannel: true,
         message: true,
         createdAt: true,
       },
@@ -41,6 +44,7 @@ export class MessageService {
       select: {
         id: true,
         userId: true,
+        idChannel: true,
         message: true,
         createdAt: true,
       },

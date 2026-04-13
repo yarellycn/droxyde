@@ -82,6 +82,10 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
           case "channel_message": {
             setMessage((prev) => [...prev, el.data]);
             break;
+          };
+
+          case "channel_message_update": {
+            setMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)))
           }
 
           case "channel_load_typing_message": {
