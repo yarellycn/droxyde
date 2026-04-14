@@ -192,11 +192,11 @@ export default function Home() {
   }, [router, setCountNotify, setFriend, url]);
 
   // Pour gérer le beforeunload sur receiverId pour les messages privés
-  useEventSocket(
-    receiverId || null,
-    () => {}, // callback vide, on ne traite pas les messages ici
-    userData,
-  );
+  // useEventSocket(
+  //   receiverId || null,
+  //   () => {}, // callback vide, on ne traite pas les messages ici
+  //   userData,
+  // );
 
   return (
     <div className="flex flex-col w-full h-screen bg-[#341f43]">

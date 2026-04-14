@@ -106,7 +106,7 @@ export interface UserKick {
 }
 
 export interface UserPrivateMessage {
-  flag: "user_private_message" |"user_private_message_update";
+  flag: "user_private_message" | "user_private_message_update" | "user_private_message_delete";
   data: PrivateMessage;
 }
 
@@ -117,7 +117,7 @@ export interface ChannelMessage {
 }
 
 export interface UserMessage {
-  flag: "channel_message" | "channel_message_update";
+  flag: "channel_message" | "channel_message_update" | "channel_message_delete";
   room?: string;
   data: Message;
 }

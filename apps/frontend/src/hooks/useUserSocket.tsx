@@ -89,7 +89,13 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "user_private_message_update": {
+            console.log("RECEIVED UPDATE SOCKET", el.data);
             setPrivateMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)));
+            break;
+          }
+
+          case "user_private_message_delete": {
+            setPrivateMessage((prev) => prev.filter((msg) => msg.id !== el.data.id));
             break;
           }
 

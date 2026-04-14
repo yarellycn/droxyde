@@ -60,7 +60,7 @@ export class PrivateMessageController {
   }
 
   @Delete(':messageId')
-  async deletePrivateMessage(@Body() body: GetPrivateMessageDTO) {
-    await this.privateMessageService.deletePrivateMessage(body.messageId);
+  async deletePrivateMessage(@Param('messageId') messageId: string) {
+    await this.privateMessageService.deletePrivateMessage(messageId);
   }
 }
