@@ -327,7 +327,7 @@ export default function Home() {
               </button>
             </div>
           </div>
-          <div className="relative h-[83vh] pb-2.5">
+          <div className="relative h-[83vh] pb-2.5 overflow-y-auto">
             {navbar == "online" ? (
               <>
                 <input
