@@ -1,12 +1,12 @@
 "use client";
 
-import { api } from "@/lib/axios";
+import { api } from "../../../../api/axios";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import { socketSendUser } from "@/services/socket";
+import { socketSendUser } from "@/lib/socket";
 
 export default function InviteToken() {
   const router = useRouter();

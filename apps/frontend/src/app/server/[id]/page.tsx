@@ -12,21 +12,20 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/axios";
+import { api } from "../../../../api/axios";
 import ConfigChannel from "@/components/layout/ConfigChannel";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import MessageList from "@/components/layout/MessageList";
 import ServerMenu from "@/components/layout/ServerMenu";
 import ServerProfile from "@/features/profile/ServerProfile";
-import ActionServer from "@/components/layout/ActionServer";
 import UserPanel from "@/components/layout/UserPanel";
 import {
   socketJoin,
   socketSendUser,
   socketTypingStart,
   socketTypingStop,
-} from "@/services/socket";
+} from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
@@ -39,7 +38,7 @@ import UserContextMenu from "@/components/layout/UserContextMenu";
 import * as ContextMenu from "@radix-ui/react-context-menu";
 
 export default function ServerPage() {
-  const [actionServer, setActionServer] = useState("");
+  const [setActionServer] = useState("");
   const [showChannelConfig, setShowChannelConfig] = useState(false);
   const [currentServer, setCurrentServer] = useState<Server | null>(null);
   const [invite, setInvite] = useState("");
@@ -94,7 +93,7 @@ export default function ServerPage() {
       socketSendUser(roomServer, "server_channel_delete", { id: idChannel });
     } catch (e) {
       addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -134,7 +133,7 @@ export default function ServerPage() {
       setInputMessage("");
     } catch (e) {
       addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -146,7 +145,7 @@ export default function ServerPage() {
       addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
     } catch (e) {
       addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
-      console.log(e);
+      console.error(e);
     }
   };
 
@@ -239,7 +238,7 @@ export default function ServerPage() {
         setUserData(nameUser.data);
       } catch (e) {
         addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
-        console.log(e);
+        console.error(e);
       }
     };
     fetcher();
@@ -452,12 +451,13 @@ export default function ServerPage() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {(message ?? []).sort(
-                    (a: Message, b: Message) =>
-                      new Date(a.createdAt).getTime() -
-                      new Date(b.createdAt).getTime(),
-                  )
-                  .map((msg: Message, index: number) => (
+              {(message ?? [])
+                .sort(
+                  (a: Message, b: Message) =>
+                    new Date(a.createdAt).getTime() -
+                    new Date(b.createdAt).getTime(),
+                )
+                .map((msg: Message, index: number) => (
                   <li key={index}>
                     <MessageList
                       currentMessage={msg.message}
@@ -469,8 +469,7 @@ export default function ServerPage() {
                       isDM={false}
                     />
                   </li>
-                ))
-              }
+                ))}
             </ul>
           </div>
           <form
@@ -586,13 +585,6 @@ export default function ServerPage() {
             className="fixed inset-0 bg-black/60 z-40"
             onClick={handleChannelConfig}
           ></div>
-        )}
-        {actionServer && (
-          <ActionServer
-            action={actionServer}
-            onClose={() => setActionServer("")}
-            onSwitch={(value) => setActionServer(value)}
-          />
         )}
         {showServerProfile && (
           <ServerProfile
