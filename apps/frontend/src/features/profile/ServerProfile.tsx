@@ -2,13 +2,13 @@
 
 import Input from "../../components/ui/Input";
 import { useEffect, useState } from "react";
-import { api } from "@/lib/axios";
+import { api } from "../../../api/axios";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import RoleSorter from "@/components/layout/SortableItem";
 import { BanUser, Role, RolePriority } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
-import { socketSendUser } from "@/services/socket";
+import { socketSendUser } from "@/lib/socket";
 
 interface ServerProfileProps {
   serverId: string;

@@ -10,8 +10,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { RolePriority } from "@repo/types";
-import { api } from "@/lib/axios";
-import { socketSendUser } from "@/services/socket";
+import { api } from "../../../api/axios";
+import { socketSendUser } from "@/lib/socket";
 import { useServer } from "@/hooks/useServerSocket";
 
 // Item draggable

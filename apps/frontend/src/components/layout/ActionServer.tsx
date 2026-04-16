@@ -1,5 +1,5 @@
 import { useToast } from "@/components/ui/ToastContext";
-import { api } from "@/lib/axios";
+import { api } from "../../../api/axios";
 import { useEffect, useState } from "react";
 import { Link2 } from "lucide-react";
 import Button from "../ui/Button";
@@ -61,7 +61,6 @@ export default function ActionServer({
       return;
     }
 
-    console.log("[JOIN] token =", token);
     router.push(`/invite/${token}`);
   };
 

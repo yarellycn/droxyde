@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import UserProfile from "../../features/profile/UserProfile";
 import ButtonSwitch from "../ui/ButtonSwitch";
 import Popup from "../ui/Popup";
-import { api } from "@/lib/axios";
+import { api } from "../../../api/axios";
 
 export default function UserPanel() {
   const [isSettingsActive, setIsSettingsActive] = useState(false);

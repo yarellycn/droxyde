@@ -1,35 +1,31 @@
-import { api } from "@/lib/axios";
-import { ConfigProvider, Dropdown, MenuProps } from 'antd';
-import { Ellipsis } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import Button from '../ui/Button';
-import { socketSendUser } from "@/services/socket";
+import { api } from "../../../api/axios";
+import { ConfigProvider, Dropdown, MenuProps } from "antd";
+import { Ellipsis } from "lucide-react";
+import { useEffect, useState } from "react";
+import Button from "../ui/Button";
+import { socketSendUser } from "@/lib/socket";
 import Image from "next/image";
-import {useTranslations} from "next-intl";
+import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
-import { set } from "zod";
 import { useServer } from "@/hooks/useServerSocket";
 
-
-export default function MessageList(
-  {
-    currentMessage,
-    name,
-    date,
-    messageId,
-    senderId,
-    roomId,
-    isDM,
-  }:{
-    currentMessage: string;
-    name?: string;
-    date: string | Date;
-    messageId: string;
-    senderId: string;
-    roomId: string;
-    isDM: boolean
-  }
-) {
+export default function MessageList({
+  currentMessage,
+  name,
+  date,
+  messageId,
+  senderId,
+  roomId,
+  isDM,
+}: {
+  currentMessage: string;
+  name?: string;
+  date: string | Date;
+  messageId: string;
+  senderId: string;
+  roomId: string;
+  isDM: boolean;
+}) {
   const dateObj = new Date(date);
   const [isEditing, setIsEditing] = useState(false);
   const [editedMessage, setEditedMessage] = useState("");
@@ -44,8 +40,7 @@ export default function MessageList(
 
   useEffect(() => {
     const fetcher = async () => {
-
-    // Récupération des informations de l'utilisateur
+      // Récupération des informations de l'utilisateur
       const res = await api.get("/me", { withCredentials: true });
       setLocalId(res.data.id);
     };
@@ -96,21 +91,35 @@ export default function MessageList(
           { withCredentials: true },
         );
 
-        setPrivateMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedPrivateMessage.data : msg)));
-        socketSendUser(roomId, "user_private_message_update", updatedPrivateMessage.data);
-    } else {
+        setPrivateMessage((prev) =>
+          prev.map((msg) =>
+            msg.id === messageId ? updatedPrivateMessage.data : msg,
+          ),
+        );
+        socketSendUser(
+          roomId,
+          "user_private_message_update",
+          updatedPrivateMessage.data,
+        );
+      } else {
         const updatedChannelMessage = await api.patch(
           `/messages/${messageId}`,
           { message: editedMessage },
           { withCredentials: true },
         );
-        setMessage((prev) => prev.map((msg) => (msg.id === messageId ? updatedChannelMessage.data : msg)));;
-        socketSendUser(roomId, "channel_message_update", updatedChannelMessage.data);
-    }
+        setMessage((prev) =>
+          prev.map((msg) =>
+            msg.id === messageId ? updatedChannelMessage.data : msg,
+          ),
+        );
+        socketSendUser(
+          roomId,
+          "channel_message_update",
+          updatedChannelMessage.data,
+        );
+      }
       setIsEditing(false);
-      console.log("Room Id: ", roomId, "Message Id: ", messageId);
-    } catch (error)
-    {
+    } catch (error) {
       console.error("Error updating server", error);
     }
   };
@@ -118,10 +127,9 @@ export default function MessageList(
   /** Fonction qui supprime un message envoyé précemment */
   const handleDelete = async () => {
     try {
-      await api.delete(
-        `/messages/private/${messageId}`,
-        { withCredentials: true },
-      );
+      await api.delete(`/messages/private/${messageId}`, {
+        withCredentials: true,
+      });
       socketSendUser(roomId, messageId);
     } catch (error) {
       console.error("Error updating server", error);
@@ -135,7 +143,7 @@ export default function MessageList(
           src="/logo.png"
           width={48}
           height={48}
-          style={{width: "48px", height: "48px"}}
+          style={{ width: "48px", height: "48px" }}
           className="rounded-2xl aspect-square cursor-pointer mb-3"
           alt="Logo"
         />

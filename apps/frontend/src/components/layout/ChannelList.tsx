@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "@/lib/axios";
+import { api } from "../../../api/axios";
 import { ChevronDown, Plus } from "lucide-react";
 import { useToast } from "@/components/ui/ToastContext";
 import { Channel } from "../../../../backend/src/prisma/generated/client"; // Utilisation du backend prisma (mauvaise pratique => changez pour package prisma)
