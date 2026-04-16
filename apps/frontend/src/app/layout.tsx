@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Genos } from "next/font/google";
-import "./globals.css";
+import "../app/globals.css";
 import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
 import { UserProvider } from "@/hooks/useUserSocket";
@@ -31,16 +31,16 @@ export default async function RootLayout({
     ((await cookies()).get("locale")?.value as AppLocale) || "en";
 
   return (
-    <html lang="en" className={genos.className}>
-      <body className="min-h-screen bg-[radial-gradient(circle,var(--background-light)_0%,var(--background-dark)_100%)]">
+    <html lang="en">
+      <body>
         <NextIntlClientProvider locale={locale} messages={messages[locale]}>
           <ToastProvider>
             <AuthGate>
               <ServerProvider>
                 <UserProvider>
-                  <div className="w-full flex justify-end p-4">
+                  {/* <div className="w-full flex justify-end p-4">
                     <LanguageSwitcher />
-                  </div>
+                  </div> */}
                   {children}
                 </UserProvider>
               </ServerProvider>
