@@ -1,8 +1,8 @@
 import { api } from "../../../api/axios";
-import { Channel } from "@shared-types/index";
 import { Hash, Megaphone } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
+import { Channel } from "diagnostics_channel";
 
 export default function ConfigChannel({
   idServer,
