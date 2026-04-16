@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
-import { GetUserResponseDto } from './dto/get-user.dto';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
-import { GetFriendDto } from './dto/get-friend.dto';
+import {
+  FriendWithUsers,
+  GetFriendPendingDto,
+  GetFriendWaitingDto,
+} from './dto/get-friend.dto';
 
 @Injectable()
 export class UserService {
@@ -22,8 +25,8 @@ export class UserService {
   }
 
   // Récupérer un utilisateur avec son id
-  async getUser(id: string): Promise<GetUserResponseDto | null> {
-    const user = await this.prisma.user.findUnique({
+  async getUser(id: string) {
+    return await this.prisma.user.findUnique({
       where: { id },
       select: {
         id: true,
@@ -34,18 +37,72 @@ export class UserService {
         userIdentifier: true,
       },
     });
-
-    if (user == null) return null;
-
-    return user;
   }
 
-  // Récupérer la liste d'ami d'un utilisateur
-  async getAllFriends(id: string): Promise<GetFriendDto | null> {
-    const friends = await this.prisma.friend.findMany({
-      where: {
-        userId: id,
+  // Récupérer un utilisateur avec son identifier
+  async getUserByIdentifier(identifier: string) {
+    return await this.prisma.user.findUnique({
+      where: { userIdentifier: identifier },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        createdAt: true,
+        updatedAt: true,
+        userIdentifier: true,
       },
+    });
+  }
+
+  async getFriend(id: string) {
+    const friends = (await this.prisma.friend.findMany({
+      where: {
+        accept: true,
+        OR: [{ senderId: id }, { receiverId: id }],
+      },
+      select: {
+        sender: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+        receiver: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    })) as FriendWithUsers[];
+
+    return friends.map((friend) => {
+      const isSender = friend.sender.id === id;
+
+      return isSender ? friend.receiver : friend.sender;
+    });
+  }
+
+  // Récupère la liste à qui les demande on été fait et qui sont en attente
+  async getWaitingFriends(id: string): Promise<GetFriendWaitingDto | null> {
+    return this.prisma.friend.findMany({
+      where: { senderId: id },
+      select: {
+        accept: true,
+        receiver: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+    });
+  }
+
+  // Récupère la liste des demandes d'ami reçue en attente de réponse
+  async getPendingFriends(id: string): Promise<GetFriendPendingDto | null> {
+    return this.prisma.friend.findMany({
+      where: { receiverId: id },
       select: {
         accept: true,
         sender: {
@@ -56,8 +113,6 @@ export class UserService {
         },
       },
     });
-
-    return { friends };
   }
 
   // Envoyer une demande d'ami à un utilisateur
@@ -74,53 +129,37 @@ export class UserService {
     return await this.prisma.friend.create({
       data: {
         senderId: senderId,
-        userId: targetUser.id,
+        receiverId: targetUser.id,
         accept: false,
-      },
-      select: {
-        senderId: true,
-        userId: true,
-        accept: true,
       },
     });
   }
 
   // Répondre à la demande de l'utilisateur
-  async responseFriendRequest(
-    receiverId: string,
-    senderId: string,
-    response: boolean,
-  ) {
-    if (response) {
-      await this.prisma.friend.update({
-        where: {
-          senderId_userId: {
-            senderId: senderId,
-            userId: receiverId,
-          },
+  async responseFriendRequest(receiverId: string, senderId: string) {
+    await this.prisma.friend.update({
+      where: {
+        senderId_receiverId: {
+          senderId: senderId,
+          receiverId: receiverId,
         },
-        data: {
-          accept: true,
-        },
-      });
+      },
+      data: {
+        accept: true,
+      },
+    });
+  }
 
-      await this.prisma.friend.create({
-        data: {
-          senderId: receiverId,
-          userId: senderId,
-          accept: true,
+  // Refuser une demande d'ami
+  async declineFriendRequest(receiverId: string, senderId: string) {
+    await this.prisma.friend.delete({
+      where: {
+        senderId_receiverId: {
+          senderId: senderId,
+          receiverId: receiverId,
         },
-      });
-    } else {
-      await this.prisma.friend.delete({
-        where: {
-          senderId_userId: {
-            senderId: senderId,
-            userId: receiverId,
-          },
-        },
-      });
-    }
+      },
+    });
   }
 
   // Ajouter un rôle à un utilisateur

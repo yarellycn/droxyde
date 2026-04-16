@@ -1,11 +1,18 @@
-import { Body, Controller, Get, Param, Post, Req } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Req,
+} from '@nestjs/common';
 import { UserService } from './user.service';
 import { GetUsersResponseDto } from './dto/get-users.dto copy';
-import { GetFriendDto } from './dto/get-friend.dto';
+import { GetFriendPendingDto, GetFriendWaitingDto } from './dto/get-friend.dto';
 import { PostFriendParamDto } from './dto/post-friend.dto';
 import { PostResponseFriendParamDto } from './dto/response-friend.dto';
-import { GetUserParamDto } from './dto/get-user.dto';
-import { NotifyService } from 'src/notify/notify.service';
+import { GetUserIdentifierDto, GetUserParamDto } from './dto/get-user.dto';
 import type { AuthenticatedRequest } from '@repo/types';
 import { RoleRequestDTO } from './dto/delete-user.dto';
 
@@ -20,14 +27,18 @@ export class UserController {
   ): Promise<GetUsersResponseDto | null> {
     return this.userService.getUser(req.user.id);
   }
+
+  @Get(':identifier')
+  async getUserByIdentifier(
+    @Param() params: GetUserIdentifierDto,
+  ): Promise<GetUsersResponseDto | null> {
+    return this.userService.getUserByIdentifier(params.identifier);
+  }
 }
 
 @Controller('users')
 export class UsersController {
-  constructor(
-    private readonly userService: UserService,
-    private readonly notifyService: NotifyService,
-  ) {}
+  constructor(private readonly userService: UserService) {}
 
   @Post('role/assign/:roleId/:userId')
   async assignRole(
@@ -46,10 +57,22 @@ export class UsersController {
   }
 
   @Get()
-  async getAllFriends(
+  async getFriend(@Req() req: AuthenticatedRequest) {
+    return await this.userService.getFriend(req.user.id);
+  }
+
+  @Get('waiting')
+  async getWaitingFriends(
     @Req() req: AuthenticatedRequest,
-  ): Promise<GetFriendDto | null> {
-    return await this.userService.getAllFriends(req.user.id);
+  ): Promise<GetFriendWaitingDto | null> {
+    return await this.userService.getWaitingFriends(req.user.id);
+  }
+
+  @Get('pending')
+  async getPendingFriends(
+    @Req() req: AuthenticatedRequest,
+  ): Promise<GetFriendPendingDto | null> {
+    return await this.userService.getPendingFriends(req.user.id);
   }
 
   @Get(':userId')
@@ -67,23 +90,23 @@ export class UsersController {
       req.user.id,
       identifier,
     );
-    await this.notifyService.addNotification(
-      req.user.id,
-      targetUserSend.userId,
-      'friend_request',
-    );
+
     return targetUserSend;
   }
 
-  @Post('response')
+  @Post('accept')
   async responseFriendRequest(
     @Body() params: PostResponseFriendParamDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    await this.userService.responseFriendRequest(
-      req.user.id,
-      params.senderId,
-      params.accept,
-    );
+    await this.userService.responseFriendRequest(req.user.id, params.senderId);
+  }
+
+  @Delete('decline')
+  async declineFriendRequest(
+    @Body() params: PostResponseFriendParamDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.userService.declineFriendRequest(req.user.id, params.senderId);
   }
 }

@@ -6,12 +6,16 @@ export class NotifyService {
   constructor(private prisma: PrismaService) {}
 
   // Ajoute une notification à la liste de l'utilisateur
-  async addNotification(userId: string, notificationId: string, type: string) {
+  async addNotification(
+    receiverId: string,
+    notificationId: string,
+    type: string,
+  ) {
     if (type == 'friend_request') {
       await this.prisma.notified.create({
         data: {
           notificationId: notificationId,
-          userId: userId,
+          userId: receiverId,
           type: type,
         },
       });

@@ -18,13 +18,6 @@ export class PrivateMessageService {
         name: body.name,
         createdAt: new Date(),
       },
-      select: {
-        senderId: true,
-        message: true,
-        createdAt: true,
-        name: true,
-        id: true,
-      },
     });
   }
 

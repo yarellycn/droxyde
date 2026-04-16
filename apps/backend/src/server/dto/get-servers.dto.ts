@@ -9,3 +9,9 @@ export class GetServersResponseDto {
     createdAt: Date;
   }[];
 }
+
+export class GetAllServersResponseDto {
+  id: string;
+  name: string;
+  createdAt: Date;
+}

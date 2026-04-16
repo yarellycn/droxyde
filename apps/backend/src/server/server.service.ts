@@ -3,8 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import { UpdateServerRequeteDto } from './dto/update-server.dto';
 import { v4 as uuidv4 } from 'uuid';
-import { GetServersResponseDto } from './dto/get-servers.dto';
-import { AddServerRequeteDto } from './dto/add-servers.dto';
+import { GetAllServersResponseDto } from './dto/get-servers.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import {
   GetServerForUser,
@@ -16,13 +15,11 @@ export class ServerService {
   constructor(private prisma: PrismaService) {}
 
   // Création d'un serveur
-  async addServer(
-    addServerDto: AddServerRequeteDto,
-  ): Promise<PostServerForUser> {
+  async addServer(serverName: string): Promise<PostServerForUser> {
     return await this.prisma.server.create({
       data: {
         id: uuidv4(),
-        name: addServerDto.name,
+        name: serverName,
       },
       select: {
         id: true,
@@ -31,20 +28,12 @@ export class ServerService {
   }
 
   // Récupérer tout les serveurs
-  async getAllServer(): Promise<GetServersResponseDto[]> {
+  async getAllServer(): Promise<GetAllServersResponseDto[]> {
     return await this.prisma.server.findMany({
       select: {
         id: true,
         name: true,
         createdAt: true,
-        users: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            createdAt: true,
-          },
-        },
       },
     });
   }
@@ -125,7 +114,7 @@ export class ServerService {
   }
 
   // Récupérer la liste des serveurs d'un utilisateur
-  async getServerForUser(userId: string): Promise<GetServerForUser[]> {
+  async getUserServers(userId: string): Promise<GetServerForUser[]> {
     return await this.prisma.server.findMany({
       where: {
         users: {
@@ -133,6 +122,15 @@ export class ServerService {
             id: userId,
           },
         },
+      },
+    });
+  }
+
+  // Récupérer le dernier server créé
+  async getLastServer() {
+    return await this.prisma.server.findFirst({
+      orderBy: {
+        createdAt: 'desc',
       },
     });
   }

@@ -10,7 +10,7 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
-import { GetServersResponseDto } from './dto/get-servers.dto';
+import { GetAllServersResponseDto } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import {
   UpdateServerParamDto,
@@ -48,22 +48,27 @@ export class ServersController {
 
   @Post()
   async addServer(
-    @Body() addServerDto: AddServerRequeteDto,
+    @Body() body: AddServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    const serverData = await this.serverService.addServer(addServerDto);
+    const serverData = await this.serverService.addServer(body.name);
     return await this.serverService.addUserToServer(serverData.id, req.user.id);
   }
 
   @Get()
-  async getServerForUser(
+  async getUserServers(
     @Req() req: AuthenticatedRequest,
   ): Promise<GetServerForUser[]> {
-    return await this.serverService.getServerForUser(req.user.id);
+    return await this.serverService.getUserServers(req.user.id);
   }
 
-  @Get()
-  async getAllServers(): Promise<GetServersResponseDto[]> {
+  @Get('last')
+  async getLastServer() {
+    return await this.serverService.getLastServer();
+  }
+
+  @Get('all')
+  async getAllServers(): Promise<GetAllServersResponseDto[]> {
     return await this.serverService.getAllServer();
   }
 
