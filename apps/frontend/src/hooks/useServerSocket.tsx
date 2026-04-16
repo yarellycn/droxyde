@@ -20,8 +20,8 @@ import {
   TypingUser,
   User,
 } from "@repo/types";
-import { api } from "@/lib/axios";
-import { socketTypingGet } from "@/services/socket";
+import { api } from "../../api/axios";
+import { socketTypingGet } from "@/lib/socket";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
@@ -82,16 +82,16 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
           case "channel_message": {
             setMessage((prev) => [...prev, el.data]);
             break;
-          };
+          }
 
           case "channel_message_update": {
-            setMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)))
+            setMessage((prev) =>
+              prev.map((msg) => (msg.id === el.data.id ? el.data : msg)),
+            );
           }
 
           case "channel_load_typing_message": {
-            console.log("test channel load");
             socketTypingGet(roomChannel).then((res) => {
-              console.log("Typing users:", res);
               if (res.ok) {
                 setTypingUsers(res.payload);
               }

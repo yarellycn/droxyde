@@ -1,39 +1,40 @@
 "use client";
 
-import { Resizable } from "re-resizable";
-import { Check, Plus, Users, X } from "lucide-react";
+import {
+  Check,
+  Clock,
+  MessageCircleMore,
+  UserPlus,
+  Users,
+  X,
+  Zap,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import UserPanel from "@/components/layout/UserPanel";
-import ActionServer from "@/components/layout/ActionServer";
-import {
-  socketSendUser,
-  socketTypingStart,
-  socketTypingStop,
-} from "@/services/socket";
-import { api } from "@/lib/axios";
-import MessageList from "@/components/layout/MessageList";
+import { socketSendUser } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
 import { useEventSocket } from "@/hooks/useEventSocket";
-import { Friend, Server, PrivateMessage } from "@repo/types";
-import Image from "next/image";
-import UserInfo from "@/components/layout/UserInfo";
+import { Friend } from "@repo/types";
+import ServerList from "@/features/server/ServerList";
+import { rajdhani, inter } from "./font";
+import { getInitials } from "@/services/initial.service";
+import { friendService } from "@/services/friend.service";
+import { userService } from "@/services/user.service";
+import { messageService } from "@/services/message.service";
 
 export default function Home() {
-  const [actionServer, setActionServer] = useState("");
-  const [navbar, setNavbar] = useState("online");
+  const [selectFriend, setSelectFriend] = useState("all");
   const [identifier, setIdentifier] = useState("");
   const [receiverId, setReceiverId] = useState("");
   const [userMessage, setUserMessage] = useState("");
-  const [kickUser, setKickUser] = useState(false);
   const { userData } = useUser();
-  const { serverList } = useUser();
-  const { privateMessage, setPrivateMessage } = useUser();
   const { countNotify, setCountNotify } = useUser();
   const { friend, setFriend } = useUser();
-  const { typingUsers } = useUser();
+  const { waitingFriend, setWaitingFriend } = useUser();
+  const { pendingFriend, setPendingFriend } = useUser();
+  const { history, setHistory } = useUser();
   const { addToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -46,15 +47,12 @@ export default function Home() {
     e.preventDefault();
 
     try {
-      await api.post(
-        "/users/send",
-        { identifier: encodeURIComponent(identifier) },
-        { withCredentials: true },
-      );
+      await friendService.sendFriendRequest(identifier);
+      const targetUser = await userService.getUserByIdentifier(identifier);
+      setWaitingFriend(await friendService.getWaitingFriendRequest());
 
+      socketSendUser(targetUser.id, "user_send_notify");
       setIdentifier("");
-      socketSendUser(userData?.id ?? "", "user_send_notify");
-
       addToast(t("friendRequestSuccess"), "success");
     } catch (e) {
       addToast(t("friendRequestError"), "error");
@@ -62,129 +60,49 @@ export default function Home() {
     }
   };
 
-  // Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket,
-  // puis affiche une notification toast de succès ou d'erreur selon le résultat
-
   const handleFriendAccept = async (
-    e: React.MouseEvent<HTMLButtonElement>,
+    e: React.MouseEvent<SVGSVGElement>,
     senderId: string,
-    accept: boolean,
   ) => {
     e.preventDefault();
     try {
-      await api.post(
-        "/users/response",
-        { senderId, accept },
-        { withCredentials: true },
-      );
-      await api.delete(`/notify/${userData?.id}`, {
-        withCredentials: true,
-      });
-      setCountNotify(countNotify - 1);
-      socketSendUser(senderId, "user_accept_notify");
-      socketSendUser(userData?.id ?? "", "user_accept_notify");
+      await friendService.acceptFriendRequest(senderId);
+      setPendingFriend(await friendService.getPendingFriendRequest());
+      setFriend(await friendService.getFriend());
 
-      if (accept) {
-        addToast(t("friendRequestAccepted"), "success");
-      } else {
-        addToast(t("friendRequestDeclined"), "success");
-      }
+      socketSendUser(senderId, "user_accept_notify");
     } catch (e) {
       addToast(t("serverJoinSuccess"), "error");
       console.error(e);
     }
   };
 
-  // Afficher la discussion avec un utilisateur
-  const handleUserDiscussion = async (receiverId: string) => {
-    const discussion = await api.get(`/messages/private/${receiverId}`, {
-      withCredentials: true,
-    });
-    setPrivateMessage(discussion.data);
-    setReceiverId(receiverId);
-    setNavbar("discussion");
-  };
-
-  // Envoi des messages privés
-  const handleSendPrivateMessage = async (
-    e: React.FormEvent<HTMLFormElement>,
+  const handleFriendDecline = async (
+    e: React.MouseEvent<SVGSVGElement>,
+    senderId: string,
   ) => {
     e.preventDefault();
-    if (!userData) return;
-    const userPrivateMessage = await api.post(
-      "/messages/private",
-      { receiverId: receiverId, message: userMessage, name: userData?.name },
-      { withCredentials: true },
-    );
-
     try {
-      // Ajout du message dynamique au sender
-      setPrivateMessage((prev) => [...prev, userPrivateMessage.data]);
+      await friendService.declineFriendRequest(senderId);
+      setPendingFriend(await friendService.getPendingFriendRequest());
 
-      // Envoi du message au receiver avec le socket
-      socketSendUser(
-        receiverId,
-        "user_private_message",
-        userPrivateMessage.data,
-      );
-      setUserMessage("");
-    } catch (error) {
-      console.error(t("messageSendError"), error);
+      socketSendUser(senderId, "user_decline_notify");
+    } catch (e) {
+      addToast(t("serverJoinSuccess"), "error");
+      console.error(e);
     }
   };
 
-  const handleTypingMessage = async (typingMessage: string) => {
-    if (typingMessage.trim().length >= 1 && userMessage.trim().length === 0) {
-      socketTypingStart(receiverId, userData?.id, userData?.name);
-      socketSendUser(receiverId, "channel_load_typing_message", {
-        name: userData?.name,
-        userId: userData?.id,
-      });
-    } else if (
-      typingMessage.trim().length === 0 &&
-      userMessage.trim().length >= 1
-    ) {
-      socketTypingStop(receiverId, userData?.id);
-      socketSendUser(receiverId, "channel_load_typing_message", {
-        name: userData?.name,
-        userId: userData?.id,
-      });
-    }
-    setUserMessage(typingMessage);
+  const handleShowPrivateChat = async (friendId: string) => {
+    setReceiverId(friendId);
+    setHistory(await messageService.getPrivateMessages(friendId));
   };
 
   useEffect(() => {
     const fetcherServer = async () => {
-      // Charger la liste d'ami
-      try {
-        const friendList = await api.get("/users", {
-          withCredentials: true,
-        });
-        setFriend(friendList.data.friends);
-      } catch (error) {
-        console.error(
-          "Erreur lors de la récupération de la liste d'ami:",
-          error,
-        );
-      }
-
-      // Charger le nombre de notifications de type friend_request
-      try {
-        const res = await api.get("/notify/type/friend_request", {
-          withCredentials: true,
-        });
-        setCountNotify(res.data.length);
-      } catch (error) {
-        console.error(
-          "Erreur lors de la récupération des notifications:",
-          error,
-        );
-      }
-
       // Vérification de l'url pour afficher la popup de kick
       if (url == "/?state=kick") {
         router.push("/");
-        setKickUser(true);
       }
     };
 
@@ -199,272 +117,357 @@ export default function Home() {
   );
 
   return (
-    <div className="flex flex-col w-full h-screen bg-[#341f43]">
-      {kickUser && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/60 z-40"
-            onClick={() => setKickUser(false)}
-          ></div>
-          <section className="fixed top-2/4 left-2/4 -translate-x-1/2 -translate-y-1/2 z-999">
-            <div className="flex flex-col items-center w-145 max-w-[40vw] bg-(--container-background) rounded-3xl p-12 m-11 gap-4 text-(--text-color-light)">
-              <h1 className="text-red-700 text-[24px]">{t("kickass")}</h1>
-              <p className="">{t("kickassEscape")}</p>
-            </div>
-          </section>
-        </>
-      )}
-      {actionServer !== "" && (
-        <ActionServer
-          action={actionServer}
-          onClose={() => setActionServer("")}
-          onSwitch={(value: string) => setActionServer(value)}
-        />
-      )}
-      <div className="w-full h-10 flex justify-center items-center text-white text-2xl">
-        <p className="cursor-default">{t("header")}</p>
-      </div>
-      <div className="flex w-full flex-1">
-        <Resizable
-          defaultSize={{ width: 384 }}
-          enable={{ right: true }}
-          minWidth={290}
-          maxWidth={384}
-          className="h-full flex"
-          style={{ zIndex: "10" }}
-        >
-          <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center">
-            <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-              <Image
-                src="/logo.png"
-                width={48}
-                height={48}
-                className="rounded-2xl cursor-pointer mb-3"
-                alt="Logo"
-              />
-            </li>
-            {(serverList ?? []).map((item: Server, index: number) => (
-              <li key={item.id} className={index === 0 ? "mt-3" : ""}>
-                <button onClick={() => router.push(`/server/${item.id}`)}>
-                  <Image
-                    src="/logo.png"
-                    width={48}
-                    height={48}
-                    className="rounded-2xl aspect-square cursor-pointer mb-3"
-                    alt="Logo"
-                  />
-                </button>
-              </li>
-            ))}
-            <li>
-              <div
-                onClick={() => setActionServer("create")}
-                className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"
-              >
-                <Plus size="26" />
+    <div className="flex">
+      {/* Liste des Serveurs */}
+      <ServerList />
+
+      {/* Amis */}
+      <div className="flex flex-col justify-between border border-[#353a5080] bg-[#1d2434] h-screen w-[18rem] border-[1px solid #353a5080]">
+        <div className="border-b border-[#353a5088] mb-4 pt-4 pb-2 pl-4 pr-4">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center bg-[#895af633] rounded-xl w-8 h-8">
+                <Users size={16} color="#895af6" />
               </div>
-            </li>
-          </ul>
-          <div className="flex-1 bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl overflow-hidden p-2.5">
-            <div className="border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14">
-              <button className="bg-[#3e2550] w-full h-full text-xl text-white rounded-xl cursor-pointer">
-                {t("searchOrStart")}
-              </button>
+              <h1
+                className={`${rajdhani.className} text-[#f2f5f8] uppercase tracking-[.05em] font-bold text-[1rem] leading-6 m-0`}
+              >
+                Amis
+              </h1>
             </div>
-            <div className="border-b border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
-              <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
-                <Users size="22" /> {t("friends")}
-              </button>
-            </div>
-            <div className="flex flex-col pt-2.5">
-              <h2 className="flex items-center pl-3 justify-between text-[rgb(224,224,224)] text-[20px]">
-                {t("header")}
-                <Plus size="18" />
-              </h2>
-              <ul>
-                {(friend ?? [])
-                  .filter((item: Friend) => item.accept)
-                  .map((frd: Friend, index: number) => (
-                    <li
-                      key={index}
-                      onClick={() => handleUserDiscussion(frd.sender.id)}
-                    >
-                      <UserInfo name={frd.sender.name} />
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          </div>
-          <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2">
-            <UserPanel />
-          </div>
-        </Resizable>
-        <div className="flex-1 bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] pb-2.5 pt-2.5 pr-6 pl-6">
-          <div className="flex border-b border-[rgba(121,121,121,0.2)] pb-2.5 h-14 gap-4">
-            <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
-              <Users size="22" /> {t("friends")}
-            </div>
-            <button
-              onClick={() => setNavbar("online")}
-              className={`text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] ${navbar == "online" && "bg-[#754694]"} cursor-pointer pl-3 pr-3 rounded-xl`}
+            <div
+              className={`${inter.className} flex items-center justify-center w-max h-max font-semibold text-[#895af6] bg-[#895af633] rounded-full text-[.75rem] leading-4 pt-0.5 pb-0.5 pl-2 pr-2`}
             >
-              {t("online")}
+              {friend.length}
+            </div>
+          </div>
+          <div className="flex bg-[#151823] p-1 rounded-xl gap-1">
+            <button
+              className={`${selectFriend === "all" ? "text-[#895af6] [box-shadow:0_1px_2px_0_rgb(0_0_0/.05)] bg-[#895af633]" : "text-[#8a94a8]"} ${inter.className} font-semibold text-[.75rem] leading-4 w-full h-max pt-1.5 pb-1.5 rounded-[.6rem] gap-1 cursor-pointer`}
+              onClick={() => setSelectFriend("all")}
+            >
+              Tous
             </button>
-            <button className="text-[22px] gap-2 text-[rgb(224,224,224)] hover:bg-[#482b5c] cursor-pointer pl-3 pr-3 rounded-xl">
-              {t("all")}
-            </button>
-            <div className="relative">
-              {countNotify > 0 && (
-                <span className="flex items-center justify-center text-white text-[14px] font-medium w-4 h-4 rounded-full bg-red-700 absolute right-0">
-                  {countNotify}
+            <button
+              className={`flex items-center justify-center gap-1 ${selectFriend === "pending" ? "text-[#895af6] [box-shadow:0_1px_2px_0_rgb(0_0_0/.05)] bg-[#895af633]" : "text-[#8a94a8]"} ${inter.className} font-semibold text-[.75rem] leading-4 w-full h-max pt-1.5 pb-1.5 rounded-[.6rem] gap-1 cursor-pointer`}
+              onClick={() => setSelectFriend("pending")}
+            >
+              Attente
+              {countNotify[0]?.waiting > 0 && (
+                <span className="flex items-center justify-center leading-none w-4 h-4 font-bold bg-[#f04cbacc] text-[white] text-[9px] rounded-[100%]">
+                  {countNotify[0]?.waiting}
                 </span>
               )}
-              <button
-                onClick={() => setNavbar("add")}
-                className={`text-[22px] h-full gap-2 text-white bg-[rgb(68,82,187)] hover:bg-[#4f5dce] font-medium ${navbar == "add" && "bg-[rgb(68,82,187,.3)] text-[rgb(93,112,255)]"} cursor-pointer pl-3 pr-3 rounded-xl`}
-              >
-                {t("add")}
-              </button>
-            </div>
+            </button>
+            <button
+              className={`${selectFriend === "add" ? "text-[#895af6] [box-shadow:0_1px_2px_0_rgb(0_0_0/.05)] bg-[#895af633]" : "text-[#8a94a8]"} ${inter.className} font-semibold text-[.75rem] leading-4 w-full h-max pt-1.5 pb-1.5 rounded-[.6rem] gap-1 cursor-pointer`}
+              onClick={() => setSelectFriend("add")}
+            >
+              + Ajouter
+            </button>
           </div>
-          <div className="relative h-[83vh] pb-2.5">
-            {navbar == "online" ? (
-              <>
-                <input
-                  className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-                  placeholder={t("searchOrStart")}
-                />
-                <p className="text-[22px] text-white mt-6">{t("online")}- 24</p>
-              </>
-            ) : navbar == "add" ? (
-              <>
-                <h1 className="font-medium text-3xl text-white mt-4">
-                  {" "}
-                  {t("add")}
+        </div>
+        <div className="flex-1 pb-2 pl-4 pr-4">
+          {selectFriend === "all" ? (
+            <div
+              className={`flex flex-col items-center gap-3 ${friend.length === 0 && "pt-10 pb-10"}`}
+            >
+              {friend.length === 0 ? (
+                <>
+                  <div className="flex items-center justify-center w-14 h-14 bg-[#262b40] rounded-2xl">
+                    <UserPlus size={24} color="#8a94a8" />
+                  </div>
+
+                  <p
+                    className={`${inter.className} text-[#8a94a8] text-[.875rem] leading-5 m-0`}
+                  >
+                    Aucun ami pour l&apos;instant
+                  </p>
+
+                  <button
+                    className={`${inter.className} text-[#895af6] text-[.75rem] leading-4 cursor-pointer normal-case m-0 p-0`}
+                    onClick={() => setSelectFriend("add")}
+                  >
+                    Ajouter des amis →
+                  </button>
+                </>
+              ) : (
+                friend.map((frd: Friend, index) => (
+                  <button
+                    key={index}
+                    onClick={() => handleShowPrivateChat(frd.id)}
+                    className="flex items-center w-full gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f] cursor-pointer"
+                  >
+                    <div
+                      className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
+                    >
+                      {getInitials(frd.name)}
+                    </div>
+                    <div className="flex-1">
+                      <p
+                        className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
+                      >
+                        {frd.name}
+                      </p>
+                      <p
+                        className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+                      >
+                        En ligne
+                      </p>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          ) : selectFriend === "pending" ? (
+            <div
+              className={`${inter.className} text-[#8a94a8] text-[.875rem] text-center leading-5 m-0 ${pendingFriend.length === 0 && waitingFriend.length === 0 && "pt-10 pb-10"}`}
+            >
+              {pendingFriend.length === 0 && waitingFriend.length === 0 ? (
+                "Aucune demande en attente"
+              ) : (
+                <>
+                  {pendingFriend.length > 0 && (
+                    <>
+                      <h1 className="text-[#8a94a8] text-left font-bold tracking-widest uppercase text-[0.75rem] leading-4 pb-2 pl-3 pr-3 m-0">
+                        Reçu - 1
+                      </h1>
+                      {pendingFriend.map((frd: Friend, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f]"
+                        >
+                          <div
+                            className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#0ddff2] bg-[#0ddff233] font-bold text-[0.875rem] leading-5 rounded-xl border border-[#0ddff259]`}
+                          >
+                            {getInitials(frd.sender.name)}
+                          </div>
+                          <div className="flex-1">
+                            <p
+                              className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
+                            >
+                              {frd.sender.name}
+                            </p>
+                            <p
+                              className={`${inter.className} text-[#8a94a8] text-[0.75rem] leading-4 m-0 text-left`}
+                            >
+                              Demande reçue
+                            </p>
+                          </div>
+                          <div className="flex gap-1.5">
+                            <Check
+                              size={28}
+                              onClick={(e) =>
+                                handleFriendAccept(e, frd.sender.id)
+                              }
+                              className="p-1.5 text-[#26d971] bg-[#26d97133] rounded-[.6rem] cursor-pointer"
+                            />
+                            <X
+                              size={28}
+                              onClick={(e) =>
+                                handleFriendDecline(e, frd.sender.id)
+                              }
+                              className="p-1.5 text-[#ec5555] bg-[#ec555526] rounded-[.6rem] cursor-pointer"
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </>
+                  )}
+                  {waitingFriend.length > 0 && (
+                    <>
+                      <h1 className="text-[#8a94a8] text-left font-bold tracking-widest uppercase text-[0.75rem] leading-4 pb-2 pl-3 pr-3 m-0">
+                        Envoyées - 1
+                      </h1>
+                      {waitingFriend.map((frd: Friend, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f]"
+                        >
+                          <div
+                            className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
+                          >
+                            {getInitials(frd.receiver.name)}
+                          </div>
+                          <div className="flex-1">
+                            <p
+                              className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
+                            >
+                              {frd.receiver.name}
+                            </p>
+                            <p
+                              className={`${inter.className} text-[#8a94a8] text-[0.75rem] leading-4 m-0 text-left`}
+                            >
+                              En attente...
+                            </p>
+                          </div>
+                          <Clock size={16} />
+                        </div>
+                      ))}
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          ) : (
+            selectFriend === "add" && (
+              <div className="bg-[#262b40] p-4 border border-[#353a5080] rounded-2xl mb-4">
+                <h1
+                  className={`${rajdhani.className} text-[#f2f5f8] uppercase tracking-[.05em] font-bold text-[.875rem] leading-5 m-0 mb-1`}
+                >
+                  Ajouter un ami
                 </h1>
-                <h2 className="text-white text-xl">{t("addaFriend")}</h2>
+                <p
+                  className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4 m-0 mb-3`}
+                >
+                  Entre le{" "}
+                  <span className="text-[#895af6] font-semibold">
+                    Pseudo#0000
+                  </span>{" "}
+                  de la personne à ajouter
+                </p>
                 <form onSubmit={handleFriendRequest}>
                   <input
+                    type="text"
                     onChange={(e) => setIdentifier(e.target.value)}
                     value={identifier}
-                    className="bg-[#2f1c3d] w-full h-12 mt-3 mb-3 text-[18px] text-[rgb(224,224,224)] rounded-[10px] flex items-center gap-4 pl-4 border border-[rgba(121,121,121,0.3)]"
-                    placeholder={t("addaFriend")}
+                    placeholder="Pseudo#1234"
+                    className={`${inter.className} w-full mb-2 bg-[#1f2333] text-[#f2f5f8] text-[.875rem] leading-5 pt-2 pb-2 pl-3 pr-3 border border-[#353a50] rounded-xl flex-1 focus:outline-none focus:ring-0 focus:border-[#895af6]`}
                   />
+                  <button className="w-full [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] [box-shadow:0_0_18px_hsl(258_90%_66%/.5),0_0_36px_hsl(258_90%_66%/.25)] bg-[#895af6] text-[white] font-semibold text-[.875rem] leading-5 pt-2 pb-2 pl-4 pr-4 rounded-xl cursor-pointer">
+                    Envoyer
+                  </button>
                 </form>
-                <ul className="flex flex-col gap-4">
-                  {(friend ?? [])
-                    .filter((item: Friend) => !item.accept)
-                    .map((frd: Friend, index: number) => (
-                      <li
-                        key={index}
-                        className="flex items-center gap-2 w-full hover:bg-[rgb(67,48,87)] rounded-lg p-1"
-                      >
-                        <span className="w-8 h-8 aspect-square rounded-full bg-red-500"></span>
-                        <div className="flex items-center justify-between w-full">
-                          <div className="flex flex-col">
-                            <h1 className="text-[rgb(251,251,251)] text-[16px] font-medium">
-                              {frd.sender.name}
-                            </h1>
-                            <span className="text-[rgb(167,168,177)] text-[12px]">
-                              Invisible
-                            </span>
-                          </div>
-                          <form className="flex gap-4">
-                            <button
-                              type="button"
-                              className="flex items-center justify-center cursor-pointer text-[rgb(13,199,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
-                              onClick={(e) =>
-                                handleFriendAccept(e, frd.sender.id, true)
-                              }
-                            >
-                              <Check size="16" />
-                            </button>
-                            <button
-                              type="button"
-                              className="flex items-center justify-center cursor-pointer text-[rgb(199,0,0)] bg-[rgb(0,0,0,.3)] hover:bg-[rgb(0,0,0,.6)] w-6 h-6 rounded-full"
-                              onClick={(e) =>
-                                handleFriendAccept(e, frd.sender.id, false)
-                              }
-                            >
-                              <X size="16" />
-                            </button>
-                          </form>
-                        </div>
-                      </li>
-                    ))}
-                </ul>
-              </>
-            ) : (
-              navbar == "discussion" && (
-                <>
-                  <div>
-                    <ul>
-                      {(privateMessage ?? [])
-                        .sort(
-                          (a: PrivateMessage, b: PrivateMessage) =>
-                            new Date(a.createdAt).getTime() -
-                            new Date(b.createdAt).getTime(),
-                        )
-                        .map((frd: PrivateMessage, index: number) => (
-                          <li key={index}>
-                            <MessageList
-                              currentMessage={frd.message}
-                              date={frd.createdAt}
-                              name={frd.name}
-                              messageId={frd.id}
-                              senderId={frd.senderId}
-                              roomId={frd.receiverId}
-                              isDM={true}
-                            />
-                          </li>
-                        ))}
-                    </ul>
-                  </div>
-                </>
-              )
-            )}
-          </div>
-          {navbar == "discussion" && (
-            <form
-              onSubmit={(e) => handleSendPrivateMessage(e)}
-              className="w-full border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550]"
-            >
-              {(() => {
-                const usersToShow = typingUsers.filter(
-                  (u) => u.userId !== userData?.id,
-                );
-
-                if (usersToShow.length === 0) return null;
-
-                return (
-                  <div className="flex items-center">
-                    <ul className="flex">
-                      {usersToShow.map((user, index) => (
-                        <li key={index} className="text-sm text-gray-400 mb-1">
-                          {user.name}
-                          {index < usersToShow.length - 1 && ", "}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <p className="text-sm text-gray-400 mb-1">
-                      &nbsp;est en train d&apos;écrire
-                    </p>
-                  </div>
-                );
-              })()}
-              <input
-                onChange={(e) => handleTypingMessage(e.target.value)}
-                value={userMessage}
-                className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
-                placeholder="Envoyer un message à user"
-              />
-            </form>
+              </div>
+            )
           )}
         </div>
+        <div className="group flex items-center w-full h-14 gap-3 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080]">
+          <div
+            className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+          >
+            LU
+            <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+          </div>
 
-        <div className="bg-[#45295b] w-86 h-full"></div>
+          <div>
+            <p
+              className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+            >
+              {userData?.name}
+            </p>
+
+            <div className="relative h-4 overflow-hidden">
+              <div className="transition-transform duration-300 ease-out group-hover:-translate-y-4">
+                <p
+                  className={`${inter.className} h-4 leading-4 text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+                >
+                  En ligne
+                </p>
+
+                <p
+                  className={`${inter.className} h-4 leading-4 text-[#9aa4b2] text-[.75rem] m-0 whitespace-nowrap`}
+                >
+                  {userData?.userIdentifier}
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
+
+      {/* Contenu */}
+      {!receiverId ? (
+        <>
+          <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#151823] bg-[linear-gradient(rgba(99,102,241,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(99,102,241,0.05)_1px,transparent_1px)] bg-size-[28px_28px]">
+            <div
+              className={`flex ${inter.className} items-center gap-2 text-[#895af6] tracking-widest uppercase font-semibold text-[.75rem] leading-4 pt-1.5 pb-1.5 pl-4 pr-4 bg-[#895af61a] border border-[#895af640] rounded-full mb-5`}
+            >
+              <Zap size="14" />
+              Bienvenue, {userData?.name}
+            </div>
+            <h1
+              className={`${rajdhani.className} mb-2 tracking-widest leading-none uppercase font-bold text-[3rem] text-[#f2f5f8]`}
+            >
+              Prêt à jouer ?
+            </h1>
+            <p
+              className={`${inter.className} text-[#8a94a8] text-[.875rem] leading-5 m-0`}
+            >
+              Sélectionne un ami pour discuter ou rejoins un serveur.
+            </p>
+            <div className="flex gap-4 mt-6">
+              <div
+                className={`flex flex-col items-center gap-2 text-[#895af6] pt-5 pb-5 pl-8 pr-8 bg-[#895af61a] border border-[#895af640] rounded-2xl mb-5`}
+              >
+                <h1
+                  className={`${rajdhani.className} font-bold text-[2.25rem] leading-10 uppercase m-0 p-0`}
+                >
+                  {friend.length}
+                </h1>
+                <p
+                  className={`${inter.className} tracking-[.05em] uppercase text-[#8a94a8] text-[.75rem] leading-4 m-0 p-0`}
+                >
+                  Amis
+                </p>
+              </div>
+              <div
+                className={`flex flex-col items-center gap-2 text-[#895af6] pt-5 pb-5 pl-8 pr-8 bg-[#0ddff21a] border border-[#0ddff233] rounded-2xl mb-5`}
+              >
+                <h1
+                  className={`${rajdhani.className} font-bold text-[2.25rem] leading-10 uppercase m-0 p-0 text-[#0ddff2]`}
+                >
+                  1
+                </h1>
+                <p
+                  className={`${inter.className} tracking-[.05em] uppercase text-[#8a94a8] text-[.75rem] leading-4 m-0 p-0`}
+                >
+                  Serveurs
+                </p>
+              </div>
+            </div>
+          </div>
+        </>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#151823] pb-4">
+          <div className="flex items-center gap-3 pl-4 pr-4 border-b border-[#353a50] w-full h-12 bg-[#1f2333]">
+            <div
+              className={`${rajdhani.className} flex items-center justify-center bg-[#895af633] border border-[#895af64d] text-[#895af6] font-bold text-[.75rem] leading-4 rounded-xl w-8 h-8`}
+            >
+              LU
+            </div>
+            <div
+              className={`${inter.className} text-[#f2f5f8] font-semibold text-[.875rem] leading-5`}
+            >
+              peter
+            </div>
+            <p
+              className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+            >
+              En ligne
+            </p>
+          </div>
+          <div className="flex-col flex-1 w-full h-full">
+            <div className="flex flex-col w-full h-full items-center justify-center">
+              <div className="flex items-center justify-center bg-[#262b40] border border-[#353a50] rounded-2xl w-16 h-16">
+                <MessageCircleMore size={28} color="#8a94a8" />
+              </div>
+              <p
+                className={`${inter.className} text-[#8a94a8] text-[.875rem] leading-5 mt-3`}
+              >
+                Aucun message. Commencez la conversation !
+              </p>
+            </div>
+          </div>
+          <input
+            type="text"
+            value={userMessage}
+            onChange={(e) => setUserMessage(e.target.value)}
+            placeholder="Message à Peter"
+            className={`${inter.className} ${userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"} bg-[#262b40] w-[calc(100%-2rem)] pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+          />
+        </div>
+      )}
     </div>
   );
 }

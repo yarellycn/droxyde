@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "@/lib/axios";
+import { api } from "../../api/axios";
 import { useRouter } from "next/navigation";
 import {
   createContext,
@@ -12,6 +12,7 @@ import {
 } from "react";
 import { useEventSocket } from "./useEventSocket";
 import {
+  CouterNotify,
   Friend,
   PrivateMessage,
   Server,
@@ -26,8 +27,10 @@ import {
   socketJoin,
   socketSendUser,
   socketTypingGet,
-} from "@/services/socket";
+} from "@/lib/socket";
 import { type Socket } from "socket.io-client";
+import { friendService } from "@/services/friend.service";
+import { serverService } from "@/services/server.service";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
@@ -35,17 +38,32 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [serverList, setServerList] = useState<Server[]>([]);
   const [privateMessage, setPrivateMessage] = useState<PrivateMessage[]>([]);
   const [userData, setUserData] = useState<User>();
-  const [countNotify, setCountNotify] = useState(0);
-  const [friend, setFriend] = useState<Friend[]>([]);
   const [socket] = useState<Socket | null>(getSocket());
+  const [friend, setFriend] = useState<Friend[]>([]);
+  const [waitingFriend, setWaitingFriend] = useState<Friend[]>([]);
+  const [pendingFriend, setPendingFriend] = useState<Friend[]>([]);
+  const [history, setHistory] = useState<PrivateMessage[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const router = useRouter();
+  const [countNotify, setCountNotify] = useState<CouterNotify[]>([
+    {
+      waiting: 0,
+    },
+  ]);
 
   useEffect(() => {
     const fetcherServer = async () => {
-      // Charger la liste des serveurs de l'utilisateur
-      const res = await api.get("/servers", { withCredentials: true });
-      setServerList(res.data);
+      setWaitingFriend(await friendService.getWaitingFriendRequest());
+      setPendingFriend(await friendService.getPendingFriendRequest());
+      setFriend(await friendService.getFriend());
+      setServerList(await serverService.getUserServers());
+      setCountNotify([
+        {
+          waiting: await friendService
+            .getPendingFriendRequest()
+            .then((res) => res.length),
+        },
+      ]);
 
       // Récupération des infos de l'utilisateur
       const user = await api.get("/me", { withCredentials: true });
@@ -89,31 +107,31 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "user_private_message_update": {
-            setPrivateMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)));
+            setPrivateMessage((prev) =>
+              prev.map((msg) => (msg.id === el.data.id ? el.data : msg)),
+            );
             break;
           }
 
           case "user_send_notify": {
-            setCountNotify(countNotify + 1);
-            const friendList = await api.get("/users", {
-              withCredentials: true,
-            });
-            setFriend(friendList.data.friends);
+            setPendingFriend(await friendService.getPendingFriendRequest());
             break;
           }
 
           case "user_accept_notify": {
-            const friendList = await api.get("/users", {
-              withCredentials: true,
-            });
-            setFriend(friendList.data.friends);
+            setWaitingFriend(await friendService.getWaitingFriendRequest());
+            setFriend(await friendService.getFriend());
+            break;
+          }
+
+          case "user_decline_notify": {
+            setWaitingFriend(await friendService.getWaitingFriendRequest());
             break;
           }
 
           case "channel_load_typing_message": {
             if (!userData?.id) return null;
             socketTypingGet(userData?.id).then((res) => {
-              console.log("Typing users:", res);
               if (res.ok) {
                 setTypingUsers(res.payload);
               }
@@ -122,7 +140,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
         }
       },
-      [router, countNotify, userData?.id, setTypingUsers],
+      [router, userData?.id, setTypingUsers],
     ),
     userData,
   );
@@ -137,6 +155,12 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         setPrivateMessage,
         countNotify,
         setCountNotify,
+        history,
+        setHistory,
+        waitingFriend,
+        setWaitingFriend,
+        pendingFriend,
+        setPendingFriend,
         friend,
         setFriend,
         serverList,

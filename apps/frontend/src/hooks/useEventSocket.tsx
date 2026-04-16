@@ -1,4 +1,4 @@
-import { getSocket, socketSendUser, socketTypingStop } from "@/services/socket";
+import { getSocket, socketSendUser, socketTypingStop } from "@/lib/socket";
 import { SocketMsgType, SocketTypes, User } from "@repo/types";
 import { useEffect, useRef } from "react";
 

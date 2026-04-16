@@ -106,7 +106,7 @@ export interface UserKick {
 }
 
 export interface UserPrivateMessage {
-  flag: "user_private_message" |"user_private_message_update";
+  flag: "user_private_message" | "user_private_message_update";
   data: PrivateMessage;
 }
 
@@ -148,13 +148,20 @@ export type SocketUserType =
   | UserKick
   | UserPrivateMessage
   | TypingMessageUsers
-  | { flag: "user_send_notify" | "user_accept_notify"; room?: string };
+  | {
+      flag: "user_send_notify" | "user_accept_notify" | "user_decline_notify";
+      room?: string;
+    };
 
 export type SocketServerType =
   | ChannelMessage
   | UserRole
   | RoleToggleEvent
   | RolePriorityUpdate;
+
+export interface CouterNotify {
+  waiting: number;
+}
 
 export type SocketChannelType = UserMessage | TypingMessageUsers;
 export type SocketTypes<D = SocketMsgType> = D;
@@ -204,8 +211,14 @@ export interface RolePriority {
 export interface UserContextType {
   privateMessage: PrivateMessage[];
   setPrivateMessage: Setter<PrivateMessage[]>;
-  countNotify: number;
-  setCountNotify: Setter<number>;
+  countNotify: CouterNotify[];
+  setCountNotify: Setter<CouterNotify[]>;
+  waitingFriend: Friend[];
+  setWaitingFriend: Setter<Friend[]>;
+  history: PrivateMessage[];
+  setHistory: Setter<PrivateMessage[]>;
+  pendingFriend: Friend[];
+  setPendingFriend: Setter<Friend[]>;
   friend: Friend[];
   setFriend: Setter<Friend[]>;
   userData: User | undefined;
