@@ -132,7 +132,7 @@ export default function MessageList({
       });
       socketSendUser(roomId, messageId);
     } catch (error) {
-      console.error("Error updating server", error);
+      console.error("Error deleting message", error);
     }
   };
 

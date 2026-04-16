@@ -88,6 +88,12 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             setMessage((prev) =>
               prev.map((msg) => (msg.id === el.data.id ? el.data : msg)),
             );
+            break;
+          }
+
+          case "channel_message_delete": {
+            setMessage((prev) => prev.filter((msg) => msg.id !== el.data.id));
+            break;
           }
 
           case "channel_load_typing_message": {

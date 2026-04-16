@@ -113,6 +113,13 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
+          case "user_private_message_delete": {
+            setPrivateMessage((prev) =>
+              prev.filter((msg) => msg.id !== el.data.id),
+            );
+            break;
+          }
+
           case "user_send_notify": {
             setPendingFriend(await friendService.getPendingFriendRequest());
             break;
