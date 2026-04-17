@@ -126,6 +126,20 @@ export class ServerService {
     });
   }
 
+  // Récupérer la liste des utilisateurs d'un serveur
+  async getUsersFromServer(serverId: string) {
+    const server = await this.prisma.server.findUnique({
+      where: { id: serverId },
+      select: {
+        users: {
+          select: { id: true, name: true },
+        },
+      },
+    });
+
+    return server?.users ?? [];
+  }
+
   // Récupérer le dernier server créé
   async getLastServer() {
     return await this.prisma.server.findFirst({

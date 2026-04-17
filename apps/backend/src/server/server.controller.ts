@@ -10,7 +10,10 @@ import {
   ForbiddenException,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
-import { GetAllServersResponseDto } from './dto/get-servers.dto';
+import {
+  GetAllServersResponseDto,
+  GetUsersFromServer,
+} from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import {
   UpdateServerParamDto,
@@ -24,6 +27,7 @@ import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import type { AuthenticatedRequest } from '@repo/types';
 import { ParamRoleDto } from 'src/role/dto/add-role.dto';
 import { UserService } from 'src/user/user.service';
+import { ChannelService } from 'src/channel/channel.service';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -44,6 +48,7 @@ export class ServersController {
   constructor(
     private readonly serverService: ServerService,
     private readonly userService: UserService,
+    private readonly channelService: ChannelService,
   ) {}
 
   @Post()
@@ -52,6 +57,7 @@ export class ServersController {
     @Req() req: AuthenticatedRequest,
   ) {
     const serverData = await this.serverService.addServer(body.name);
+    await this.channelService.addChannel(serverData.id, 'Welcome', true);
     return await this.serverService.addUserToServer(serverData.id, req.user.id);
   }
 
@@ -60,6 +66,11 @@ export class ServersController {
     @Req() req: AuthenticatedRequest,
   ): Promise<GetServerForUser[]> {
     return await this.serverService.getUserServers(req.user.id);
+  }
+
+  @Get(':serverId/users')
+  async getUsersFromServer(@Param() params: GetUsersFromServer) {
+    return await this.serverService.getUsersFromServer(params.serverId);
   }
 
   @Get('last')
@@ -74,13 +85,10 @@ export class ServersController {
 
   @Patch(':id')
   async updateServer(
-    @Body() updateServerRequeteDto: Partial<UpdateServerRequeteDto>,
+    @Body() body: Partial<UpdateServerRequeteDto>,
     @Param() params: UpdateServerParamDto,
   ) {
-    return await this.serverService.updateServer(
-      params.id,
-      updateServerRequeteDto,
-    );
+    return await this.serverService.updateServer(params.id, body);
   }
 
   @Delete(':id')

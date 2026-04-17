@@ -15,3 +15,7 @@ export class GetAllServersResponseDto {
   name: string;
   createdAt: Date;
 }
+
+export class GetUsersFromServer {
+  readonly serverId: string;
+}

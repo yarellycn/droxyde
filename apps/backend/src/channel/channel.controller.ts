@@ -60,7 +60,11 @@ export class ChannelServerController {
     @Body() body: AddChannelBodyDto,
     @Param() params: AddChannelParamDto,
   ): Promise<PostChannelsResponseDto> {
-    return await this.channelService.addChannel(params.serverId, body);
+    return await this.channelService.addChannel(
+      params.serverId,
+      body.name,
+      body.type,
+    );
   }
 
   @Get(':serverId/channels')

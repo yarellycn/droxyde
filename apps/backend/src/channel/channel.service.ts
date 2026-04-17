@@ -6,7 +6,6 @@ import {
   PostChannelsResponseDto,
 } from './dto/get-channels.dto';
 import { v4 as uuidv4 } from 'uuid';
-import { AddChannelBodyDto } from './dto/add-channel.dto';
 import { GetChannelResponseDto } from './dto/get-channel.dto';
 
 @Injectable()
@@ -16,13 +15,14 @@ export class ChannelService {
   // Création d'un channel
   async addChannel(
     serverId: string,
-    body: AddChannelBodyDto,
+    name: string,
+    type: boolean,
   ): Promise<PostChannelsResponseDto> {
     return await this.prisma.channel.create({
       data: {
         id: uuidv4(),
-        name: body.name,
-        type: body.type,
+        name: name,
+        type: type,
         server: {
           connect: { id: serverId },
         },
