@@ -2,26 +2,32 @@
   "name": "desktop",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "dist/main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "tsc && node_modules\\electron\\dist\\electron.exe dist/main.js",
+    "build": "tsc",
+    "make": "electron-forge make"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "config": {
+    "forge": "./forge.config.ts"
+  },
   "packageManager": "pnpm@10.32.1",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "electron"
+    ]
+  },
   "devDependencies": {
     "@electron-forge/cli": "^7.11.1",
     "@electron-forge/maker-squirrel": "^7.11.1",
     "@electron-forge/maker-zip": "^7.11.1",
+    "@electron-toolkit/utils": "^4.0.0",
     "@types/node": "^25.6.0",
     "electron": "^41.2.0",
-    "electron-forge": "^5.2.4",
     "ts-node": "^10.9.2",
     "typescript": "^6.0.2"
   },
   "dependencies": {
-    "@electron-toolkit/utils": "^4.0.0",
     "get-port-please": "^3.2.0"
   }
 }
