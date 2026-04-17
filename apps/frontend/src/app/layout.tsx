@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Genos } from "next/font/google";
 import "../app/globals.css";
 import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
@@ -9,10 +8,7 @@ import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { cookies } from "next/headers";
 import { messages, AppLocale } from "@/messages";
 import { ServerProvider } from "@/hooks/useServerSocket";
-
-const genos = Genos({
-  subsets: ["latin"],
-});
+import ServerList from "@/features/server/ServerList";
 
 export const metadata: Metadata = {
   title: "Droxyde (pas un clone)",
@@ -38,10 +34,10 @@ export default async function RootLayout({
             <AuthGate>
               <ServerProvider>
                 <UserProvider>
-                  {/* <div className="w-full flex justify-end p-4">
-                    <LanguageSwitcher />
-                  </div> */}
-                  {children}
+                  <div className="flex">
+                    <ServerList />
+                    <div className="flex-1">{children}</div>
+                  </div>
                 </UserProvider>
               </ServerProvider>
             </AuthGate>
