@@ -2,6 +2,13 @@ packages:
   - apps/*
   - packages/*
   - database
+ignoredBuiltDependencies:
+  - aws-sdk
+  - core-js
+  - electron
+  - electron-forge
+  - electron-winstaller
+  - spawn-sync
 
 onlyBuiltDependencies:
   - '@nestjs/core'
