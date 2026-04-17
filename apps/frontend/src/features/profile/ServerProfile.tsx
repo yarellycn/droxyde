@@ -9,266 +9,182 @@ import RoleSorter from "@/components/layout/SortableItem";
 import { BanUser, Role, RolePriority } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { socketSendUser } from "@/lib/socket";
-
-interface ServerProfileProps {
-  serverId: string;
-  servName: string;
-  onClose: () => void;
-}
+import {
+  Ban,
+  Gamepad2,
+  Plus,
+  Shield,
+  Trash,
+  Trash2,
+  User,
+  X,
+} from "lucide-react";
+import { inter, rajdhani } from "@/app/font";
+import { serverService } from "@/services/server.service";
+import { useUser } from "@/hooks/useUserSocket";
 
 export default function ServerProfile({
+  close,
   serverId,
-  servName,
-  onClose,
-}: ServerProfileProps) {
-  const [serverName] = useState(servName);
+}: {
+  close: () => void;
+  serverId: string;
+}) {
+  const [selectOption, setSelectOption] = useState("profil");
+  const [serverName, setServerName] = useState("");
   const [roleName, setRoleName] = useState("");
-  const [priority, setPriority] = useState("");
-  const [navbar, setNavbar] = useState("profil");
-  const [banList, setBanList] = useState<BanUser[] | undefined>();
-  const { rolePriority, setRolePriority } = useServer();
   const { addToast } = useToast();
+  const { setServerList } = useUser();
   const t = useTranslations("toastMessages");
 
-  useEffect(() => {
-    const fetch = async () => {
-      const res = await api.get(`/servers/roles/${serverId}`, {
-        withCredentials: true,
-      });
-
-      const formattedRoles = (res.data?.[0]?.roles ?? []).map((rl: Role) => ({
-        id: rl.id,
-        name: rl.name,
-        priority: rl.priority,
-      }));
-
-      setRolePriority(formattedRoles);
-    };
-
-    fetch();
-  }, [serverId, setRolePriority]);
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleUpdateServerName = async (
+    e: React.FormEvent<HTMLFormElement>,
+  ) => {
     e.preventDefault();
-
-    if (!serverName) {
-      addToast(t("unauthorized"), "error");
-      return;
-    }
-
-    try {
-      await api.patch(
-        `/servers/${serverId}`,
-        { name: serverName },
-        { withCredentials: true },
-      );
-
-      addToast(t("serverUpdateSuccess"), "success");
-    } catch (e) {
-      addToast(t("serverUpdateError"), "error");
-      console.error(e);
-    }
-  };
-
-  const handleCreateRole = async () => {
-    if (!roleName || !priority) return;
-
-    const currentPriority = Number(priority);
-    const roleUpdate: { id: string; priority: string }[] = [];
-
-    // Décaler les priorités à partir de la priorité du nouveau rôle
-    rolePriority.map((prev) => {
-      if (Number(prev.priority) >= currentPriority) {
-        prev.priority = (Number(prev.priority) + 1).toString();
-        roleUpdate.push({ id: prev.id, priority: prev.priority });
-      }
+    await serverService.updateServerData(serverId, {
+      name: serverName,
     });
 
-    // Appel API pour créer le rôle
-    await api.post(
-      `/roles/${serverId}`,
-      { name: roleName, priority },
-      { withCredentials: true },
-    );
-
-    // Appel API pour update les priorités
-    await api.patch("/roles", {
-      roles: roleUpdate.map((role) => ({
-        id: role.id,
-        priority: role.priority,
-      })),
-    });
-
-    // Après modification des données on les récupère
-    const res = await api.get(`/servers/roles/${serverId}`, {
-      withCredentials: true,
-    });
-
-    const formattedRoles = (res.data[0].roles ?? []).map(
-      (role: RolePriority) => ({
-        id: role.id,
-        name: role.name,
-        priority: role.priority,
-      }),
-    );
-    setRolePriority(formattedRoles);
-    socketSendUser(serverId, "role_priority_update");
-  };
-
-  const handleSetPriotiry = (value: string) => {
-    if (/^[0-9]*$/.test(value)) {
-      setPriority(value);
-    }
-  };
-
-  const handleGetUsersBan = async () => {
-    const getBanServerList = await api.get<BanUser[]>(`/ban/list/${serverId}`, {
-      withCredentials: true,
-    });
-
-    setBanList(getBanServerList.data);
-  };
-
-  const handleUnban = async (userId: string) => {
-    await api.delete(`/ban/${serverId}/${userId}`, { withCredentials: true });
-    setBanList((prev) => (prev ?? []).filter((user) => user.userId !== userId));
+    setServerList(await serverService.getUserServers());
+    setServerName("");
   };
 
   return (
     <>
-      <div
-        className="fixed top-0 left-0 w-full h-full bg-[rgb(0,0,0,.5)] z-998"
-        onClick={onClose}
-      ></div>
-      <section className="flex absolute overflow-hidden top-[50%] left-[50%] -translate-x-1/2 -translate-y-1/2 z-999 w-[88%] h-[86vh] bg-(--container-background) rounded-3xl gap-4 text-(--text-color-light)">
-        <div className="bg-(--container-popup) p-3 w-60">
-          <div className="flex items-center gap-2 cursor-pointer mb-4">
-            <div className="bg-red-700 w-10 h-10 rounded-full"></div>
-            <div className="flex flex-col">
-              <span className="text-[20px]">zarco70</span>
-              <span>Modier votre profil</span>
+      <div className="fixed inset-0 bg-[#1b1e2dcc] backdrop-blur-xs flex items-center justify-center z-50">
+        <div className="max-w-2xl overflow-hidden h-[90vh] w-full border border-[#895af673] bg-[#1d2434] rounded-[.6rem] mb-6">
+          <div className="flex justify-between items-center border-b border-[#353a50] px-4 py-6">
+            <h1
+              className={`${rajdhani.className} uppercase tracking-[.05em] font-bold text-[1.25rem] leading-7 m-0 text-[#f2f5f8]`}
+            >
+              Configuration
+            </h1>
+            <X size={20} color="#8a94a8" cursor={"pointer"} onClick={close} />
+          </div>
+
+          <div className="flex h-full">
+            <div className="w-44 h-full p-2 bg-[#0d1017] border-r border-[#353a50]">
+              <ul className="flex flex-col gap-1">
+                <li
+                  onClick={() => setSelectOption("profil")}
+                  className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "profil" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "profil" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                >
+                  <User size={16} /> Profil
+                </li>
+                <li
+                  onClick={() => setSelectOption("role")}
+                  className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "role" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "role" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                >
+                  <Shield size={16} /> Rôles
+                </li>
+                <li
+                  onClick={() => setSelectOption("ban")}
+                  className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "ban" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "ban" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                >
+                  <Ban size={16} /> Blacklist
+                </li>
+              </ul>
+            </div>
+            <div className="flex-1 p-6">
+              {selectOption === "profil" ? (
+                <form onSubmit={(e) => handleUpdateServerName(e)}>
+                  <label
+                    className={`${inter.className} text-[#8a94a8] mb-2 tracking-[.05em] uppercase font-semibold text-[.75rem] leading-4`}
+                  >
+                    Nom du serveur *
+                  </label>
+                  <input
+                    value={serverName}
+                    onChange={(e) => setServerName(e.target.value)}
+                    type="text"
+                    className={`${inter.className} w-full mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 pt-3 pb-3 pl-4 pr-4 border border-[#353a50] rounded-xl flex-1 focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+                  />
+
+                  <label
+                    className={`${inter.className} text-[#8a94a8] tracking-[.05em] uppercase font-semibold text-[.75rem] leading-4 mb-2`}
+                  >
+                    Description
+                  </label>
+                  <textarea
+                    className={`${inter.className} w-full h-24 resize-none mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 pt-3 pb-3 pl-4 pr-4 border border-[#353a50] rounded-xl focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+                  ></textarea>
+                  <button
+                    disabled={serverName.length === 0}
+                    className={`${rajdhani.className} w-max h-11 ${serverName.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} font-bold w-full uppercase [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] [box-shadow:0_0_18px_hsl(258_90%_66%/.5),0_0_36px_hsl(258_90%_66%/.25)] bg-[#895af6] text-[white] text-[1rem] leading-5 tracking-[.05em] py-2 px-6 rounded-lg`}
+                  >
+                    Sauvegarder
+                  </button>
+                </form>
+              ) : selectOption == "role" ? (
+                <div>
+                  <div className="flex flex-col">
+                    <label
+                      className={`${inter.className} text-[#f2f5f8] mb-2 font-semibold text-[.875rem] leading-5`}
+                    >
+                      Rôle (1)
+                    </label>
+                    <form
+                      onSubmit={(e) => handleUpdateServerName(e)}
+                      className="flex gap-2 mb-2"
+                    >
+                      <input
+                        value={roleName}
+                        onChange={(e) => setRoleName(e.target.value)}
+                        placeholder="Nom du rôle"
+                        type="text"
+                        className={`${inter.className} mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 py-2 px-3 border border-[#353a50] rounded-xl focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+                      />
+                      <button
+                        className={`${inter.className} mb-2 w-max bg-[#895af633] text-[#895af6] text-[.875rem] leading-5 py-2 px-3 border border-[#353a50] rounded-xl focus:outline-none focus:ring-0 focus:border-[#895af6] cursor-pointer`}
+                      >
+                        <Plus size={16} />
+                      </button>
+                    </form>
+                    <ul className="flex flex-col gap-2">
+                      <li className="flex gap-3 bg-[#262b40] py-2 px-3 border border-[#353a50] rounded-lg">
+                        <span
+                          className={`${inter.className} flex-1 text-[#f2f5f8] font-semibold text-sm`}
+                        >
+                          Admin
+                        </span>
+                        <button className="text-[#8a94a8] hover:text-[#ec5555] cursor-pointer">
+                          <Trash2 size={14} />
+                        </button>
+                      </li>
+                      <li className="flex gap-3 bg-[#262b40] py-2 px-3 border border-[#353a50] rounded-lg">
+                        <span
+                          className={`${inter.className} flex-1 text-[#f2f5f8] font-semibold text-sm`}
+                        >
+                          Admin
+                        </span>
+                        <button className="text-[#8a94a8] hover:text-[#ec5555] cursor-pointer">
+                          <Trash2 size={14} />
+                        </button>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              ) : (
+                selectOption == "ban" && (
+                  <div>
+                    <div>
+                      <h1
+                        className={`${inter.className} text-[#f2f5f8] mb-2 font-semibold text-[.875rem] leading-5`}
+                      >
+                        Utilisateurs bannis (0)
+                      </h1>
+                      <div className="flex flex-col gap-2 mt-14 items-center justify-center text-[#8a94a8]">
+                        <Ban size={32} />
+                        <p className="text-sm m-0">Aucun utilisateur banni</p>
+                      </div>
+                    </div>
+                  </div>
+                )
+              )}
             </div>
           </div>
-          <nav>
-            <ul>
-              <li className="text-[18px] cursor-pointer">Profile du serveur</li>
-              <li
-                className="text-[18px] cursor-pointer"
-                onClick={() => setNavbar("role")}
-              >
-                Rôles & Permissions
-              </li>
-              <li
-                className="text-[18px] cursor-pointer"
-                onClick={() => {
-                  setNavbar("blacklist");
-                  handleGetUsersBan();
-                }}
-              >
-                BlackList
-              </li>
-            </ul>
-          </nav>
         </div>
-        <div className="w-full flex items-center justify-center">
-          <div className="w-170 h-full mt-50">
-            {navbar === "role" ? (
-              <>
-                <h2 className="text-[22px] font-medium">Créer un rôle</h2>
-                <form className="flex gap-4">
-                  <div className="w-full">
-                    <label>Nom du rôle</label>
-                    <Input
-                      type="text"
-                      value={roleName}
-                      onChange={(e) => setRoleName(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="w-max">
-                    <label>Niveau de priorité</label>
-                    <Input
-                      type="text"
-                      value={priority}
-                      onChange={(e) => handleSetPriotiry(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="w-60">
-                    <button
-                      type="button"
-                      onClick={handleCreateRole}
-                      className="bg-purple-700 text-[white] w-full h-11 rounded-lg mt-6 text-[20px] font-bold cursor-pointer"
-                    >
-                      Ajouter
-                    </button>
-                  </div>
-                </form>
-                <ul className="mt-8 h-[60%] overflow-y-auto">
-                  <li>
-                    <RoleSorter
-                      serverId={serverId}
-                      title="Priorités des rôles"
-                      className="p-2 pl-4 text-[22px] rounded-lg font-medium hover:bg-(--container-popup) cursor-pointer"
-                      roles={rolePriority}
-                    />
-                  </li>
-                </ul>
-              </>
-            ) : (
-              navbar === "blacklist" && (
-                <>
-                  <table className="w-full text-center border-collapse bg-gray-900 rounded-lg overflow-hidden shadow-lg">
-                    <thead className="bg-gray-800 text-gray-300 uppercase text-sm">
-                      <tr>
-                        <th className="py-3 px-4">Pseudo</th>
-                        <th className="py-3 px-4">Durée</th>
-                        <th className="py-3 px-4">Actions</th>
-                      </tr>
-                    </thead>
-
-                    <tbody className="text-gray-200">
-                      {(banList ?? []).map((prev, index) => {
-                        return (
-                          <tr
-                            key={index}
-                            className="border-b border-gray-700 hover:bg-gray-800 transition duration-200"
-                          >
-                            <th className="py-3 px-4 font-medium">
-                              {prev.name}
-                            </th>
-
-                            <td className="py-3 px-4">
-                              <span
-                                className={`px-2 py-1 rounded-full text-xs font-semibold ${
-                                  prev.expiresAt
-                                    ? "bg-yellow-500/20 text-yellow-400"
-                                    : "bg-red-500/20 text-red-400"
-                                }`}
-                              >
-                                {prev.expiresAt ? "Temporaire" : "Définitif"}
-                              </span>
-                            </td>
-
-                            <td className="py-3 px-4">
-                              <button
-                                onClick={() => handleUnban(prev.userId)}
-                                className="bg-red-600 hover:bg-red-700 text-white text-sm px-3 py-1 rounded-md transition cursor-pointer"
-                              >
-                                Unban
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </>
-              )
-            )}
-          </div>
-        </div>
-      </section>
+      </div>
     </>
   );
 }

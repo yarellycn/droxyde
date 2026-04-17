@@ -15,13 +15,16 @@ export default function CreateServer({
   const [serverName, setServerName] = useState("");
   const router = useRouter();
   const { setServerList } = useUser();
+  const { setServerCounter } = useUser();
 
-  const handleCreateServer = async () => {
+  const handleCreateServer = async (e: React.MouseEvent<HTMLButtonElement>) => {
     try {
+      e.preventDefault();
       await serverService.createServer(serverName);
       const newServer = await serverService.getLastUserServer();
       router.push(`/server/${newServer.id}`);
       setServerList(await serverService.getUserServers());
+      setServerCounter((await serverService.getUserServers()).length);
       handleClose();
     } catch (e) {
       console.error("Erreur lors de la création du serveur:", e);
@@ -94,7 +97,7 @@ export default function CreateServer({
             <button
               type="button"
               disabled={serverName.length === 0}
-              onClick={handleCreateServer}
+              onClick={(e) => handleCreateServer(e)}
               className={`${rajdhani.className} ${serverName.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} font-bold w-full uppercase [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] [box-shadow:0_0_18px_hsl(258_90%_66%/.5),0_0_36px_hsl(258_90%_66%/.25)] bg-[#895af6] text-[white] text-[1rem] leading-5 tracking-[.05em] pt-2 pb-2 pl-4 pr-4 rounded-xl`}
             >
               Créer
