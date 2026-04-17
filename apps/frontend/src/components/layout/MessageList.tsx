@@ -6,9 +6,6 @@ import Button from "../ui/Button";
 import { socketSendUser } from "@/services/socket";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { useUser } from "@/hooks/useUserSocket";
-import { set } from "zod";
-import { useServer } from "@/hooks/useServerSocket";
 
 export default function MessageList({
   currentMessage,
@@ -32,8 +29,6 @@ export default function MessageList({
   const [editedMessage, setEditedMessage] = useState("");
   const [localId, setLocalId] = useState("");
   const t = useTranslations("messageList");
-  const { setPrivateMessage } = useUser();
-  const { setMessage } = useServer();
 
   useEffect(() => {
     setEditedMessage(currentMessage);
@@ -92,32 +87,19 @@ export default function MessageList({
           { withCredentials: true },
         );
 
-        // setPrivateMessage((prev) =>
-        //   prev.map((msg) =>
-        //     msg.id === messageId ? updatedPrivateMessage.data : msg,
-        //   ),
-        // );
         socketSendUser(
           roomId,
           "user_private_message_update",
           updatedPrivateMessage.data,
         );
-        socketSendUser(
-          senderId,
-          "user_private_message_update",
-          updatedPrivateMessage.data,
-        );
+
       } else {
         const updatedChannelMessage = await api.patch(
           `/messages/${messageId}`,
           { message: editedMessage },
           { withCredentials: true },
         );
-        // setMessage((prev) =>
-        //   prev.map((msg) =>
-        //     msg.id === messageId ? updatedChannelMessage.data : msg,
-        //   ),
-        // );
+
         socketSendUser(
           roomId,
           "channel_message_update",
@@ -188,7 +170,7 @@ export default function MessageList({
             />
           ) : (
             <p className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal">
-              {editedMessage}
+              {currentMessage}
             </p>
           )}
 

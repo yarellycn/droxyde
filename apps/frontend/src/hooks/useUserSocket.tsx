@@ -89,13 +89,29 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "user_private_message_update": {
-            console.log("RECEIVED UPDATE SOCKET", el.data);
-            setPrivateMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)));
+            console.log("RECEIVED UPDATE", el.data);
+            // setPrivateMessage((prev) => prev.map((msg) => (msg.id === el.data.id ? el.data : msg)));
+            setPrivateMessage((prev) => {
+              const exists = prev.some((msg) => msg.id === el.data.id);
+
+              console.log("EXISTS?", exists);
+
+              if (exists) {
+                return prev.map((msg) =>
+                  msg.id === el.data.id ? el.data : msg,
+                );
+              } else {
+                // message not found → add it
+                return [...prev, el.data];
+              }
+            });
             break;
           }
 
           case "user_private_message_delete": {
-            setPrivateMessage((prev) => prev.filter((msg) => msg.id !== el.data.id));
+            setPrivateMessage((prev) =>
+              prev.filter((msg) => msg.id !== el.data.id),
+            );
             break;
           }
 

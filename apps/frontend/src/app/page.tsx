@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import UserPanel from "@/components/layout/UserPanel";
 import ActionServer from "@/components/layout/ActionServer";
 import {
+  getSocket,
   socketSendUser,
   socketTypingStart,
   socketTypingStop,
@@ -16,7 +17,6 @@ import MessageList from "@/components/layout/MessageList";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
-import { useEventSocket } from "@/hooks/useEventSocket";
 import { Friend, Server, PrivateMessage } from "@repo/types";
 import Image from "next/image";
 import UserInfo from "@/components/layout/UserInfo";
@@ -40,6 +40,37 @@ export default function Home() {
   const searchParams = useSearchParams();
   const url = `${pathname}?${searchParams.toString()}`;
   const t = useTranslations("Home");
+  const [localId, setLocalId] = useState("");
+  const dmRoomId = getDmRoomId(localId, receiverId);
+
+  function getDmRoomId(userA: string, userB: string) {
+    return [userA, userB].sort().join("_");
+  }
+
+  useEffect(() => {
+    const fetcher = async () => {
+      // Récupération des informations de l'utilisateur
+      const res = await api.get("/me", { withCredentials: true });
+      setLocalId(res.data.id);
+    };
+
+    fetcher();
+  }, []);
+
+  useEffect(() => {
+    if (!localId || !receiverId) return;
+
+    const socket = getSocket();
+    const dmRoomId = getDmRoomId(localId, receiverId);
+
+    console.log("JOIN DM ROOM:", dmRoomId);
+
+    socket.emit("joinRoom", dmRoomId);
+
+    return () => {
+      socket.emit("leaveRoom", dmRoomId);
+    };
+  }, [localId, receiverId]);
 
   // Toaster/Alerte de notification d'erreur ou de succès pour les envois de demandes d'amis
   const handleFriendRequest = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -64,7 +95,6 @@ export default function Home() {
 
   // Accepte ou refuse une demande d'ami et notifie le sender du résultat avec le socket,
   // puis affiche une notification toast de succès ou d'erreur selon le résultat
-
   const handleFriendAccept = async (
     e: React.MouseEvent<HTMLButtonElement>,
     senderId: string,
@@ -111,15 +141,17 @@ export default function Home() {
   ) => {
     e.preventDefault();
     if (!userData) return;
-    const userPrivateMessage = await api.post(
-      "/messages/private",
-      { receiverId: receiverId, message: userMessage, name: userData?.name },
-      { withCredentials: true },
-    );
+    if (userMessage === "") return;
 
     try {
+      const userPrivateMessage = await api.post(
+        "/messages/private",
+        { receiverId: receiverId, message: userMessage, name: userData?.name },
+        { withCredentials: true },
+      );
       // Ajout du message dynamique au sender
       setPrivateMessage((prev) => [...prev, userPrivateMessage.data]);
+      console.log("DATA: ", userPrivateMessage.data);
 
       // Envoi du message au receiver avec le socket
       socketSendUser(
@@ -406,14 +438,15 @@ export default function Home() {
                             new Date(b.createdAt).getTime(),
                         )
                         .map((frd: PrivateMessage, index: number) => (
-                          <li key={index}>
+                          // <li key={index}>
+                          <li key={frd.id}>
                             <MessageList
                               currentMessage={frd.message}
                               date={frd.createdAt}
                               name={frd.name}
                               messageId={frd.id}
                               senderId={frd.senderId}
-                              roomId={frd.receiverId}
+                              roomId={dmRoomId}
                               isDM={true}
                             />
                           </li>

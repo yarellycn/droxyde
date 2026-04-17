@@ -121,6 +121,8 @@ export default function ServerPage() {
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!roomChannel) return;
+    if (inputMessage === "") return;
+    
     try {
       const responseMessage = await api.post(
         `/channels/${roomChannel}/messages`,
@@ -452,12 +454,13 @@ export default function ServerPage() {
 
           <div className="flex-1 overflow-y-auto p-4">
             <ul className="flex flex-col gap-2">
-              {(message ?? []).sort(
-                    (a: Message, b: Message) =>
-                      new Date(a.createdAt).getTime() -
-                      new Date(b.createdAt).getTime(),
-                  )
-                  .map((msg: Message, index: number) => (
+              {(message ?? [])
+                .sort(
+                  (a: Message, b: Message) =>
+                    new Date(a.createdAt).getTime() -
+                    new Date(b.createdAt).getTime(),
+                )
+                .map((msg: Message, index: number) => (
                   <li key={index}>
                     <MessageList
                       currentMessage={msg.message}
@@ -469,8 +472,7 @@ export default function ServerPage() {
                       isDM={false}
                     />
                   </li>
-                ))
-              }
+                ))}
             </ul>
           </div>
           <form
