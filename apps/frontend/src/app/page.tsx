@@ -15,9 +15,7 @@ import { socketSendUser } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
-import { useEventSocket } from "@/hooks/useEventSocket";
 import { Friend } from "@repo/types";
-import ServerList from "@/features/server/ServerList";
 import { rajdhani, inter } from "./font";
 import { getInitials } from "@/services/initial.service";
 import { friendService } from "@/services/friend.service";
@@ -29,12 +27,13 @@ export default function Home() {
   const [identifier, setIdentifier] = useState("");
   const [receiverId, setReceiverId] = useState("");
   const [userMessage, setUserMessage] = useState("");
+  const { serverCounter } = useUser();
   const { userData } = useUser();
   const { countNotify, setCountNotify } = useUser();
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
-  const { history, setHistory } = useUser();
+  const { setHistory } = useUser();
   const { addToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
@@ -109,18 +108,8 @@ export default function Home() {
     fetcherServer();
   }, [router, setCountNotify, setFriend, url]);
 
-  // Pour gérer le beforeunload sur receiverId pour les messages privés
-  // useEventSocket(
-  //   receiverId || null,
-  //   () => {}, // callback vide, on ne traite pas les messages ici
-  //   userData,
-  // );
-
   return (
     <div className="flex">
-      {/* Liste des Serveurs */}
-      <ServerList />
-
       {/* Amis */}
       <div className="flex flex-col justify-between border border-[#353a5080] bg-[#1d2434] h-screen w-[18rem] border-[1px solid #353a5080]">
         <div className="border-b border-[#353a5088] mb-4 pt-4 pb-2 pl-4 pr-4">
@@ -417,7 +406,7 @@ export default function Home() {
                 <h1
                   className={`${rajdhani.className} font-bold text-[2.25rem] leading-10 uppercase m-0 p-0 text-[#0ddff2]`}
                 >
-                  1
+                  {serverCounter}
                 </h1>
                 <p
                   className={`${inter.className} tracking-[.05em] uppercase text-[#8a94a8] text-[.75rem] leading-4 m-0 p-0`}

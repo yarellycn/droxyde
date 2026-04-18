@@ -190,6 +190,15 @@ export interface TypingMessageUsers {
   };
 }
 
+export interface UserFromServer {
+  users: UserFromServerData[];
+}
+
+export interface UserFromServerData {
+  id: string;
+  name: string;
+}
+
 export interface TypingUser {
   userId: string;
   name: string;
@@ -228,6 +237,8 @@ export interface UserContextType {
   setUserData: Setter<User | undefined>;
   serverList: Server[];
   setServerList: Setter<Server[]>;
+  serverCounter: number;
+  setServerCounter: Setter<number>;
   typingUsers: TypingUser[];
   setTypingUsers: Setter<TypingUser[]>;
   socket: any;

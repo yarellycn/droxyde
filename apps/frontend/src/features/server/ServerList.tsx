@@ -7,6 +7,7 @@ import { useState } from "react";
 import CreateServer from "./CreateServer";
 import { useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
+import { friendApi } from "@/api/friend.api";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
@@ -20,8 +21,14 @@ export default function ServerList() {
         <CreateServer handleClose={() => setOpenCreateServer(false)} />
       )}
       <div className="flex flex-col relative items-center justify-between bg-[#151823] h-screen w-17 pt-4 pb-4">
-        <div className="relative">
+        <div className="relative overflow-y-auto no-scrollbar">
           <div
+            onClick={async () => {
+              setSelect(
+                (await friendApi.getFriend()).length === 0 ? "home" : "friend",
+              );
+              router.push("/");
+            }}
             className={`${select === "home" ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)]" : ""} relative flex items-center justify-center w-10 h-10 bg-[#895af633] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] border border-[#895af673] rounded-xl cursor-pointer mb-4`}
           >
             <Gamepad2 size={20} color="#895af6" />
@@ -29,7 +36,10 @@ export default function ServerList() {
           <div className="border border-[#353a50] w-[80%] ml-[10%] mb-4"></div>
           <div
             className={`relative ${select === "friend" ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)]" : ""} flex items-center justify-center w-10 h-10 bg-[#895af633] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl cursor-pointer mb-4`}
-            onClick={() => setSelect("friend")}
+            onClick={() => {
+              setSelect("friend");
+              router.push("/");
+            }}
           >
             <House size={20} color="#895af6" />
           </div>

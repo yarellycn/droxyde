@@ -43,6 +43,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [waitingFriend, setWaitingFriend] = useState<Friend[]>([]);
   const [pendingFriend, setPendingFriend] = useState<Friend[]>([]);
   const [history, setHistory] = useState<PrivateMessage[]>([]);
+  const [serverCounter, setServerCounter] = useState(0);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const router = useRouter();
   const [countNotify, setCountNotify] = useState<CouterNotify[]>([
@@ -57,6 +58,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
       setPendingFriend(await friendService.getPendingFriendRequest());
       setFriend(await friendService.getFriend());
       setServerList(await serverService.getUserServers());
+      setServerCounter((await serverService.getUserServers()).length);
       setCountNotify([
         {
           waiting: await friendService
@@ -172,6 +174,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         setFriend,
         serverList,
         setServerList,
+        serverCounter,
+        setServerCounter,
         typingUsers,
         setTypingUsers,
       }}
