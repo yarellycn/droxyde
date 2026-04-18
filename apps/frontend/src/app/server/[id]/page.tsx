@@ -1,599 +1,254 @@
 "use client";
 
-import { Resizable } from "re-resizable";
-import {
-  Bell,
-  CalendarClock,
-  Hash,
-  Megaphone,
-  Pin,
-  Plus,
-  UserRoundPlus,
-  Users,
-} from "lucide-react";
-import { useEffect, useState } from "react";
-import { api } from "../../../../api/axios";
-import ConfigChannel from "@/components/layout/ConfigChannel";
+import { Hash, MessageCircleMore, Plus, Settings, Users } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
-import MessageList from "@/components/layout/MessageList";
-import ServerMenu from "@/components/layout/ServerMenu";
 import ServerProfile from "@/features/profile/ServerProfile";
-import UserPanel from "@/components/layout/UserPanel";
-import {
-  socketJoin,
-  socketSendUser,
-  socketTypingStart,
-  socketTypingStop,
-} from "@/lib/socket";
+import { socketJoin } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { usePathname } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
 import { useTranslations } from "next-intl";
-import { Channel, Message, Server } from "@repo/types";
+import { Channel, Server, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
-import Image from "next/image";
-import UserContextMenu from "@/components/layout/UserContextMenu";
-import * as ContextMenu from "@radix-ui/react-context-menu";
+import { inter, rajdhani } from "@/app/font";
+import { channelService } from "@/services/channel.service";
+import { serverService } from "@/services/server.service";
+import { getInitials } from "@/services/initial.service";
 
 export default function ServerPage() {
-  const [setActionServer] = useState("");
-  const [showChannelConfig, setShowChannelConfig] = useState(false);
-  const [currentServer, setCurrentServer] = useState<Server | null>(null);
-  const [invite, setInvite] = useState("");
-  const [inputMessage, setInputMessage] = useState("");
-  const [showServerProfile, setShowServerProfile] = useState(false);
-  const { userList, setUserList } = useServer();
-  const { message, setMessage } = useServer();
-  const { serverList } = useUser();
-  const { channelList, setChannelList } = useServer();
+  const [showServerProfil, setShowServerProfil] = useState(false);
+  const [userMessage, setUserMessage] = useState("");
+  const [channelList, setChannelList] = useState<Channel[]>([]);
+  const [creatingChannel, setCreatingChannel] = useState(false);
+  const [channelName, setChannelName] = useState("");
+  const [selectChannel, setSelectChannel] = useState<{
+    id: string;
+    name: string;
+  }>({ id: "", name: "" });
+  const [serverInfo, setServerInfo] = useState<Server | null>(null);
+  const [userList, setUserList] = useState<UserFromServerData[]>([]);
   const { roomChannel, setRoomChannel } = useServer();
   const { roomServer, setRoomServer } = useServer();
   const { userData, setUserData } = useUser();
-  const { typingUsers, setTypingUsers } = useServer();
   const { addToast } = useToast();
   const params = useParams();
   const router = useRouter();
   const pathname = usePathname();
-  const id = Array.isArray(params.id) ? params.id[0] : params.id;
   const t = useTranslations("toastMessages");
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleShowInvite = (state: string) => setInvite(state);
-
-  const handleChannelConfig = () => {
-    setShowChannelConfig(!showChannelConfig);
+  const handleChannelSelect = (channelId: string, channelName: string) => {
+    setSelectChannel({ id: channelId, name: channelName });
   };
 
-  const handleOpenServer = (serverId: string) => {
-    router.push(`/server/${serverId}`);
-    setRoomServer(serverId);
-    setRoomChannel("");
-    setTypingUsers([]);
-  };
-
-  const handleHome = () => {
-    router.push(`/`);
-    setRoomChannel("");
-    setRoomServer("");
-    setTypingUsers([]);
-  };
-
-  // Création d'un channel
-  const handleCreateChannel = (newChannelRoom: Channel) => {
-    socketSendUser(roomServer, "server_channel_create", newChannelRoom);
-  };
-
-  // Suppression d'un channel
-  const handleDeleteChannel = async (idChannel: string) => {
-    try {
-      await api.delete(`/channels/${idChannel}`, {
-        withCredentials: true,
-      });
-      socketSendUser(roomServer, "server_channel_delete", { id: idChannel });
-    } catch (e) {
-      addToast(TOAST_MESSAGES.CHANNEL_DELETE_ERROR, "error");
-      console.error(e);
-    }
-  };
-
-  // Rejoindre un channel
-  const handleJoinChannel = async (channelId: string) => {
-    if (roomChannel == channelId) {
-      console.log("Vous êtes déjà dans le channel");
-      return;
-    }
-    try {
-      setRoomChannel(channelId);
-      const responseMessage = await api.get(`/channels/${channelId}/messages`, {
-        withCredentials: true,
-      });
-      setMessage(responseMessage.data);
-      socketSendUser(channelId, "channel_load_typing_message");
-    } catch (e) {
-      addToast(TOAST_MESSAGES.CHANNEL_JOIN_ERROR, "error");
-      console.error(e);
-    }
-  };
-
-  // Envoyer un message dans un channel
-  const handleSendMessage = async (e: React.FormEvent) => {
+  const handleCreateChannel = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!roomChannel) return;
-    try {
-      const responseMessage = await api.post(
-        `/channels/${roomChannel}/messages`,
-        { message: inputMessage },
-        {
-          withCredentials: true,
-        },
-      );
-
-      socketSendUser(roomChannel, "channel_message", responseMessage);
-      setInputMessage("");
-    } catch (e) {
-      addToast(TOAST_MESSAGES.MESSAGE_SEND_ERROR, "error");
-      console.error(e);
-    }
-  };
-
-  // Permet de copier le lien d'invitation du serveur
-  const handleCopieInviteLink = async () => {
-    const link = await api.get(`/invite/${id}`, { withCredentials: true });
-    try {
-      await navigator.clipboard.writeText(link.data);
-      addToast(TOAST_MESSAGES.INVITE_COPY_SUCCESS, "success");
-    } catch (e) {
-      addToast(TOAST_MESSAGES.INVITE_COPY_ERROR, "error");
-      console.error(e);
-    }
-  };
-
-  // Permet d'expulser un utilisateur du serveur
-  const handleKickUser = (targetUserId: string) => {
-    socketSendUser(targetUserId, "user_kick", {
-      id: id,
-      url: pathname,
-      state: "kick",
-    });
-  };
-
-  // Permet de bannir un utilisateur du serveur
-  const handleBan = async (
-    userId: string,
-    serverId: string,
-    expireAt?: Date,
-  ) => {
-    const checkBan = await api.post(
-      `/ban/${serverId}/${userId}`,
-      { expireAt: expireAt },
-      { withCredentials: true },
-    );
-    if (checkBan.data.exists) {
-      socketSendUser(userId, "user_kick", {
-        id: serverId,
-        url: pathname,
-        state: "ban",
-      });
-    } else {
-      addToast(TOAST_MESSAGES.USER_BAN_ERROR, "error");
-    }
-  };
-
-  // Permet de d'ajouter ou de supprimer un rôle d'un utilisateur
-  const handleToggleRole = async (
-    toggleRole: boolean,
-    roleId: string,
-    userId: string,
-  ) => {
-    if (toggleRole) {
-      await api.post(
-        `/users/role/assign/${roleId}/${userId}`,
-        {},
-        { withCredentials: true },
-      );
-    } else {
-      await api.post(
-        `/users/role/unassign/${roleId}/${userId}`,
-        {},
-        { withCredentials: true },
-      );
-    }
-
-    socketSendUser(roomServer, "role_priority_update");
+    await channelService.createChannel(roomServer, channelName, true);
+    setChannelList(await channelService.getChannelToServer(roomServer));
+    setChannelName("");
   };
 
   useEffect(() => {
-    // Rejoint la room du serveur
-    // pour l'ajout et la suppresion de channel en socket
-    setRoomServer(String(id));
-    socketJoin(String(id));
+    const room = Array.isArray(params.id) ? params.id[0] : params.id;
+
+    if (!room) return;
+
+    setRoomServer(room);
+    socketJoin(room);
 
     const fetcher = async () => {
       try {
-        await api.get(`/servers/${id}/access`, {
-          withCredentials: true,
-        });
+        const server = await serverService.getServer(room);
+        const channels = await channelService.getChannelToServer(room);
+        const users = await serverService.getUsersFromServer(room);
 
-        // Récupération de la liste des channels
-        const resChannel = await api.get(`/servers/${id}/channels`, {
-          withCredentials: true,
-        });
-        setChannelList(resChannel.data);
+        setServerInfo(server);
+        setChannelList(channels);
+        setUserList(users);
 
-        // Permet de stocker le serveur actuel de l'utilisateur
-        const foundServer = await api.get(`/server/${id}`, {
-          withCredentials: true,
-        });
-        setCurrentServer(foundServer.data);
+        if (channels.length > 0) {
+          const first = channels[0];
+          setSelectChannel({ id: first.id, name: first.name });
+        }
 
-        // Permet de récupérer la liste des utilisateur d'un serveur avec leur rôle
-        const users = await api.get(`/servers/roles/${id}`, {
-          withCredentials: true,
-        });
-        setUserList(users.data);
-
-        // Permet de stocker le nom de l'utilisateur
-        const nameUser = await api.get("/me", { withCredentials: true });
-        setUserData(nameUser.data);
+        if (creatingChannel) {
+          inputRef.current?.focus();
+        }
       } catch (e) {
         addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
         console.error(e);
       }
     };
+
     fetcher();
-  }, [
-    addToast,
-    id,
-    setChannelList,
-    setRoomServer,
-    setUserData,
-    setUserList,
-    userData?.id,
-  ]);
-
-  const handleDeleteServer = async () => {
-    try {
-      await api.delete(`/servers/${id}`, {
-        withCredentials: true,
-      });
-
-      addToast(TOAST_MESSAGES.SERVER_DELETE_SUCCESS, "success");
-      router.push("/");
-    } catch (e) {
-      addToast(TOAST_MESSAGES.SERVER_DELETE_ERROR, "error");
-      console.error(e);
-    }
-  };
-
-  const handleTypingMessage = async (typingMessage: string) => {
-    if (typingMessage.trim().length >= 1 && inputMessage.trim().length === 0) {
-      socketTypingStart(roomChannel, userData?.id, userData?.name);
-      socketSendUser(roomChannel, "channel_load_typing_message", {
-        name: userData?.name,
-        userId: userData?.id,
-      });
-    } else if (
-      typingMessage.trim().length === 0 &&
-      inputMessage.trim().length >= 1
-    ) {
-      socketTypingStop(roomChannel, userData?.id);
-      socketSendUser(roomChannel, "channel_load_typing_message", {
-        name: userData?.name,
-        userId: userData?.id,
-      });
-    }
-    setInputMessage(typingMessage);
-  };
+  }, [addToast, creatingChannel, params.id, setRoomServer, setUserData]);
 
   return (
-    <div className="flex flex-col w-full h-screen bg-[#341f43]">
-      <div className="h-10 flex justify-center items-center text-white text-2xl">
-        <ServerMenu
-          serverName={currentServer?.name}
-          onOpenProfile={() => setShowServerProfile(true)}
-          inviteLink={handleCopieInviteLink}
-          onDeleteServer={handleDeleteServer}
+    <>
+      {showServerProfil && (
+        <ServerProfile
+          serverId={roomServer}
+          close={() => setShowServerProfil(false)}
         />
-      </div>
-      <div className="flex w-full flex-1">
-        <div className="relative flex h-full">
-          <ul className="w-17 h-full bg-[#341f43] text-white flex flex-col items-center overflow-y-auto">
-            <li className="border-b-2 border-[rgba(121,121,121,0.2)]">
-              <button onClick={handleHome}>
-                <Image
-                  src="/logo.png"
-                  width={48}
-                  height={48}
-                  className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
-                  alt="Logo"
-                />
-              </button>
-            </li>
-            {(serverList ?? []).map((item: Server, index: number) => (
-              <li key={item.id} className={index === 0 ? "mt-3" : ""}>
-                <button onClick={() => handleOpenServer(item.id)}>
-                  <Image
-                    src="/logo.png"
-                    width={48}
-                    height={48}
-                    className="aspect-square w-12 h-12 rounded-2xl cursor-pointer mb-1"
-                    alt="Logo"
+      )}
+      <div className="flex">
+        {/* sidebar */}
+        <div className="flex flex-col w-56 h-screen justify-between border border-[#353a5080] bg-[#1d2434] border-[1px solid #353a5080]">
+          <div className="flex items-center justify-between bg-[linear-gradient(to_right,hsl(258_90%_66%/.1),transparent)] border-b border-[#353a5088] py-3 px-4">
+            <div className="flex flex-col">
+              <h1
+                className={`${rajdhani.className} text-[#f2f5f8] uppercase tracking-[.05em] font-bold text-[.875rem] leading-5 pr-2 m-0`}
+              >
+                {serverInfo?.name}
+              </h1>
+              <span
+                className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4 m-0`}
+              >
+                {userList.length} membres
+              </span>
+            </div>
+            <button
+              onClick={() => setShowServerProfil(true)}
+              className="flex items-center justify-center text-[#8a94a8] hover:text-[#f2f5f8] rounded-[.6rem] bg-[#262b40] hover:bg-[#303650] w-7 h-7 cursor-pointer"
+            >
+              <Settings size={14} />
+            </button>
+          </div>
+
+          <ul className="flex flex-col flex-1 gap-0.5 p-2 overflow-y-auto no-scrollbar">
+            {channelList.map((prev: Channel, index) => (
+              <li key={index} className="relative">
+                <button
+                  onClick={() => handleChannelSelect(prev.id, prev.name)}
+                  className={`flex items-center w-full gap-2 text-[#8a94a8] hover:text-[#f2f5f8] hover:bg-[#303650] py-2 px-3 rounded-lg cursor-pointer ${selectChannel.id === prev.id ? "text-[#f2f5f8] bg-[#895af626] before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)]" : ""}`}
+                >
+                  <Hash
+                    size={14}
+                    color={selectChannel.id === prev.id ? "#895af6" : "#8a94a8"}
                   />
+                  <span
+                    className={`${inter.className} text-[.875rem] leading-5 font-medium`}
+                  >
+                    {prev.name}
+                  </span>
                 </button>
               </li>
             ))}
-            <li>
-              <div
-                onClick={() => setActionServer("create")}
-                className="bg-linear-to-br from-[#5865F2] to-[#7289DA] aspect-square w-12 h-12 rounded-2xl flex justify-center items-center cursor-pointer mb-2.5"
-              >
-                <Plus size="26" />
-              </div>
+            <li className="text-[#8a94a880] hover:text-[#8a94a8] text-[.75rem] my-1.5 mx-3 rounded-lg">
+              {!creatingChannel ? (
+                <button
+                  onClick={() => setCreatingChannel(true)}
+                  className="flex items-center gap-2 w-full cursor-pointer"
+                >
+                  <Plus size={12} /> Ajouter un salon
+                </button>
+              ) : (
+                <form onSubmit={(e) => handleCreateChannel(e)}>
+                  <input
+                    ref={inputRef}
+                    type="text"
+                    value={channelName}
+                    onBlur={() => setCreatingChannel(false)}
+                    onChange={(e) => setChannelName(e.target.value)}
+                    placeholder="nom-du-salon"
+                    className={`${inter.className} text-[.75rem] text-[#f2f5f8] bg-[#262b40] w-full py-1 px-2 rounded-lg border border-[#0ddff266] focus:outline-none focus:ring-0 focus:border-[#0ddff266]`}
+                  />
+                </form>
+              )}
             </li>
           </ul>
+        </div>
 
-          <ContextMenu.Root>
-            <ContextMenu.Trigger>
-              <Resizable
-                defaultSize={{ width: 384 }}
-                enable={{ right: true }}
-                minWidth={290}
-                maxWidth={384}
-                className="h-full"
-                style={{ zIndex: 10 }}
+        {/* Contenu */}
+        <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#151823] pb-4">
+          <div className="flex items-center justify-between border-b border-[#353a50] pl-4 pr-4 w-full h-12 bg-[#1f2333]">
+            <div className="flex items-center gap-2">
+              <div
+                className={`${rajdhani.className} flex items-center justify-center`}
               >
-                <div className="flex flex-col h-full bg-[#341f43] border-l border-t border-[rgba(121,121,121,0.2)] rounded-tl-xl p-2.5">
-                  <div className="border-b border-[rgba(121,121,121,0.2)] h-14 flex items-center justify-between text-white pb-2.5">
-                    <button className="hover:bg-[#3e2550] pl-2.5 pr-2.5 w-max h-full text-xl text-white rounded-xl cursor-pointer">
-                      {currentServer?.name}
-                    </button>
-                    <UserRoundPlus
-                      size="30"
-                      className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
-                    />
-                  </div>
+                <Hash size={16} color="#8a94a8" />
+              </div>
+              <div
+                className={`${inter.className} text-[#f2f5f8] font-semibold text-[.875rem] leading-5 border-r border-[#353a50] pr-3`}
+              >
+                {selectChannel.name}
+              </div>
+              <p
+                className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4`}
+              >
+                Salon de discussion
+              </p>
+            </div>
+            <div className="flex gap-1.5 text-[#8a94a8] text-[.75rem] leading-4">
+              <Users size={14} />
+              <span>{userList.length}</span>
+            </div>
+          </div>
+          <div className="flex-col flex-1 w-full h-full">
+            <div className="flex flex-col w-full h-full items-center justify-center">
+              <div className="flex items-center justify-center bg-[#262b40] border border-[#353a50] rounded-2xl w-16 h-16">
+                <MessageCircleMore size={28} color="#8a94a8" />
+              </div>
+              <p
+                className={`${inter.className} text-[#8a94a8] text-[.875rem] leading-5 mt-3`}
+              >
+                Aucun message. Commencez la conversation !
+              </p>
+            </div>
+          </div>
+          <input
+            type="text"
+            value={userMessage}
+            onChange={(e) => setUserMessage(e.target.value)}
+            placeholder={`Message dans #${selectChannel.name}`}
+            className={`${inter.className} ${userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"} bg-[#262b40] w-[calc(100%-2rem)] pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+          />
+        </div>
 
-                  <div className="border-[rgba(121,121,121,0.2)] h-15 pb-2.5">
-                    <button className="bg-[#3e2550] w-full h-full mt-3 mb-3 text-[22px] text-[rgb(224,224,224)] rounded-[10px] cursor-pointer flex items-center gap-4 pl-4">
-                      <CalendarClock size="20" /> {t("Event1")}
-                    </button>
-                  </div>
+        {/* Liste des utilisateurs */}
+        <div className="flex flex-col content-center w-52 bg-[#1f2333] overflow-y-auto border border-[#353a50]">
+          <h1
+            className={`${inter.className} flex gap-1 text-[#8a94a8] py-3 px-4 border-b border-[#353a5080] tracking-widest uppercase font-bold text-[.75rem] leading-4 m-0`}
+          >
+            Membres
+            <span className="text-[#f2f5f8]">({userList.length})</span>
+          </h1>
+          <div className="flex-1 p-2">
+            {userList.map((user: UserFromServerData) => (
+              <div
+                key={user.id}
+                className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl"
+              >
+                <div
+                  className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+                >
+                  {getInitials(user.name)}
+                  <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+                </div>
 
-                  <div className="pt-2.5 flex-1 overflow-y-auto">
-                    <ul className="flex flex-col gap-2 text-[rgba(224,224,224,0.73)] text-[20px]">
-                      {(channelList ?? []).map((channel, index) => (
-                        <ContextMenu.Root key={index}>
-                          <ContextMenu.Trigger className="flex w-full">
-                            <li
-                              onClick={() => handleJoinChannel(channel.id)}
-                              className="flex justify-between hover:bg-[#3e2550] pl-2 pr-2 rounded-lg cursor-pointer w-full"
-                              onMouseEnter={() => handleShowInvite(channel.id)}
-                              onMouseLeave={() => handleShowInvite("")}
-                            >
-                              <button className="flex items-center gap-2 cursor-pointer">
-                                {channel.type ? (
-                                  <Hash size="20" />
-                                ) : (
-                                  <Megaphone size="20" />
-                                )}{" "}
-                                {channel.name}
-                              </button>
+                <div>
+                  <p
+                    className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                  >
+                    {user.name}
+                  </p>
 
-                              {invite === channel.id && (
-                                <UserRoundPlus
-                                  size="28"
-                                  className="hover:bg-[#3e2550] p-1.5 cursor-pointer rounded-lg"
-                                />
-                              )}
-                            </li>
-                          </ContextMenu.Trigger>
-
-                          <ContextMenu.Portal>
-                            <ContextMenu.Content className="bg-gray-800 text-white rounded shadow-lg min-w-45 z-9999">
-                              <ContextMenu.Item
-                                onSelect={() => handleDeleteChannel(channel.id)}
-                                className="px-4 py-2 hover:bg-[#3e2550] cursor-pointer"
-                              >
-                                {t("Label5")}
-                              </ContextMenu.Item>
-                              <ContextMenu.Item
-                                onSelect={() => alert("Option 3 cliquée")}
-                                className="px-4 py-2 hover:bg-[#3e2550] cursor-pointer"
-                              >
-                                {t("Label6")}
-                              </ContextMenu.Item>
-                            </ContextMenu.Content>
-                          </ContextMenu.Portal>
-                        </ContextMenu.Root>
-                      ))}
-                    </ul>
+                  <div className="relative h-4 overflow-hidden">
+                    <p
+                      className={`${inter.className} h-4 leading-4 text-[#26d971] text-[10px] m-0 whitespace-nowrap`}
+                    >
+                      En ligne
+                    </p>
                   </div>
                 </div>
-              </Resizable>
-            </ContextMenu.Trigger>
-
-            <ContextMenu.Portal>
-              <ContextMenu.Content className="bg-gray-800 text-white rounded shadow-lg min-w-50 z-9999">
-                <ContextMenu.Item onSelect={() => alert("Option 1")}>
-                  {t("Label1")}
-                </ContextMenu.Item>
-                <ContextMenu.Item onSelect={handleChannelConfig}>
-                  {t("Label2")}
-                </ContextMenu.Item>
-                <ContextMenu.Item onSelect={() => alert("Option 3")}>
-                  {t("Label3")}
-                </ContextMenu.Item>
-              </ContextMenu.Content>
-            </ContextMenu.Portal>
-          </ContextMenu.Root>
-
-          <div className="absolute bottom-0 left-0 w-full pl-2 pr-2 mb-2 z-999">
-            <UserPanel />
+              </div>
+            ))}
           </div>
         </div>
-
-        <div className="flex flex-1 flex-col h-[94vh] bg-[#3e2550] border-t border-r border-[rgba(121,121,121,0.2)] min-w-0">
-          <div className="flex justify-between items-center border-b border-[rgba(121,121,121,0.2)] h-14 px-4">
-            <div className="flex items-center text-[22px] gap-2 text-[rgb(224,224,224)]">
-              <Hash size={20} /> général
-            </div>
-            <div className="flex gap-4 min-w-0 items-center not-last text-[rgb(224,224,224)]">
-              <Bell size={20} className="cursor-pointer" />
-              <Pin size={20} className="cursor-pointer rotate-45" />
-              <Users size={20} className="cursor-pointer" />
-              <input
-                className="min-w-0 bg-[#2f1c3d] text-[rgb(224,224,224)] rounded-[10px] h-9 w-80 pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
-                placeholder={t("Recherche")}
-              />
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto p-4">
-            <ul className="flex flex-col gap-2">
-              {(message ?? [])
-                .sort(
-                  (a: Message, b: Message) =>
-                    new Date(a.createdAt).getTime() -
-                    new Date(b.createdAt).getTime(),
-                )
-                .map((msg: Message, index: number) => (
-                  <li key={index}>
-                    <MessageList
-                      currentMessage={msg.message}
-                      date={msg.createdAt}
-                      name={msg.name}
-                      senderId={msg.userId}
-                      messageId={msg.id}
-                      roomId={msg.idChannel}
-                      isDM={false}
-                    />
-                  </li>
-                ))}
-            </ul>
-          </div>
-          <form
-            onSubmit={handleSendMessage}
-            className="border-t border-[rgba(121,121,121,0.2)] p-4 bg-[#3e2550] shrink-0"
-          >
-            <div className="flex">
-              {(() => {
-                const usersToShow = typingUsers.filter(
-                  (u) => u.userId !== userData?.id,
-                );
-
-                if (usersToShow.length === 0) return null;
-
-                return (
-                  <>
-                    <ul className="flex">
-                      {usersToShow.map((user, index) => (
-                        <li key={index} className="text-sm text-gray-400 mb-1">
-                          {user.name}
-                          {index < usersToShow.length - 1 && ", "}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <p className="text-sm text-gray-400 mb-1">
-                      &nbsp;{usersToShow.length === 1 ? "est" : "sont"} en train
-                      d&apos;écrire
-                    </p>
-                  </>
-                );
-              })()}
-            </div>
-            <input
-              value={inputMessage}
-              onChange={(e) => handleTypingMessage(e.target.value)}
-              className="w-full bg-[#2f1c3d] text-[rgb(224,224,224)] h-12 rounded-md pl-4 border border-[rgba(121,121,121,0.3)] outline-none focus:border-[#5865F2]"
-              placeholder={`${t("Msg1")} # general`}
-            />
-          </form>
-        </div>
-
-        <div className="bg-[#45295b] w-86 h-full pl-2 pt-2">
-          {userList.map((server, i) => (
-            <div key={i}>
-              {(server.roles ?? []).map((role) => {
-                if (!role.users || role.users.length === 0) return null;
-
-                const roleId = role.id;
-
-                const userHighPriority = role.users.filter((user) => {
-                  let highPriority = Infinity;
-                  let roleIdAssociate = "";
-
-                  (user.roles ?? []).forEach((rl) => {
-                    const prio = Number(rl.priority);
-                    if (prio < highPriority) {
-                      highPriority = prio;
-                      roleIdAssociate = rl.id;
-                    }
-                  });
-
-                  return roleIdAssociate === roleId;
-                });
-
-                if (userHighPriority.length === 0) return null;
-
-                return (
-                  <div key={role.id}>
-                    <h1>{role.name}</h1>
-
-                    {userHighPriority.map((user) => (
-                      <UserContextMenu
-                        key={user.id}
-                        user={user}
-                        roles={server.roles ?? []}
-                        handleKickUser={handleKickUser}
-                        handleToggleRole={handleToggleRole}
-                        socketSendUser={socketSendUser}
-                        handleBan={handleBan}
-                        roomServer={roomServer}
-                      />
-                    ))}
-                  </div>
-                );
-              })}
-
-              {(server.users ?? []).map((user) => (
-                <UserContextMenu
-                  key={user.id}
-                  user={user}
-                  roles={server.roles ?? []}
-                  handleKickUser={handleKickUser}
-                  handleToggleRole={handleToggleRole}
-                  socketSendUser={socketSendUser}
-                  handleBan={handleBan}
-                  roomServer={roomServer}
-                />
-              ))}
-            </div>
-          ))}
-        </div>
-
-        {showChannelConfig && id && (
-          <ConfigChannel
-            idServer={id}
-            handleChannelConfig={handleChannelConfig}
-            handleCreateChannel={handleCreateChannel}
-          />
-        )}
-        {showChannelConfig && (
-          <div
-            className="fixed inset-0 bg-black/60 z-40"
-            onClick={handleChannelConfig}
-          ></div>
-        )}
-        {showServerProfile && (
-          <ServerProfile
-            serverId={roomServer}
-            servName={currentServer?.name || ""}
-            onClose={() => setShowServerProfile(false)}
-          />
-        )}
       </div>
-    </div>
+    </>
   );
 }
