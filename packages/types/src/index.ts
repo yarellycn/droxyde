@@ -46,11 +46,15 @@ export interface Channel {
   messages?: Message[];
 }
 
+type MessageType = "text" | "gif";
+
 export interface Message {
   id: string;
   userId: string;
   idChannel: string;
   message: string;
+  gifUrl: string;
+  type: MessageType;
   createdAt: string | Date;
   user?: User;
   name?: string;
@@ -69,6 +73,8 @@ export interface PrivateMessage {
   senderId: string;
   receiverId: string;
   message: string;
+  gifUrl: string;
+  type: MessageType;
   name: string;
   createdAt: string | Date;
 }
@@ -106,7 +112,10 @@ export interface UserKick {
 }
 
 export interface UserPrivateMessage {
-  flag: "user_private_message" | "user_private_message_update" | "user_private_message_delete";
+  flag:
+    | "user_private_message"
+    | "user_private_message_update"
+    | "user_private_message_delete";
   data: PrivateMessage;
 }
 
