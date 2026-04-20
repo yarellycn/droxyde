@@ -1,8 +1,8 @@
 import { api } from "@/lib/axios";
+import { Channel } from "@repo/types";
 import { Hash, Megaphone } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { Channel } from "@repo/types";
 
 export default function ConfigChannel({
   idServer,
