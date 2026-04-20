@@ -1,8 +1,8 @@
 import { api } from "@/lib/axios";
-import { Channel } from "@shared-types/index";
 import { Hash, Megaphone } from "lucide-react";
 import { useState } from "react";
-import {useTranslations} from "next-intl";
+import { useTranslations } from "next-intl";
+import { Channel } from "@repo/types";
 
 export default function ConfigChannel({
   idServer,
@@ -27,7 +27,6 @@ export default function ConfigChannel({
     handleChannelConfig();
     handleCreateChannel(channelData.data);
   };
-
 
   return (
     <form
@@ -69,9 +68,7 @@ export default function ConfigChannel({
           </h1>
         </div>
 
-        <p className="text-[#a3a3a3] ml-7">
-          {t("textChannelDescription")}
-        </p>
+        <p className="text-[#a3a3a3] ml-7">{t("textChannelDescription")}</p>
       </div>
 
       <div className="mt-4">
@@ -101,9 +98,7 @@ export default function ConfigChannel({
           </h1>
         </div>
 
-        <p className="text-[#a3a3a3] ml-7">
-          {t("voiceChannelDescription")}
-        </p>
+        <p className="text-[#a3a3a3] ml-7">{t("voiceChannelDescription")}</p>
       </div>
 
       <div className="mt-6 text-[rgb(224,224,224)] text-[18px]">
