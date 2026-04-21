@@ -1,5 +1,5 @@
 import { Server } from "@repo/types";
-import { api } from "./axios";
+import { api } from "@/api/axios";
 
 export const serverApi = {
   createServer: async (name: string) => {

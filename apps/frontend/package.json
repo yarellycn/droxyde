@@ -25,6 +25,7 @@
     "re-resizable": "^6.11.2",
     "react": "19.2.3",
     "react-dom": "19.2.3",
+    "react-easy-crop": "^5.5.7",
     "react-hook-form": "^7.71.2",
     "react-password-strength-bar": "^0.4.1",
     "socket.io-client": "^4.8.3",

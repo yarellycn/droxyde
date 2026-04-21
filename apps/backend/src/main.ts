@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
+import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Request, Response, NextFunction, json, urlencoded } from 'express';
@@ -11,6 +12,9 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bodyParser: false, // Requis pour fonctionner avec betterAuth
   });
+
+  // Décommenter pour activer les DTO (inutilisés actuellement)
+  // app.useGlobalPipes(new ValidationPipe());
 
   // Set global prefix to /api
   app.setGlobalPrefix('api');
