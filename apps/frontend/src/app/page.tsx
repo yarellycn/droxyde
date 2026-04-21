@@ -22,6 +22,7 @@ import { friendService } from "@/services/friend.service";
 import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
+import GifPicker from "@/components/layout/GifPicker";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -44,6 +45,7 @@ export default function Home() {
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
+  const [showGifPicker, setShowGifPicker] = useState(false);
 
   function getDmRoomId(userA: string, userB: string) {
     return [userA, userB].sort().join("_");
