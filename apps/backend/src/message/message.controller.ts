@@ -49,13 +49,18 @@ export class MessageController {
 export class MessageChannelsController {
   constructor(private readonly messageService: MessageService) {}
 
-  @Post(':id/messages')
+  @Post(':channelId/messages')
   async addMessage(
     @Body() body: AddMessageBodyDto,
     @Param() params: AddMessageParamDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.messageService.addMessage(params.id, req.user.id, body);
+    return this.messageService.addMessage(
+      params.channelId,
+      req.user.id,
+      body.message,
+      body.name,
+    );
   }
 
   @Get(':id/messages')

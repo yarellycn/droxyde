@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { UpdateChannelRequeteDto } from './dto/update-channel.dto';
-import {
-  GetChannelsResponseDto,
-  PostChannelsResponseDto,
-} from './dto/get-channels.dto';
+import { GetChannelsResponseDto } from './dto/get-channels.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { GetChannelResponseDto } from './dto/get-channel.dto';
 
@@ -13,11 +10,7 @@ export class ChannelService {
   constructor(private prisma: PrismaService) {}
 
   // Création d'un channel
-  async addChannel(
-    serverId: string,
-    name: string,
-    type: boolean,
-  ): Promise<PostChannelsResponseDto> {
+  async addChannel(serverId: string, name: string, type: boolean) {
     return await this.prisma.channel.create({
       data: {
         id: uuidv4(),

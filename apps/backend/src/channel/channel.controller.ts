@@ -11,7 +11,6 @@ import { AddChannelBodyDto, AddChannelParamDto } from './dto/add-channel.dto';
 import {
   GetChannelsParamDto,
   GetChannelsResponseDto,
-  PostChannelsResponseDto,
 } from './dto/get-channels.dto';
 import {
   UpdateChannelparamDto,
@@ -59,7 +58,7 @@ export class ChannelServerController {
   async addChannel(
     @Body() body: AddChannelBodyDto,
     @Param() params: AddChannelParamDto,
-  ): Promise<PostChannelsResponseDto> {
+  ) {
     return await this.channelService.addChannel(
       params.serverId,
       body.name,

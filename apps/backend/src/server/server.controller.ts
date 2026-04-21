@@ -57,8 +57,15 @@ export class ServersController {
     @Req() req: AuthenticatedRequest,
   ) {
     const serverData = await this.serverService.addServer(body.name);
+
     await this.channelService.addChannel(serverData.id, 'Welcome', true);
-    return await this.serverService.addUserToServer(serverData.id, req.user.id);
+
+    const server = await this.serverService.addUserToServer(
+      serverData.id,
+      req.user.id,
+    );
+
+    return server;
   }
 
   @Get()

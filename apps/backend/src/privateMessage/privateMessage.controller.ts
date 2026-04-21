@@ -22,14 +22,17 @@ import type { AuthenticatedRequest } from '@repo/types';
 export class PrivateMessageController {
   constructor(private readonly privateMessageService: PrivateMessageService) {}
 
-  @Post()
+  @Post(':receiverId')
   async addPrivateMessage(
+    @Param() params: AddPrivateMessageDTO,
     @Body() body: AddPrivateMessageDTO,
     @Req() req: AuthenticatedRequest,
   ) {
     return await this.privateMessageService.addPrivateMessage(
       req.user.id,
-      body,
+      params.receiverId,
+      body.message,
+      body.name,
     );
   }
 

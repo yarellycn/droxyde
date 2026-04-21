@@ -106,6 +106,7 @@ model Channel {
   idServer String
   name     String
   type     Boolean
+  createdAt DateTime @default(now())
 
   server Server @relation(fields: [idServer], references: [id], onDelete: Cascade)
 
@@ -140,6 +141,7 @@ model Category {
 model Message {
   id        String   @id @default(cuid())
   userId    String
+  name      String
   idChannel String
   message   String
   createdAt DateTime @default(now())
