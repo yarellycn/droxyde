@@ -4,51 +4,41 @@ import { Ellipsis } from "lucide-react";
 import { useEffect, useState } from "react";
 import Button from "../ui/Button";
 import { socketSendUser } from "@/lib/socket";
-import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
+import { messageService } from "@/services/message.service";
+import { getInitials } from "@/services/initial.service";
+import { inter, rajdhani } from "@/app/font";
+import { formattedDate } from "@/services/formattedDate.service";
 import { useServer } from "@/hooks/useServerSocket";
 
 export default function MessageList({
   currentMessage,
   name,
-  date,
+  createdAt,
   messageId,
   senderId,
   roomId,
   isDM,
 }: {
   currentMessage: string;
-  name?: string;
-  date: string | Date;
+  name: string;
   messageId: string;
+  createdAt: string | Date;
   senderId: string;
   roomId: string;
   isDM: boolean;
 }) {
-  const dateObj = new Date(date);
   const [isEditing, setIsEditing] = useState(false);
   const [editedMessage, setEditedMessage] = useState("");
-  const [localId, setLocalId] = useState("");
+  const { setHistoryPrivateMessage } = useUser();
+  const { setHistoryChannelMessage } = useServer();
+  const { userData } = useUser();
   const t = useTranslations("messageList");
-  const { setPrivateMessage } = useUser();
-  const { setMessage } = useServer();
 
   useEffect(() => {
     setEditedMessage(currentMessage);
   }, [currentMessage]);
-
-  useEffect(() => {
-    const fetcher = async () => {
-      // Récupération des informations de l'utilisateur
-      const res = await api.get("/me", { withCredentials: true });
-      setLocalId(res.data.id);
-    };
-
-    fetcher();
-  }, []);
-
-  const isMessageFromLocalUser = localId === senderId;
 
   const items: MenuProps["items"] = [
     {
@@ -85,38 +75,27 @@ export default function MessageList({
 
     try {
       if (isDM) {
-        const updatedPrivateMessage = await api.patch(
+        await api.patch(
           `/messages/private/${messageId}`,
           { message: editedMessage },
           { withCredentials: true },
         );
 
-        setPrivateMessage((prev) =>
-          prev.map((msg) =>
-            msg.id === messageId ? updatedPrivateMessage.data : msg,
-          ),
+        setHistoryPrivateMessage(
+          await messageService.getPrivateMessages(roomId),
         );
-        socketSendUser(
-          roomId,
-          "user_private_message_update",
-          updatedPrivateMessage.data,
-        );
+
+        socketSendUser(roomId, "user_private_message_update", { id: senderId });
       } else {
-        const updatedChannelMessage = await api.patch(
+        await api.patch(
           `/messages/${messageId}`,
           { message: editedMessage },
           { withCredentials: true },
         );
-        setMessage((prev) =>
-          prev.map((msg) =>
-            msg.id === messageId ? updatedChannelMessage.data : msg,
-          ),
+        setHistoryChannelMessage(
+          await messageService.getChannelMessages(roomId),
         );
-        socketSendUser(
-          roomId,
-          "channel_message_update",
-          updatedChannelMessage.data,
-        );
+        socketSendUser(roomId, "channel_message_update", { id: roomId });
       }
       setIsEditing(false);
     } catch (error) {
@@ -137,74 +116,85 @@ export default function MessageList({
   };
 
   return (
-    <div className="pl-6 pr-6 pt-2">
-      <div className="flex gap-3 hover:bg-[#482b5c] p-2 rounded-lg">
-        <Image
-          src="/logo.png"
-          width={48}
-          height={48}
-          style={{ width: "48px", height: "48px" }}
-          className="rounded-2xl aspect-square cursor-pointer mb-3"
-          alt="Logo"
-        />
-        <div className="flex flex-col flex-1 min-w-0">
-          {/** Header */}
-          <div className="text-white font-bold text-[18px] -mb-1">
-            {name}
-            <span className="text-sm text-gray-400 font-normal ml-1">
-              {`${dateObj.getHours().toString().padStart(2, "0")}:${dateObj.getMinutes().toString().padStart(2, "0")}`}
+    <div className="flex group items-center w-full min-h-14 h-auto gap-3 pl-4 pr-3 hover:bg-[#242c3f] overflow-hidden">
+      <div className="flex gap-3 p-2 rounded-lg w-full min-w-0">
+        <div
+          className={`flex ${rajdhani.className} relative items-center justify-center shrink-0 w-10 h-10 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+        >
+          {getInitials(name)}
+        </div>
+
+        <div className="flex flex-col gap-1.5 min-w-0 overflow-hidden">
+          <div className="flex items-center gap-2 min-w-0">
+            <p
+              className={`${inter.className} font-semibold truncate text-[.90rem] leading-4 m-0 text-[#f2f5f8]`}
+            >
+              {name}
+            </p>
+            <span className="text-[#8a94a8] shrink-0 text-[10px]">
+              {formattedDate(new Date(createdAt))}
             </span>
           </div>
 
           {/**Message */}
           {isEditing ? (
-            <textarea
-              // type="text"
-              value={editedMessage}
-              className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal mt-2 pt-4 pb-4 pr-2 pl-2 bg-[#341f43] rounded-xl focus:outline-none border-2 border-[rgba(121,121,121,0.3)] resize-none"
-              disabled={!isEditing}
-              onChange={(e) => setEditedMessage(e.target.value)}
-            />
+            <div className="flex items-center">
+              <textarea
+                value={editedMessage}
+                className={`${inter.className} p-1.5 text-[#f2f5f8] text-[.75rem] bg-[#262b40] w-full h-8 resize-none rounded-md border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+                disabled={!isEditing}
+                onChange={(e) => setEditedMessage(e.target.value)}
+              />
+              <div>
+                <div className="flex gap-2 mt-1 ml-6">
+                  <Button
+                    type="button"
+                    variant="text"
+                    onClick={handleSubmitEdit}
+                  >
+                    Enregistrer
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="text"
+                    onClick={handleCancelEdit}
+                  >
+                    Annuler
+                  </Button>
+                </div>
+              </div>
+            </div>
           ) : (
-            <p className="text-[rgb(224,224,224)] text-[16px] break-all whitespace-normal">
-              {editedMessage}
+            <p
+              className={`${inter.className} leading-4 overflow-hidden w-full text-[#f2f5f8] text-[.75rem] m-0 wrap-break-word max-w-full`}
+            >
+              {currentMessage}
             </p>
           )}
-
-          {/**Boutons en edition*/}
-          {isEditing && (
-            <div className="flex gap-2 mt-1 ml-6">
-              <Button type="button" variant="text" onClick={handleSubmitEdit}>
-                Enregistrer
-              </Button>
-              <Button type="button" variant="text" onClick={handleCancelEdit}>
-                Annuler
-              </Button>
-            </div>
-          )}
         </div>
-
-        {/** Dropdown */}
-        {isMessageFromLocalUser && (
-          <ConfigProvider
-            theme={{
-              token: {
-                colorBgElevated: "#2f1c3d",
-                colorText: "white",
-                colorSplit: "rgba(121,121,121,0.3)",
-                controlItemBgHover: "#3e2550",
-              },
-            }}
+      </div>
+      {/** Dropdown */}
+      <div
+        className={`opacity-0 ${senderId === userData?.id && "group-hover:opacity-100"}`}
+      >
+        <ConfigProvider
+          theme={{
+            token: {
+              colorBgElevated: "#2f1c3d",
+              colorText: "white",
+              colorSplit: "rgba(121,121,121,0.3)",
+              controlItemBgHover: "#3e2550",
+            },
+          }}
+        >
+          <Dropdown
+            menu={{ items }}
+            trigger={["click"]}
+            placement="bottomRight"
           >
-            <Dropdown
-              menu={{ items }}
-              trigger={["click"]}
-              placement="bottomRight"
-            >
-              <Ellipsis className="text-white cursor-pointer" />
-            </Dropdown>
-          </ConfigProvider>
-        )}
+            <Ellipsis className="text-white cursor-pointer" />
+          </Dropdown>
+        </ConfigProvider>
       </div>
     </div>
   );
