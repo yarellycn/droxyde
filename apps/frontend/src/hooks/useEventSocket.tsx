@@ -25,9 +25,9 @@ export function useEventSocket<T extends SocketMsgType>(
     socket.emit("joinRoom", roomId);
 
     const handleMessage = (msg: SocketTypes) => {
-      if ("room" in msg && msg.room === roomId) {
+      // if ("room" in msg && msg.room === roomId) {
         onMessageRef.current(msg as T);
-      }
+      // }
     };
 
     const handleBeforeUnload = () => {

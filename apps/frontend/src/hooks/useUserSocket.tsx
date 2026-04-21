@@ -31,6 +31,7 @@ import {
 import { type Socket } from "socket.io-client";
 import { friendService } from "@/services/friend.service";
 import { serverService } from "@/services/server.service";
+import { messageService } from "@/services/message.service";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
@@ -42,10 +43,12 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [friend, setFriend] = useState<Friend[]>([]);
   const [waitingFriend, setWaitingFriend] = useState<Friend[]>([]);
   const [pendingFriend, setPendingFriend] = useState<Friend[]>([]);
-  const [history, setHistory] = useState<PrivateMessage[]>([]);
   const [serverCounter, setServerCounter] = useState(0);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const router = useRouter();
+  const [historyPrivateMessage, setHistoryPrivateMessage] = useState<
+    PrivateMessage[]
+  >([]);
   const [countNotify, setCountNotify] = useState<CouterNotify[]>([
     {
       waiting: 0,
@@ -104,13 +107,15 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "user_private_message": {
-            setPrivateMessage((prev) => [...prev, el.data]);
+            setHistoryPrivateMessage(
+              await messageService.getPrivateMessages(el.data.receiverId),
+            );
             break;
           }
 
           case "user_private_message_update": {
-            setPrivateMessage((prev) =>
-              prev.map((msg) => (msg.id === el.data.id ? el.data : msg)),
+            setHistoryPrivateMessage(
+              await messageService.getPrivateMessages(el.data.id),
             );
             break;
           }
@@ -164,10 +169,10 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         setPrivateMessage,
         countNotify,
         setCountNotify,
-        history,
-        setHistory,
         waitingFriend,
         setWaitingFriend,
+        historyPrivateMessage,
+        setHistoryPrivateMessage,
         pendingFriend,
         setPendingFriend,
         friend,

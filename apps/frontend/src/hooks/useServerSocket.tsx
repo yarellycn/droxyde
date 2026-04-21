@@ -22,18 +22,24 @@ import {
 } from "@repo/types";
 import { api } from "../../api/axios";
 import { socketTypingGet } from "@/lib/socket";
+import { messageService } from "@/services/message.service";
+import { channelService } from "@/services/channel.service";
+import { serverService } from "@/services/server.service";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
 export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [roomChannel, setRoomChannel] = useState("");
   const [roomServer, setRoomServer] = useState("");
-  const [message, setMessage] = useState<Message[]>([]);
   const [channelList, setChannelList] = useState<Channel[]>([]);
   const [userList, setUserList] = useState<Server[]>([]);
   const [userData, setUserData] = useState<User>();
   const [rolePriority, setRolePriority] = useState<RolePriority[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
+  const [serverInfo, setServerInfo] = useState<Server | null>(null);
+  const [historyChannelMessage, setHistoryChannelMessage] = useState<Message[]>(
+    [],
+  );
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -50,7 +56,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       async (el: SocketServerType) => {
         switch (el.flag) {
           case "server_channel_create": {
-            setChannelList((prev) => [...prev, el.data]);
+            setChannelList(await channelService.getChannelToServer(el.data.id));
             break;
           }
 
@@ -61,12 +67,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
-          case "role_priority_update": {
-            const users = await api.get(`/servers/roles/${roomServer}`, {
-              withCredentials: true,
-            });
-            setUserList(users.data);
-            break;
+          case "server_join": {
+            setUserList(await serverService.getUsersFromServer(roomServer));
           }
         }
       },
@@ -80,19 +82,23 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       async (el: SocketChannelType) => {
         switch (el.flag) {
           case "channel_message": {
-            setMessage((prev) => [...prev, el.data]);
+            setHistoryChannelMessage(
+              await messageService.getChannelMessages(el.room ?? ""),
+            );
             break;
           }
 
           case "channel_message_update": {
-            setMessage((prev) =>
-              prev.map((msg) => (msg.id === el.data.id ? el.data : msg)),
+            setHistoryChannelMessage(
+              await messageService.getChannelMessages(el.data.id),
             );
             break;
           }
 
           case "channel_message_delete": {
-            setMessage((prev) => prev.filter((msg) => msg.id !== el.data.id));
+            setHistoryChannelMessage((prev) =>
+              prev.filter((msg) => msg.id !== el.data.id),
+            );
             break;
           }
 
@@ -114,14 +120,16 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   return (
     <ServerContext.Provider
       value={{
-        message,
-        setMessage,
+        historyChannelMessage,
+        setHistoryChannelMessage,
         channelList,
         setChannelList,
         roomServer,
         setRoomServer,
         roomChannel,
         setRoomChannel,
+        serverInfo,
+        setServerInfo,
         userList,
         setUserList,
         rolePriority,
