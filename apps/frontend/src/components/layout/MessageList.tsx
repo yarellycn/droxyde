@@ -20,6 +20,7 @@ export default function MessageList({
   senderId,
   roomId,
   isDM,
+  handleDeleteMessage,
 }: {
   currentMessage: string;
   name: string;
@@ -28,6 +29,7 @@ export default function MessageList({
   senderId: string;
   roomId: string;
   isDM: boolean;
+  handleDeleteMessage: (messageId: string) => void;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [editedMessage, setEditedMessage] = useState("");
@@ -53,7 +55,7 @@ export default function MessageList({
       key: "2",
       label: t("deleteMessage"),
       danger: true,
-      onClick: () => handleDelete(),
+      onClick: () => handleDeleteMessage(messageId),
     },
   ];
 
@@ -103,18 +105,6 @@ export default function MessageList({
     }
   };
 
-  /** Fonction qui supprime un message envoyé précemment */
-  const handleDelete = async () => {
-    try {
-      await api.delete(`/messages/private/${messageId}`, {
-        withCredentials: true,
-      });
-      socketSendUser(roomId, messageId);
-    } catch (error) {
-      console.error("Error deleting message", error);
-    }
-  };
-
   return (
     <div className="flex group items-center w-full min-h-14 h-auto gap-3 pl-4 pr-3 hover:bg-[#242c3f] overflow-hidden">
       <div className="flex gap-3 p-2 rounded-lg w-full min-w-0">
@@ -142,7 +132,6 @@ export default function MessageList({
               <textarea
                 value={editedMessage}
                 className={`${inter.className} p-1.5 text-[#f2f5f8] text-[.75rem] bg-[#262b40] w-full h-8 resize-none rounded-md border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-                disabled={!isEditing}
                 onChange={(e) => setEditedMessage(e.target.value)}
               />
               <div>
@@ -175,7 +164,7 @@ export default function MessageList({
       </div>
       {/** Dropdown */}
       <div
-        className={`opacity-0 ${senderId === userData?.id && "group-hover:opacity-100"}`}
+        className={`hidden ${senderId === userData?.id && "group-hover:block"}`}
       >
         <ConfigProvider
           theme={{

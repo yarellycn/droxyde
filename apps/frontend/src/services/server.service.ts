@@ -29,4 +29,8 @@ export const serverService = {
   updateServerData: async (serverId: string, data: Partial<Server>) => {
     await serverApi.updateServerData(serverId, data);
   },
+
+  deleteServer: async (serverId: string) => {
+    await serverApi.deleteServer(serverId);
+  },
 };

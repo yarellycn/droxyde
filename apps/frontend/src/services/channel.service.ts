@@ -8,4 +8,8 @@ export const channelService = {
   getChannelToServer: async (serverId: string) => {
     return await channelApi.getChannelToServer(serverId);
   },
+
+  deleteChannel: async (channelId: string) => {
+    return await channelApi.deleteChannel(channelId);
+  },
 };

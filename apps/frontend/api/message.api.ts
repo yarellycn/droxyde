@@ -44,4 +44,18 @@ export const messageApi = {
     });
     return response.data;
   },
+
+  deleteChannelMessages: async (messageId: string) => {
+    const response = await api.delete(`/messages/${messageId}`, {
+      withCredentials: true,
+    });
+    return response.data;
+  },
+
+  deletePrivateMessages: async (messageId: string) => {
+    const response = await api.delete(`/messages/private/${messageId}`, {
+      withCredentials: true,
+    });
+    return response.data;
+  },
 };

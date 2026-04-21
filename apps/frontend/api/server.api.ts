@@ -43,4 +43,8 @@ export const serverApi = {
   updateServerData: async (serverId: string, data: Partial<Server>) => {
     await api.patch(`/servers/${serverId}`, data, { withCredentials: true });
   },
+
+  deleteServer: async (serverId: string) => {
+    await api.delete(`/servers/${serverId}`, { withCredentials: true });
+  },
 };

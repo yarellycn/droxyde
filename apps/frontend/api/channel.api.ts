@@ -18,4 +18,11 @@ export const channelApi = {
     });
     return response.data;
   },
+
+  deleteChannel: async (channelId: string) => {
+    const response = await api.delete(`/channels/${channelId}`, {
+      withCredentials: true,
+    });
+    return response.data;
+  },
 };

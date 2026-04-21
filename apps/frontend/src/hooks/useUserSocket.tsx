@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "../../api/axios";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,
   PropsWithChildren,
@@ -16,18 +16,14 @@ import {
   Friend,
   PrivateMessage,
   Server,
+  SocketMsgType,
   SocketTypes,
   SocketUserType,
   TypingUser,
   User,
   UserContextType,
 } from "@repo/types";
-import {
-  getSocket,
-  socketJoin,
-  socketSendUser,
-  socketTypingGet,
-} from "@/lib/socket";
+import { getSocket, socketJoin, socketSendUser } from "@/lib/socket";
 import { type Socket } from "socket.io-client";
 import { friendService } from "@/services/friend.service";
 import { serverService } from "@/services/server.service";
@@ -46,6 +42,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [serverCounter, setServerCounter] = useState(0);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
   const router = useRouter();
+  const pathname = usePathname();
   const [historyPrivateMessage, setHistoryPrivateMessage] = useState<
     PrivateMessage[]
   >([]);
@@ -121,8 +118,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "user_private_message_delete": {
-            setPrivateMessage((prev) =>
-              prev.filter((msg) => msg.id !== el.data.id),
+            setHistoryPrivateMessage(
+              await messageService.getPrivateMessages(el.data.id),
             );
             break;
           }
@@ -142,21 +139,29 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             setWaitingFriend(await friendService.getWaitingFriendRequest());
             break;
           }
+        }
+      },
+      [router],
+    ),
+    userData,
+  );
 
-          case "channel_load_typing_message": {
-            if (!userData?.id) return null;
-            socketTypingGet(userData?.id).then((res) => {
-              if (res.ok) {
-                setTypingUsers(res.payload);
-              }
-            });
+  useEventSocket(
+    "global-server",
+    useCallback(
+      async (el: SocketMsgType) => {
+        switch (el.flag) {
+          case "server_delete": {
+            setServerList(await serverService.getUserServers());
+            if (pathname === `/server/${el.data.id}`) {
+              router.push("/");
+            }
             break;
           }
         }
       },
-      [router, userData?.id, setTypingUsers],
+      [pathname, router],
     ),
-    userData,
   );
 
   return (

@@ -138,7 +138,7 @@ export default function Home() {
     await messageService.sendPrivateMessage(
       receiverId,
       userMessage,
-      receiverName,
+      userData?.name ?? "",
     );
     setHistoryPrivateMessage(
       await messageService.getPrivateMessages(receiverId),
@@ -147,6 +147,17 @@ export default function Home() {
       receiverId: userData?.id,
     });
     setUserMessage("");
+  };
+
+  const handleDeleteMessage = async (messageId: string) => {
+    await messageService.deletePrivateMessages(messageId);
+    setHistoryPrivateMessage(
+      await messageService.getPrivateMessages(receiverId),
+    );
+
+    socketSendUser(receiverId, "user_private_message_delete", {
+      id: userData?.id,
+    });
   };
 
   useEffect(() => {
@@ -513,9 +524,10 @@ export default function Home() {
                       createdAt={prev.createdAt}
                       currentMessage={prev.message}
                       messageId={prev.id}
-                      senderId={userData?.id ?? ""}
-                      roomId={receiverId}
+                      senderId={prev.senderId}
+                      roomId={prev.receiverId}
                       isDM={true}
+                      handleDeleteMessage={handleDeleteMessage}
                     />
                   </li>
                 ))}
