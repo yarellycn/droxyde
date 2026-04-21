@@ -95,7 +95,7 @@ const LoginForm = () => {
       )}
 
       <Button type="submit" loading={isSubmitting}>
-        {t("login")}
+        {t("submit")}
       </Button>
 
       <p className="flex gap-1.5 text-lg">

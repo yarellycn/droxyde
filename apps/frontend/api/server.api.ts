@@ -4,13 +4,13 @@ import { api } from "@/api/axios";
 export const serverApi = {
   // TODO: Modifier pour accepter un objet data (backend) puis remplacer avec le code commenté
   createServer: async (name: string) => {
-    const response = await api.post("/servers", name, {
+    const response = await api.post("/servers", {name}, {
       withCredentials: true,
     });
     return response.data;
   },
   // createServer: async (data: FormData) => {
-  //   const response = await api.post("/servers", data, {
+  //   const response = await api.post("/servers", {data}, {
   //     withCredentials: true,
   //   });
   //   return response.data;
