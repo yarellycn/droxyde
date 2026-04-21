@@ -53,7 +53,7 @@ export interface Message {
   message: string;
   createdAt: string | Date;
   user?: User;
-  name?: string;
+  name: string;
 }
 
 export interface Role {
@@ -160,7 +160,8 @@ export type SocketServerType =
   | ChannelMessage
   | UserRole
   | RoleToggleEvent
-  | RolePriorityUpdate;
+  | RolePriorityUpdate
+  | { flag: "server_join" };
 
 export interface CouterNotify {
   waiting: number;
@@ -227,14 +228,14 @@ export interface UserContextType {
   setCountNotify: Setter<CouterNotify[]>;
   waitingFriend: Friend[];
   setWaitingFriend: Setter<Friend[]>;
-  history: PrivateMessage[];
-  setHistory: Setter<PrivateMessage[]>;
   pendingFriend: Friend[];
   setPendingFriend: Setter<Friend[]>;
   friend: Friend[];
   setFriend: Setter<Friend[]>;
   userData: User | undefined;
   setUserData: Setter<User | undefined>;
+  historyPrivateMessage: PrivateMessage[];
+  setHistoryPrivateMessage: Setter<PrivateMessage[]>;
   serverList: Server[];
   setServerList: Setter<Server[]>;
   serverCounter: number;
@@ -251,8 +252,10 @@ export interface ServerContextType {
   setRoomChannel: Setter<string>;
   roomServer: string;
   setRoomServer: Setter<string>;
-  message: Message[];
-  setMessage: Setter<Message[]>;
+  historyChannelMessage: Message[];
+  setHistoryChannelMessage: Setter<Message[]>;
+  serverInfo: Server | null;
+  setServerInfo: Setter<Server | null>;
   userList: Server[];
   setUserList: Setter<Server[]>;
   rolePriority: RolePriority[];

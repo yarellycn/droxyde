@@ -6,6 +6,7 @@ import { Gamepad2, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { serverService } from "@/services/server.service";
+import { socketJoin } from "@/lib/socket";
 
 export default function CreateServer({
   handleClose,
@@ -17,14 +18,16 @@ export default function CreateServer({
   const { setServerList } = useUser();
   const { setServerCounter } = useUser();
 
-  const handleCreateServer = async (e: React.MouseEvent<HTMLButtonElement>) => {
+  const handleCreateServer = async (
+    e: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement>,
+  ) => {
     try {
       e.preventDefault();
-      await serverService.createServer(serverName);
-      const newServer = await serverService.getLastUserServer();
-      router.push(`/server/${newServer.id}`);
+      const newServer = await serverService.createServer(serverName);
       setServerList(await serverService.getUserServers());
       setServerCounter((await serverService.getUserServers()).length);
+      socketJoin(newServer.id);
+      router.push(`/server/${newServer.id}`);
       handleClose();
     } catch (e) {
       console.error("Erreur lors de la création du serveur:", e);
@@ -62,7 +65,7 @@ export default function CreateServer({
           </label>
         </div>
 
-        <form>
+        <form onSubmit={(e) => handleCreateServer(e)}>
           <div className="flex flex-col mb-2">
             <label
               className={`${inter.className} text-[#8a94a8] tracking-[.05em] uppercase font-semibold text-[.75rem] leading-4 mb-2`}
@@ -90,6 +93,7 @@ export default function CreateServer({
           </div>
           <div className="flex gap-3 mt-6">
             <button
+              type="button"
               className={`${rajdhani.className} font-semibold bg-[#262b40] text-[#f2f5f8] pt-3 pb-3 rounded-[.6rem] cursor-pointer w-full`}
             >
               Annuler

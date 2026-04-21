@@ -8,6 +8,7 @@ import CreateServer from "./CreateServer";
 import { useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
 import { friendApi } from "@/api/friend.api";
+import { socketJoin } from "@/lib/socket";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
@@ -49,6 +50,7 @@ export default function ServerList() {
               key={index}
               className={`relative ${select === server.id ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)] border border-[#895af673] bg-[#895af633] text-[#895af6]" : ""} flex ${rajdhani.className} font-bold text-[#8a94a8] items-center justify-center w-10 h-10 bg-[#262b40] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl text-[.875rem] leading-5 cursor-pointer mb-4`}
               onClick={() => {
+                socketJoin(server.id);
                 setSelect(server.id);
                 router.push(`/server/${server.id}`);
               }}

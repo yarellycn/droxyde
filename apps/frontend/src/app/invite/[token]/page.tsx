@@ -36,6 +36,8 @@ export default function InviteToken() {
             { withCredentials: true },
           );
 
+          socketSendUser(findServer.data.link, "join_server");
+
           // redirection vers le serveur
           addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
           router.push(`/server/${findServer.data.link}`);

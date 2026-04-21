@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { socketSendUser } from "@/lib/socket";
+import { socketSendUser, getSocket } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
@@ -21,25 +21,56 @@ import { getInitials } from "@/services/initial.service";
 import { friendService } from "@/services/friend.service";
 import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
+import MessageList from "@/components/layout/MessageList";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
   const [identifier, setIdentifier] = useState("");
   const [receiverId, setReceiverId] = useState("");
+  const [receiverName, setReceiverName] = useState("");
   const [userMessage, setUserMessage] = useState("");
   const { serverCounter } = useUser();
+  const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
   const { userData } = useUser();
   const { countNotify, setCountNotify } = useUser();
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
-  const { setHistory } = useUser();
   const { addToast } = useToast();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const url = `${pathname}?${searchParams.toString()}`;
   const t = useTranslations("Home");
+  const [localId, setLocalId] = useState("");
+  const dmRoomId = getDmRoomId(localId, receiverId);
+
+  function getDmRoomId(userA: string, userB: string) {
+    return [userA, userB].sort().join("_");
+  }
+
+  useEffect(() => {
+    const fetcher = async () => {
+      // Récupération des informations de l'utilisateur
+      const res = await userService.getCurrentUser();
+      setLocalId(res.id);
+    };
+
+    fetcher();
+  }, []);
+
+  useEffect(() => {
+    if (!localId || !receiverId) return;
+
+    const socket = getSocket();
+    const dmRoomId = getDmRoomId(localId, receiverId);
+
+    socket.emit("joinRoom", dmRoomId);
+
+    return () => {
+      socket.emit("leaveRoom", dmRoomId);
+    };
+  }, [localId, receiverId]);
 
   // Toaster/Alerte de notification d'erreur ou de succès pour les envois de demandes d'amis
   const handleFriendRequest = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -94,7 +125,28 @@ export default function Home() {
 
   const handleShowPrivateChat = async (friendId: string) => {
     setReceiverId(friendId);
-    setHistory(await messageService.getPrivateMessages(friendId));
+    const response = await userService.getUserById(friendId);
+    setReceiverName(response.name);
+    setHistoryPrivateMessage(await messageService.getPrivateMessages(friendId));
+  };
+
+  const handleSendMessage = async (
+    e: React.FormEvent<HTMLFormElement>,
+    receiverId: string,
+  ) => {
+    e.preventDefault();
+    await messageService.sendPrivateMessage(
+      receiverId,
+      userMessage,
+      receiverName,
+    );
+    setHistoryPrivateMessage(
+      await messageService.getPrivateMessages(receiverId),
+    );
+    socketSendUser(receiverId, "user_private_message", {
+      receiverId: userData?.id,
+    });
+    setUserMessage("");
   };
 
   useEffect(() => {
@@ -335,7 +387,7 @@ export default function Home() {
           <div
             className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
           >
-            LU
+            {getInitials(userData?.name ?? "??")}
             <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
           </div>
 
@@ -418,43 +470,74 @@ export default function Home() {
           </div>
         </>
       ) : (
-        <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#151823] pb-4">
-          <div className="flex items-center gap-3 pl-4 pr-4 border-b border-[#353a50] w-full h-12 bg-[#1f2333]">
+        <div className="flex flex-1 flex-col h-screen bg-[#151823] pb-4">
+          {/* HEADER */}
+          <div className="flex items-center gap-3 mb-4 pl-4 pr-4 border-b border-[#353a50] w-full h-12 bg-[#1f2333]">
             <div
               className={`${rajdhani.className} flex items-center justify-center bg-[#895af633] border border-[#895af64d] text-[#895af6] font-bold text-[.75rem] leading-4 rounded-xl w-8 h-8`}
             >
-              LU
+              {getInitials(receiverName)}
             </div>
+
             <div
               className={`${inter.className} text-[#f2f5f8] font-semibold text-[.875rem] leading-5`}
             >
-              peter
+              {receiverName}
             </div>
-            <p
-              className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
-            >
+
+            <p className={`${inter.className} text-[#26d971] text-[.75rem]`}>
               En ligne
             </p>
           </div>
-          <div className="flex-col flex-1 w-full h-full">
-            <div className="flex flex-col w-full h-full items-center justify-center">
-              <div className="flex items-center justify-center bg-[#262b40] border border-[#353a50] rounded-2xl w-16 h-16">
-                <MessageCircleMore size={28} color="#8a94a8" />
+
+          {/* ZONE MESSAGES */}
+          <div className="flex flex-col flex-1 w-full overflow-y-auto min-h-0">
+            {historyPrivateMessage.length === 0 ? (
+              <div className="flex flex-col w-full h-full items-center justify-center">
+                <div className="flex items-center justify-center bg-[#262b40] border border-[#353a50] rounded-2xl w-16 h-16">
+                  <MessageCircleMore size={28} color="#8a94a8" />
+                </div>
+
+                <p
+                  className={`${inter.className} text-[#8a94a8] text-[.875rem] mt-3`}
+                >
+                  Aucun message. Commencez la conversation !
+                </p>
               </div>
-              <p
-                className={`${inter.className} text-[#8a94a8] text-[.875rem] leading-5 mt-3`}
-              >
-                Aucun message. Commencez la conversation !
-              </p>
-            </div>
+            ) : (
+              <ul className="flex flex-col gap-1 mt-auto w-full">
+                {historyPrivateMessage.map((prev) => (
+                  <li key={prev.id}>
+                    <MessageList
+                      name={prev.name}
+                      createdAt={prev.createdAt}
+                      currentMessage={prev.message}
+                      messageId={prev.id}
+                      senderId={userData?.id ?? ""}
+                      roomId={receiverId}
+                      isDM={true}
+                    />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <input
-            type="text"
-            value={userMessage}
-            onChange={(e) => setUserMessage(e.target.value)}
-            placeholder="Message à Peter"
-            className={`${inter.className} ${userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"} bg-[#262b40] w-[calc(100%-2rem)] pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-          />
+
+          {/* INPUT */}
+          <form
+            className="w-full p-4"
+            onSubmit={(e) => handleSendMessage(e, receiverId)}
+          >
+            <input
+              type="text"
+              value={userMessage}
+              onChange={(e) => setUserMessage(e.target.value)}
+              placeholder={`Message à ${receiverName}`}
+              className={`${inter.className} ${
+                userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
+              } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+            />
+          </form>
         </div>
       )}
     </div>

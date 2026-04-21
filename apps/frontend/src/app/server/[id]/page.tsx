@@ -1,54 +1,88 @@
 "use client";
 
-import { Hash, MessageCircleMore, Plus, Settings, Users } from "lucide-react";
+import {
+  Hash,
+  MessageCircleMore,
+  Plus,
+  Settings,
+  Trash,
+  Users,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import { useRouter } from "next/navigation";
 import ServerProfile from "@/features/profile/ServerProfile";
-import { socketJoin } from "@/lib/socket";
+import { socketJoin, socketSendUser } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
-import { usePathname } from "next/navigation";
 import { useUser } from "@/hooks/useUserSocket";
-import { useTranslations } from "next-intl";
-import { Channel, Server, UserFromServerData } from "@repo/types";
+import { Channel, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { inter, rajdhani } from "@/app/font";
 import { channelService } from "@/services/channel.service";
 import { serverService } from "@/services/server.service";
 import { getInitials } from "@/services/initial.service";
+import MessageList from "@/components/layout/MessageList";
+import { messageService } from "@/services/message.service";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
   const [userMessage, setUserMessage] = useState("");
-  const [channelList, setChannelList] = useState<Channel[]>([]);
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
   }>({ id: "", name: "" });
-  const [serverInfo, setServerInfo] = useState<Server | null>(null);
   const [userList, setUserList] = useState<UserFromServerData[]>([]);
-  const { roomChannel, setRoomChannel } = useServer();
-  const { roomServer, setRoomServer } = useServer();
-  const { userData, setUserData } = useUser();
+  const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
+    useServer();
+  const { channelList, setChannelList } = useServer();
+  const { serverInfo, setServerInfo } = useServer();
+  const { setUserData } = useUser();
   const { addToast } = useToast();
+  const { setHistoryChannelMessage, historyChannelMessage } = useServer();
+  const { userData } = useUser();
   const params = useParams();
-  const router = useRouter();
-  const pathname = usePathname();
-  const t = useTranslations("toastMessages");
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleChannelSelect = (channelId: string, channelName: string) => {
+  const handleChannelSelect = async (
+    channelId: string,
+    channelName: string,
+  ) => {
     setSelectChannel({ id: channelId, name: channelName });
+    setRoomChannel(channelId);
+    socketJoin(channelId);
+    setHistoryChannelMessage(
+      await messageService.getChannelMessages(channelId),
+    );
   };
 
   const handleCreateChannel = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    await channelService.createChannel(roomServer, channelName, true);
+
+    const chlID = await channelService.createChannel(
+      roomServer,
+      channelName,
+      true,
+    );
     setChannelList(await channelService.getChannelToServer(roomServer));
+    socketSendUser(roomServer, "server_channel_create", { id: roomServer });
+    setRoomChannel(chlID.id);
     setChannelName("");
+  };
+
+  const handleSendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await messageService.sendChannelMessage(
+      roomChannel,
+      userMessage,
+      userData?.name ?? "",
+    );
+    setHistoryChannelMessage(
+      await messageService.getChannelMessages(roomChannel),
+    );
+    socketSendUser(roomChannel, "channel_message", { id: userData?.id });
+    setUserMessage("");
   };
 
   useEffect(() => {
@@ -72,6 +106,10 @@ export default function ServerPage() {
         if (channels.length > 0) {
           const first = channels[0];
           setSelectChannel({ id: first.id, name: first.name });
+          setRoomChannel(first.id);
+          setHistoryChannelMessage(
+            await messageService.getChannelMessages(first.id),
+          );
         }
 
         if (creatingChannel) {
@@ -84,7 +122,17 @@ export default function ServerPage() {
     };
 
     fetcher();
-  }, [addToast, creatingChannel, params.id, setRoomServer, setUserData]);
+  }, [
+    addToast,
+    creatingChannel,
+    params.id,
+    setChannelList,
+    setHistoryChannelMessage,
+    setRoomChannel,
+    setRoomServer,
+    setServerInfo,
+    setUserData,
+  ]);
 
   return (
     <>
@@ -140,7 +188,10 @@ export default function ServerPage() {
             <li className="text-[#8a94a880] hover:text-[#8a94a8] text-[.75rem] my-1.5 mx-3 rounded-lg">
               {!creatingChannel ? (
                 <button
-                  onClick={() => setCreatingChannel(true)}
+                  onClick={() => {
+                    setCreatingChannel(true);
+                    setChannelName("");
+                  }}
                   className="flex items-center gap-2 w-full cursor-pointer"
                 >
                   <Plus size={12} /> Ajouter un salon
@@ -163,7 +214,7 @@ export default function ServerPage() {
         </div>
 
         {/* Contenu */}
-        <div className="flex-1 flex flex-col items-center justify-center h-screen bg-[#151823] pb-4">
+        <div className="flex-1 flex flex-col items-center justify-center h-screen overflow-hidden bg-[#151823]">
           <div className="flex items-center justify-between border-b border-[#353a50] pl-4 pr-4 w-full h-12 bg-[#1f2333]">
             <div className="flex items-center gap-2">
               <div
@@ -187,25 +238,58 @@ export default function ServerPage() {
               <span>{userList.length}</span>
             </div>
           </div>
-          <div className="flex-col flex-1 w-full h-full">
-            <div className="flex flex-col w-full h-full items-center justify-center">
-              <div className="flex items-center justify-center bg-[#262b40] border border-[#353a50] rounded-2xl w-16 h-16">
-                <MessageCircleMore size={28} color="#8a94a8" />
+
+          <div className="relative flex flex-col flex-1 w-full overflow-y-auto min-h-0">
+            <button
+              className="absolute right-2 top-2 cursor-pointer"
+              // onClick={() => handleChannelDelete(channel)}
+            >
+              <Trash size={18} color="#ec5555" />
+            </button>
+            {historyChannelMessage.length === 0 ? (
+              <div className="flex flex-col w-full h-full items-center justify-center">
+                <div className="flex items-center justify-center bg-[#262b40] border border-[#353a50] rounded-2xl w-16 h-16">
+                  <MessageCircleMore size={28} color="#8a94a8" />
+                </div>
+
+                <p
+                  className={`${inter.className} text-[#8a94a8] text-[.875rem] mt-3`}
+                >
+                  Aucun message. Commencez la conversation !
+                </p>
               </div>
-              <p
-                className={`${inter.className} text-[#8a94a8] text-[.875rem] leading-5 mt-3`}
-              >
-                Aucun message. Commencez la conversation !
-              </p>
-            </div>
+            ) : (
+              <ul className="flex flex-col gap-1 mt-auto w-full">
+                {historyChannelMessage.map((prev) => (
+                  <li key={prev.id}>
+                    <MessageList
+                      name={prev.name}
+                      createdAt={prev.createdAt}
+                      currentMessage={prev.message}
+                      messageId={prev.id}
+                      senderId={prev.userId}
+                      roomId={prev.idChannel}
+                      isDM={false}
+                    />{" "}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-          <input
-            type="text"
-            value={userMessage}
-            onChange={(e) => setUserMessage(e.target.value)}
-            placeholder={`Message dans #${selectChannel.name}`}
-            className={`${inter.className} ${userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"} bg-[#262b40] w-[calc(100%-2rem)] pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-          />
+          <form
+            className="w-full p-4 shrink-0"
+            onSubmit={(e) => handleSendMessage(e)}
+          >
+            <input
+              type="text"
+              value={userMessage}
+              onChange={(e) => setUserMessage(e.target.value)}
+              placeholder={`Message dans #${selectChannel.name}`}
+              className={`${inter.className} ${
+                userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
+              } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+            />
+          </form>
         </div>
 
         {/* Liste des utilisateurs */}
