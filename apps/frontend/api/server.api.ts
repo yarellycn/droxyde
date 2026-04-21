@@ -1,15 +1,20 @@
 import { Server } from "@repo/types";
-import { api } from "./axios";
+import { api } from "@/api/axios";
 
 export const serverApi = {
+  // TODO: Modifier pour accepter un objet data (backend) puis remplacer avec le code commenté
   createServer: async (name: string) => {
-    const response = await api.post(
-      "/servers",
-      { name },
-      { withCredentials: true },
-    );
+    const response = await api.post("/servers", name, {
+      withCredentials: true,
+    });
     return response.data;
   },
+  // createServer: async (data: FormData) => {
+  //   const response = await api.post("/servers", data, {
+  //     withCredentials: true,
+  //   });
+  //   return response.data;
+  // },
 
   getUserServers: async () => {
     const response = await api.get("/servers", { withCredentials: true });
@@ -42,5 +47,5 @@ export const serverApi = {
 
   updateServerData: async (serverId: string, data: Partial<Server>) => {
     await api.patch(`/servers/${serverId}`, data, { withCredentials: true });
-  },
+  }, // A modifier
 };
