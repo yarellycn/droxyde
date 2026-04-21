@@ -26,8 +26,25 @@ export function useEventSocket<T extends SocketMsgType>(
 
     const handleMessage = (msg: SocketTypes) => {
       // if ("room" in msg && msg.room === roomId) {
-        onMessageRef.current(msg as T);
-      // }
+      onMessageRef.current(msg as T);
+      // Notification desktop si on est dans Electron
+      if (
+        typeof window !== "undefined" &&
+        "electron" in window &&
+        document.hidden // La fenêtre est en arrière-plan
+      ) {
+        const w = window as Window & {
+          electron: { notify: (t: string, b: string) => void };
+        };
+
+        if ("flag" in msg && msg.flag === "channel_message") {
+          w.electron.notify("Droxyde", "Nouveau message dans le channel");
+        }
+
+        if ("flag" in msg && msg.flag === "user_private_message") {
+          w.electron.notify("Droxyde", "Nouveau message privé");
+        }
+      }
     };
 
     const handleBeforeUnload = () => {
