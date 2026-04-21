@@ -1,20 +1,13 @@
 "use client";
 
-import Input from "../../components/ui/Input";
-import { useEffect, useState } from "react";
-import { api } from "../../../api/axios";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
-import RoleSorter from "@/components/layout/SortableItem";
-import { BanUser, Role, RolePriority } from "@repo/types";
-import { useServer } from "@/hooks/useServerSocket";
-import { socketSendUser } from "@/lib/socket";
 import {
   Ban,
-  Gamepad2,
+  Clipboard,
+  ClipboardCheck,
   Plus,
   Shield,
-  Trash,
   Trash2,
   User,
   X,
@@ -22,6 +15,9 @@ import {
 import { inter, rajdhani } from "@/app/font";
 import { serverService } from "@/services/server.service";
 import { useUser } from "@/hooks/useUserSocket";
+import { useState } from "react";
+import { inviteService } from "@/services/invite.service";
+import { useServer } from "@/hooks/useServerSocket";
 
 export default function ServerProfile({
   close,
@@ -33,7 +29,9 @@ export default function ServerProfile({
   const [selectOption, setSelectOption] = useState("profil");
   const [serverName, setServerName] = useState("");
   const [roleName, setRoleName] = useState("");
+  const [copyClipBoard, setCopyClipBoard] = useState(false);
   const { addToast } = useToast();
+  const { setServerInfo } = useServer();
   const { setServerList } = useUser();
   const t = useTranslations("toastMessages");
 
@@ -45,14 +43,21 @@ export default function ServerProfile({
       name: serverName,
     });
 
+    setServerInfo(await serverService.getServer(serverId));
     setServerList(await serverService.getUserServers());
     setServerName("");
+    close();
+  };
+
+  const handleCopyInvite = async () => {
+    await navigator.clipboard.writeText(await inviteService.copyLink(serverId));
+    setCopyClipBoard(true);
   };
 
   return (
     <>
       <div className="fixed inset-0 bg-[#1b1e2dcc] backdrop-blur-xs flex items-center justify-center z-50">
-        <div className="max-w-2xl overflow-hidden h-[90vh] w-full border border-[#895af673] bg-[#1d2434] rounded-[.6rem] mb-6">
+        <div className="max-w-2xl h-[90vh] overflow-hidden w-full border border-[#895af673] bg-[#1d2434] rounded-[.6rem] mb-6 flex flex-col">
           <div className="flex justify-between items-center border-b border-[#353a50] px-4 py-6">
             <h1
               className={`${rajdhani.className} uppercase tracking-[.05em] font-bold text-[1.25rem] leading-7 m-0 text-[#f2f5f8]`}
@@ -64,24 +69,37 @@ export default function ServerProfile({
 
           <div className="flex h-full">
             <div className="w-44 h-full p-2 bg-[#0d1017] border-r border-[#353a50]">
-              <ul className="flex flex-col gap-1">
+              <ul className="flex flex-col justify-between gap-1 h-full">
+                <div>
+                  <li
+                    onClick={() => setSelectOption("profil")}
+                    className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "profil" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "profil" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                  >
+                    <User size={16} /> Profil
+                  </li>
+                  <li
+                    onClick={() => setSelectOption("role")}
+                    className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "role" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "role" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                  >
+                    <Shield size={16} /> Rôles
+                  </li>
+                  <li
+                    onClick={() => setSelectOption("ban")}
+                    className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "ban" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "ban" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                  >
+                    <Ban size={16} /> Blacklist
+                  </li>
+                </div>
                 <li
-                  onClick={() => setSelectOption("profil")}
-                  className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "profil" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "profil" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                  onClick={handleCopyInvite}
+                  className={`${inter.className} flex items-center gap-2 border-t border-[#353a5080] text-[#8a94a8] hover:text-[#f2f5f8] hover:bg-[#161b27]" font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
                 >
-                  <User size={16} /> Profil
-                </li>
-                <li
-                  onClick={() => setSelectOption("role")}
-                  className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "role" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "role" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
-                >
-                  <Shield size={16} /> Rôles
-                </li>
-                <li
-                  onClick={() => setSelectOption("ban")}
-                  className={`${inter.className} flex items-center gap-2 text-[#8a94a8] ${selectOption !== "ban" && "hover:text-[#f2f5f8] hover:bg-[#161b27]"} ${selectOption == "ban" && "text-[#895af6] bg-[#895af633]"} font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
-                >
-                  <Ban size={16} /> Blacklist
+                  {!copyClipBoard ? (
+                    <Clipboard size={16} />
+                  ) : (
+                    <ClipboardCheck size={16} />
+                  )}
+                  Copy Invite
                 </li>
               </ul>
             </div>
