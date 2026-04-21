@@ -14,6 +14,7 @@ export class ChatGateway {
 
   @SubscribeMessage('userToServer')
   handleKick(client: Socket, message: any) {
+    console.log("EMIT TO ROOM:", message.room);
     this.wss.to(message.room).emit('serverToUser', message);
   }
 

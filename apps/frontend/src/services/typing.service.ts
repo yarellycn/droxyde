@@ -1,14 +1,14 @@
-import { UserTypingMessageData } from "@repo/types";
+import { TypingUser } from "@repo/types";
 
-interface RoomTypingUsers {
-  roomId: string;
-  users: UserTypingMessageData[];
-}
+// interface RoomTypingUsers {
+//   roomId: string;
+//   users: TypingUser[];
+// }
 
 // Permet que les données restents persistantes dans le navigateur
-const typingUsers = new Map<string, UserTypingMessageData[]>();
+const typingUsers = new Map<string, TypingUser[]>();
 
-export function getTypingUsers(roomId: string): UserTypingMessageData[] {
+export function getTypingUsers(roomId: string): TypingUser[] {
   return typingUsers.get(roomId) || [];
 }
 

@@ -1,4 +1,4 @@
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, ipcMain, Notification } from "electron";
 import { is } from "@electron-toolkit/utils";
 import { join } from "path";
 
@@ -14,14 +14,21 @@ function createWindow(): void {
   });
 
   if (is.dev) {
-    // Dev : ton frontend Next.js tourne déjà sur 3000
     win.loadURL("http://localhost:3000");
-    win.webContents.openDevTools(); // optionnel
+    win.webContents.openDevTools();
   } else {
-    // Prod : Next.js est buildé et servi en interne
-    win.loadURL("http://localhost:3000"); // à remplacer plus tard par startServer
+    win.loadURL("https://droxyde.feat-tech.fr");
   }
 }
+
+ipcMain.on(
+  "notify",
+  (_event, { title, body }: { title: string; body: string }) => {
+    if (Notification.isSupported()) {
+      new Notification({ title, body }).show();
+    }
+  },
+);
 
 app.whenReady().then(() => {
   createWindow();
