@@ -1,4 +1,4 @@
-import { api } from "../../../api/axios";
+import { api } from "../../api/axios";
 import { ConfigProvider, Dropdown, MenuProps } from "antd";
 import { Ellipsis } from "lucide-react";
 import { useEffect, useState } from "react";

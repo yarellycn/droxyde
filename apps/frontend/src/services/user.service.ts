@@ -1,4 +1,4 @@
-import { userApi } from "../../api/user.api";
+import { userApi } from "../api/user.api";
 
 export const userService = {
   getCurrentUser: async () => {

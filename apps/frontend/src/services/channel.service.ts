@@ -1,4 +1,4 @@
-import { channelApi } from "../../api/channel.api";
+import { channelApi } from "../api/channel.api";
 
 export const channelService = {
   createChannel: async (serverId: string, name: string, type: boolean) => {

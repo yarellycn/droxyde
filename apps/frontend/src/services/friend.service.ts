@@ -1,4 +1,4 @@
-import { friendApi } from "../../api/friend.api";
+import { friendApi } from "../api/friend.api";
 
 export const friendService = {
   getFriend: async () => {

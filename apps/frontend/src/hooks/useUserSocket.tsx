@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "../../api/axios";
+import { api } from "../api/axios";
 import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,

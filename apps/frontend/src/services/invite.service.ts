@@ -1,4 +1,4 @@
-import { inviteApi } from "../../api/invite.api";
+import { inviteApi } from "../api/invite.api";
 
 export const inviteService = {
   copyLink: async (serverId: string) => {

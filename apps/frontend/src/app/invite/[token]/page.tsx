@@ -1,6 +1,6 @@
 "use client";
 
-import { api } from "../../../../api/axios";
+import { api } from "../../../api/axios";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";

@@ -20,7 +20,7 @@ import {
   TypingUser,
   User,
 } from "@repo/types";
-import { api } from "../../api/axios";
+import { api } from "../api/axios";
 import { socketJoin, socketTypingGet } from "@/lib/socket";
 import { messageService } from "@/services/message.service";
 import { channelService } from "@/services/channel.service";
