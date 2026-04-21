@@ -253,13 +253,13 @@ export default function Home() {
                     <div
                       className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
                     >
-                      {getInitials(frd.name)}
+                      {getInitials(frd.sender.name)}
                     </div>
                     <div className="flex-1">
                       <p
                         className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
                       >
-                        {frd.name}
+                        {frd.sender.name}
                       </p>
                       <p
                         className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}

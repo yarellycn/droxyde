@@ -4,7 +4,7 @@
   "description": "",
   "main": "dist/main.js",
   "scripts": {
-    "dev": "tsc && node_modules\\electron\\dist\\electron.exe dist/main.js",
+    "dev": "tsc && node start.js",
     "build": "tsc",
     "make": "electron-forge make"
   },
