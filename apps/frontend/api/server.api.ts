@@ -3,7 +3,12 @@ import { api } from "./axios";
 
 export const serverApi = {
   createServer: async (name: string) => {
-    await api.post("/servers", { name }, { withCredentials: true });
+    const response = await api.post(
+      "/servers",
+      { name },
+      { withCredentials: true },
+    );
+    return response.data;
   },
 
   getUserServers: async () => {

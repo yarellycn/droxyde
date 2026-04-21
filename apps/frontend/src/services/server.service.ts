@@ -3,7 +3,7 @@ import { serverApi } from "../../api/server.api";
 
 export const serverService = {
   createServer: async (name: string) => {
-    await serverApi.createServer(name);
+    return await serverApi.createServer(name);
   },
 
   getLastUserServer: async () => {
