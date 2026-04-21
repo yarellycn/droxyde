@@ -57,23 +57,28 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     const fetcherServer = async () => {
-      setWaitingFriend(await friendService.getWaitingFriendRequest());
-      setPendingFriend(await friendService.getPendingFriendRequest());
-      setFriend(await friendService.getFriend());
-      setServerList(await serverService.getUserServers());
-      setServerCounter((await serverService.getUserServers()).length);
-      setCountNotify([
-        {
-          waiting: await friendService
-            .getPendingFriendRequest()
-            .then((res) => res.length),
-        },
-      ]);
+      try {
+        setWaitingFriend(await friendService.getWaitingFriendRequest());
+        setPendingFriend(await friendService.getPendingFriendRequest());
+        setFriend(await friendService.getFriend());
+        const servers = await serverService.getUserServers();
+        setServerList(servers);
+        setServerCounter(servers.length);
+        
+        const pending = await friendService.getPendingFriendRequest();
+        setCountNotify([
+          {
+            waiting: pending.length,
+          },
+        ]);
 
-      // Récupération des infos de l'utilisateur
-      const user = await api.get("/me", { withCredentials: true });
-      setUserData(user.data);
-      socketJoin(user.data.id);
+        // Récupération des infos de l'utilisateur
+        const user = await api.get("/me", { withCredentials: true });
+        setUserData(user.data);
+        socketJoin(user.data.id);
+      } catch (error) {
+        console.error("Failed to fetch initial user data:", error);
+      }
     };
     fetcherServer();
   }, []);
