@@ -1,12 +1,9 @@
-import LoginForm from "@/features/auth/LoginForm";
-import {useTranslations} from "next-intl";
-
-
+import LoginForm from "@/app/auth/LoginForm";
+import { useTranslations } from "next-intl";
 
 export default function LoginPage() {
-  
   const t = useTranslations("login");
-  
+
   return (
     <div className="min-h-screen flex flex-col align-middle justify-center">
       <h1 className="text-white text-center text-7xl font-semibold mt-4">

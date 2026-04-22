@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import ServerProfile from "@/features/profile/ServerProfile";
+import ServerProfile from "@/components/features/profile/ServerProfile";
 import { socketJoin, socketSendUser } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
