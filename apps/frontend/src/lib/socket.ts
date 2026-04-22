@@ -68,3 +68,7 @@ export const socketTypingGet = (roomId: string): Promise<TypingGetResponse> => {
     });
   });
 };
+
+export const socketUserOnline = (userId: string) => {
+  getSocket().emit("user_online", userId);
+};
