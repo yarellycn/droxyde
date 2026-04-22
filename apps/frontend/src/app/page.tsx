@@ -158,6 +158,7 @@ export default function Home() {
   };
 
   const handleSelectGif = async (gifUrl: string) => {
+    console.log("Selected GIF URL:", gifUrl);
     setShowGifPicker(false);
     if (!userData) return;
     try {
@@ -599,6 +600,7 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setShowGifPicker((v) => !v)}
+                  className="cursor-pointer"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

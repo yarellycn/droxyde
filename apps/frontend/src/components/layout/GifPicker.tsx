@@ -153,7 +153,8 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
               <img
                 src={getGifUrl(gif)}
                 alt={gif.title ?? "gif"}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover cursor-pointer rounded-sm"
+                onClick={ () => onSelect(getGifUrl(gif)) }
               />
             </div>
           ))}
