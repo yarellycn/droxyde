@@ -552,7 +552,7 @@ export default function Home() {
                   onClose={() => setShowGifPicker(false)}
                 />
               )}
-              <div>
+              <div className="flex bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:ring-0 focus:border-[#895af6] items-center place-content-between">
                 <input
                   type="text"
                   value={userMessage}
@@ -562,12 +562,11 @@ export default function Home() {
                     userMessage.length === 0
                       ? "text-[#8a94a899]"
                       : "text-[#f2f5f8]"
-                  } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+                  } focus:outline-none w-full`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowGifPicker((v) => !v)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a94a8] hover:text-[#f2f5f8]"
                 >
                   <svg
                     xmlns="http://www.w3.org/2000/svg"

@@ -141,7 +141,7 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
           placeholder="Recherche sur Klipy"
           className={`${inter.className} ${
             query.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
-          } outline-none`}
+          } outline-none w-full`}
         />
       </div>
       <div className="w-full h-85 overflow-y-auto">
@@ -159,7 +159,6 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
           ))}
         </div>
       </div>
-      {/* <p className="w-100 h-10">Powered by Klipy</p> */}
     </div>
   );
 }
