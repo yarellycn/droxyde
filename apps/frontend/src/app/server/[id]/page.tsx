@@ -34,7 +34,8 @@ export default function ServerPage() {
     id: string;
     name: string;
   }>({ id: "", name: "" });
-  const [userList, setUserList] = useState<UserFromServerData[]>([]);
+  const { userList, setUserList } = useServer();
+
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
     useServer();
   const { channelList, setChannelList } = useServer();
@@ -159,6 +160,7 @@ export default function ServerPage() {
     setRoomServer,
     setServerInfo,
     setUserData,
+    setUserList,
   ]);
 
   return (

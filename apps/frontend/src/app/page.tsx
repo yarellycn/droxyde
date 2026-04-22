@@ -160,17 +160,6 @@ export default function Home() {
     });
   };
 
-  useEffect(() => {
-    const fetcherServer = async () => {
-      // Vérification de l'url pour afficher la popup de kick
-      if (url == "/?state=kick") {
-        router.push("/");
-      }
-    };
-
-    fetcherServer();
-  }, [router, setCountNotify, setFriend, url]);
-
   return (
     <div className="flex">
       {/* Amis */}
