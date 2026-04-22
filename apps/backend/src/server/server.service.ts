@@ -15,14 +15,20 @@ export class ServerService {
   constructor(private prisma: PrismaService) {}
 
   // Création d'un serveur
-  async addServer(serverName: string): Promise<PostServerForUser> {
+  async addServer(
+    serverName: string,
+    description: string | undefined,
+    imageUrl: string | null,
+  ): Promise<PostServerForUser> {
     return await this.prisma.server.create({
       data: {
         id: uuidv4(),
         name: serverName,
+        description: description, // Ajout de la description
+        imageUrl: imageUrl, // Ajout de l'URL de l'icône
       },
       select: {
-        id: true,
+        id: true, // On ne retourne que l'ID comme défini dans ton type
       },
     });
   }
@@ -96,7 +102,7 @@ export class ServerService {
         id: true,
         name: true,
         createdAt: true,
-        avatar: true,
+        imageUrl: true,
       },
     });
   }

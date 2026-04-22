@@ -1,15 +1,17 @@
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+// import { ValidationPipe } from '@nestjs/common';
 import { AppModule } from './app.module';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { Request, Response, NextFunction, json, urlencoded } from 'express';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { join } from 'path';
 
 //Fonction principale qui démarre l'application NestJS.
 //NestFactory.create() construit toute l'application à partir de AppModule
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false, // Requis pour fonctionner avec betterAuth
   });
 
@@ -21,13 +23,21 @@ async function bootstrap() {
 
   // On active le JSON pour toutes les routes SAUF celles de l'auth
   app.use((req: Request, res: Response, next: NextFunction) => {
+    const isAuth = req.originalUrl.startsWith('/api/auth');
+    const isMultipart = req.headers['content-type']?.includes(
+      'multipart/form-data',
+    );
     // Si la requête va vers /api/auth, on laisse BetterAuth gérer le flux brut (raw)
-    if (req.originalUrl.startsWith('/api/auth')) {
+    if (isAuth || isMultipart) {
       next();
     } else {
       // Sinon, on parse le JSON normalement pour nos contrôleurs NestJS
       json()(req, res, next);
     }
+  });
+
+  app.useStaticAssets(join(__dirname, '..', 'uploads'), {
+    prefix: '/static',
   });
 
   app.use(urlencoded({ extended: true }));

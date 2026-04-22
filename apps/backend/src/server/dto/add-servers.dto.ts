@@ -1,6 +1,10 @@
-import { IsString } from 'class-validator';
+import { IsOptional, IsString } from 'class-validator';
 
 export class AddServerRequeteDto {
   @IsString()
   readonly name!: string;
+
+  @IsOptional() // Indique que ce champ n'est pas obligatoire
+  @IsString()
+  readonly description?: string;
 }
