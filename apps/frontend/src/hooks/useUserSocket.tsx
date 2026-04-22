@@ -150,6 +150,17 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             setWaitingFriend(await friendService.getWaitingFriendRequest());
             break;
           }
+
+          case "typing_send": {
+            setTypingUsers((prev) => [...prev, el.data]);
+            break;
+          }
+
+          case "typing_stop": {
+            setTypingUsers((prev) =>
+              prev.filter((prv) => prv.userId !== el.data.userId),
+            );
+          }
         }
       },
       [router],

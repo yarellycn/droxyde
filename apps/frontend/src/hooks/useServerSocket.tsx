@@ -21,7 +21,7 @@ import {
   User,
 } from "@repo/types";
 import { api } from "../api/axios";
-import { socketJoin, socketTypingGet } from "@/lib/socket";
+import { socketJoin } from "@/lib/socket";
 import { messageService } from "@/services/message.service";
 import { channelService } from "@/services/channel.service";
 import { serverService } from "@/services/server.service";
@@ -111,17 +111,21 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
-          case "channel_load_typing_message": {
-            socketTypingGet(roomChannel).then((res) => {
-              if (res.ok) {
-                setTypingUsers(res.payload);
-              }
-            });
+          case "typing_send": {
+            if (el.data.userId !== userData?.id) {
+              setTypingUsers((prev) => [...prev, el.data]);
+            }
             break;
+          }
+
+          case "typing_stop": {
+            setTypingUsers((prev) =>
+              prev.filter((prv) => prv.userId !== el.data.userId),
+            );
           }
         }
       },
-      [roomChannel],
+      [userData?.id],
     ),
     userData,
   );

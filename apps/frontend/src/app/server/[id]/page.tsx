@@ -8,10 +8,14 @@ import {
   Trash,
   Users,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import ServerProfile from "@/components/features/profile/ServerProfile";
-import { socketJoin, socketSendUser } from "@/lib/socket";
+import {
+  socketJoin,
+  socketSendUser,
+  socketStopTyping,
+  socketTyping,
+} from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useUser } from "@/hooks/useUserSocket";
@@ -23,6 +27,7 @@ import { serverService } from "@/services/server.service";
 import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
 import { messageService } from "@/services/message.service";
+import ServerProfile from "@/components/features/profile/ServerProfile";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -38,6 +43,7 @@ export default function ServerPage() {
 
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
     useServer();
+  const { setTypingUsers, typingUsers } = useServer();
   const { channelList, setChannelList } = useServer();
   const { serverInfo, setServerInfo } = useServer();
   const { setUserData } = useUser();
@@ -56,6 +62,7 @@ export default function ServerPage() {
     setRoomChannel(channelId);
     socketJoin(channelId);
     setChannelId(channelId);
+    setTypingUsers([]);
     setHistoryChannelMessage(
       await messageService.getChannelMessages(channelId),
     );
@@ -100,6 +107,7 @@ export default function ServerPage() {
       await messageService.getChannelMessages(roomChannel),
     );
     socketSendUser(roomChannel, "channel_message", { id: userData?.id });
+    socketStopTyping(channelId, userData?.id ?? "", "typing_stop");
     setUserMessage("");
   };
 
@@ -110,6 +118,20 @@ export default function ServerPage() {
     );
 
     socketSendUser(channelId, "channel_message_delete", { id: channelId });
+  };
+
+  const handleTypingUser = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value !== "") {
+      socketTyping(
+        channelId,
+        userData?.id ?? "",
+        userData?.name ?? "",
+        "typing_send",
+      );
+    } else {
+      socketStopTyping(channelId, userData?.id ?? "", "typing_stop");
+    }
+    setUserMessage(e.target.value);
   };
 
   useEffect(() => {
@@ -314,10 +336,19 @@ export default function ServerPage() {
             className="w-full p-4 shrink-0"
             onSubmit={(e) => handleSendMessage(e)}
           >
+            {typingUsers.length > 0 && (
+              <span
+                className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
+              >
+                {typingUsers.map((user) => user.name).join(", ")}
+                {typingUsers.length === 1 ? " est" : " sont"} en train
+                d&apos;écrire
+              </span>
+            )}
             <input
               type="text"
               value={userMessage}
-              onChange={(e) => setUserMessage(e.target.value)}
+              onChange={(e) => handleTypingUser(e)}
               placeholder={`Message dans #${selectChannel.name}`}
               className={`${inter.className} ${
                 userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"

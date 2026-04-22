@@ -9,9 +9,13 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { socketSendUser, getSocket } from "@/lib/socket";
+import { ChangeEvent, useEffect, useState } from "react";
+import {
+  socketSendUser,
+  getSocket,
+  socketTyping,
+  socketStopTyping,
+} from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
@@ -33,15 +37,12 @@ export default function Home() {
   const { serverCounter } = useUser();
   const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
   const { userData } = useUser();
-  const { countNotify, setCountNotify } = useUser();
+  const { countNotify } = useUser();
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
   const { addToast } = useToast();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const url = `${pathname}?${searchParams.toString()}`;
+  const { setTypingUsers, typingUsers } = useUser();
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
@@ -130,6 +131,8 @@ export default function Home() {
     const response = await userService.getUserById(friendId);
     setReceiverName(response.name);
     setHistoryPrivateMessage(await messageService.getPrivateMessages(friendId));
+    socketStopTyping(friendId, userData?.id ?? "", "typing_stop");
+    setTypingUsers([]);
   };
 
   const handleSendMessage = async (
@@ -160,6 +163,21 @@ export default function Home() {
     socketSendUser(receiverId, "user_private_message_delete", {
       id: userData?.id,
     });
+  };
+
+  const handleTypingUser = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value !== "") {
+      console.log("rece");
+      socketTyping(
+        receiverId,
+        userData?.id ?? "",
+        userData?.name ?? "",
+        "typing_send",
+      );
+    } else {
+      socketStopTyping(receiverId, userData?.id ?? "", "typing_stop");
+    }
+    setUserMessage(e.target.value);
   };
 
   return (
@@ -531,10 +549,19 @@ export default function Home() {
             className="w-full p-4"
             onSubmit={(e) => handleSendMessage(e, receiverId)}
           >
+            {typingUsers.length > 0 && (
+              <span
+                className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
+              >
+                {typingUsers.map((user) => user.name).join(", ")}
+                {typingUsers.length === 1 ? " est" : " sont"} en train
+                d&apos;écrire
+              </span>
+            )}
             <input
               type="text"
               value={userMessage}
-              onChange={(e) => setUserMessage(e.target.value)}
+              onChange={(e) => handleTypingUser(e)}
               placeholder={`Message à ${receiverName}`}
               className={`${inter.className} ${
                 userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"

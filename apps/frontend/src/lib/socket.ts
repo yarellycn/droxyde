@@ -29,6 +29,23 @@ export const socketJoin = async (id: string) => {
   getSocket().emit("joinRoom", id);
 };
 
+export const socketTyping = async (
+  roomId: string,
+  userId: string,
+  name: string,
+  flag: string,
+) => {
+  getSocket().emit("typing_start", { roomId, userId, name, flag });
+};
+
+export const socketStopTyping = async (
+  roomId: string,
+  userId: string,
+  flag: string,
+) => {
+  getSocket().emit("typing_stop", { roomId, userId, flag });
+};
+
 export const socketSendUser = async (
   room: string,
   flag: string,
