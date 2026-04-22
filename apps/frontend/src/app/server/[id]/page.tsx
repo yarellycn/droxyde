@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { ChangeEvent, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import ServerProfile from "@/features/profile/ServerProfile";
 import {
   socketJoin,
   socketSendUser,
@@ -28,6 +27,7 @@ import { serverService } from "@/services/server.service";
 import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
 import { messageService } from "@/services/message.service";
+import ServerProfile from "@/components/features/profile/ServerProfile";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);

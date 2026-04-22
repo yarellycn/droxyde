@@ -26,6 +26,7 @@ import { friendService } from "@/services/friend.service";
 import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
+import { authClient } from "@/lib/auth-client";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -49,8 +50,9 @@ export default function Home() {
   function getDmRoomId(userA: string, userB: string) {
     return [userA, userB].sort().join("_");
   }
-
+  const { data: session } = authClient.useSession();
   useEffect(() => {
+    if (!session) return;
     const fetcher = async () => {
       // Récupération des informations de l'utilisateur
       const res = await userService.getCurrentUser();

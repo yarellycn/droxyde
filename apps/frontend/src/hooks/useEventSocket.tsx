@@ -30,8 +30,7 @@ export function useEventSocket<T extends SocketMsgType>(
       // Notification desktop si on est dans Electron
       if (
         typeof window !== "undefined" &&
-        "electron" in window &&
-        document.hidden // La fenêtre est en arrière-plan
+        "electron" in window // La fenêtre est en arrière-plan
       ) {
         const w = window as Window & {
           electron: { notify: (t: string, b: string) => void };

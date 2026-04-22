@@ -32,7 +32,6 @@ export default function ServerProfile({
   const [serverName, setServerName] = useState("");
   const [roleName, setRoleName] = useState("");
   const [copyClipBoard, setCopyClipBoard] = useState(false);
-  const { addToast } = useToast();
   const { serverInfo, setServerInfo } = useServer();
   const { setServerList } = useUser();
   const t = useTranslations("toastMessages");
