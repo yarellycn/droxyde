@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { Search } from "lucide-react";
+import { inter } from "@/app/font";
 
 interface KlipyGif {
   id: number;
@@ -80,11 +81,11 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
       clearTimeout(timerRef.current);
     }
     timerRef.current = setTimeout(() => {
-        console.log("Fetching gifs for query:", query);
-        fetchGifs(query, 1);
+      console.log("Fetching gifs for query:", query);
+      fetchGifs(query, 1);
     }, 200);
     return () => {
-        if (timerRef.current) {
+      if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
     };
@@ -116,7 +117,11 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
    * @returns : URL du gif ou chaîne vide
    */
   const getGifUrl = (gif: KlipyGif): string => {
-    const gifUrl =  gif.file.md?.gif?.url || gif.file.hd?.gif?.url || gif.file.sm?.gif?.url || "";
+    const gifUrl =
+      gif.file.md?.gif?.url ||
+      gif.file.hd?.gif?.url ||
+      gif.file.sm?.gif?.url ||
+      "";
     if (!gifUrl) {
       console.log("No valid URL found for this gif:", gif);
     }
@@ -124,20 +129,37 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
   };
 
   return (
-    <div ref={containerRef} className="w-100 h-100 bg-white">
-      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Recherche sur Klipy" className="bg-gray-200 w-full h-10"></input>
-      <div className="w-full h-80">
+    <div
+      ref={containerRef}
+      className="absolute w-100 h-100 bottom-full right-0 border border-[#353a5099] bg-[#1d2434] rounded-[.6rem] mb-6 p-2 flex flex-col gap-2"
+    >
+      <div className="w-full h-10 p-2 outline-none rounded-[.6rem] bg-[#262b40] border border-[#353a5099] focus:border-[#895af6] flex items-center gap-2">
+        <Search size={16} color="#deddda" />
+        <input
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder="Recherche sur Klipy"
+          className={`${inter.className} ${
+            query.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
+          } outline-none`}
+        />
+      </div>
+      <div className="w-full h-85 overflow-y-auto">
         {loading && <p>Loading...</p>}
         {!loading && gifs.length === 0 && <p>No results</p>}
         <div className="grid grid-cols-3 gap-2 p-2">
           {gifs.map((gif) => (
             <div key={gif.id} className="w-full h-full">
-              <img src={getGifUrl(gif)} alt={gif.title ?? "gif"} className="w-full h-full object-cover" />
+              <img
+                src={getGifUrl(gif)}
+                alt={gif.title ?? "gif"}
+                className="w-full h-full object-cover"
+              />
             </div>
           ))}
         </div>
       </div>
-      <p className="w-100 h-10">Powered by Klipy</p>
+      {/* <p className="w-100 h-10">Powered by Klipy</p> */}
     </div>
   );
 }

@@ -9,7 +9,7 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { socketSendUser, getSocket } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
@@ -153,15 +153,17 @@ export default function Home() {
     setShowGifPicker(false);
     if (!userData) return;
     try {
-      const res = await api.post("messages/private", { receiverId, message: gifUrl, name: userData.name},
-        { withCredentials: true}
+      await messageService.sendPrivateMessage(receiverId, gifUrl, receiverName);
+      setHistoryPrivateMessage(
+        await messageService.getPrivateMessages(receiverId),
       );
-      setHistoryPrivateMessage((prev) => [...prev, res.data]);
-      socketSendUser(receiverId, "user_private_message", res.data);
+      socketSendUser(receiverId, "user_private_message", {
+        receiverId: userData.id,
+      });
     } catch (e) {
       console.error(e);
     }
-  }
+  };
 
   const handleDeleteMessage = async (messageId: string) => {
     await messageService.deletePrivateMessages(messageId);
@@ -550,18 +552,34 @@ export default function Home() {
                   onClose={() => setShowGifPicker(false)}
                 />
               )}
-              <button type="button" onClick={() => setShowGifPicker(true)}>GIF</button>
-              <input
-                type="text"
-                value={userMessage}
-                onChange={(e) => setUserMessage(e.target.value)}
-                placeholder={`Message à ${receiverName}`}
-                className={`${inter.className} ${
-                  userMessage.length === 0
-                    ? "text-[#8a94a899]"
-                    : "text-[#f2f5f8]"
-                } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-              />
+              <div>
+                <input
+                  type="text"
+                  value={userMessage}
+                  onChange={(e) => setUserMessage(e.target.value)}
+                  placeholder={`Message à ${receiverName}`}
+                  className={`${inter.className} ${
+                    userMessage.length === 0
+                      ? "text-[#8a94a899]"
+                      : "text-[#f2f5f8]"
+                  } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowGifPicker((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8a94a8] hover:text-[#f2f5f8]"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24px"
+                    viewBox="0 -960 960 960"
+                    width="24px"
+                    fill="#CCCCCC"
+                  >
+                    <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm240-160h60v-240h-60v240Zm-160 0h80q17 0 28.5-11.5T400-400v-80h-60v60h-40v-120h100v-20q0-17-11.5-28.5T360-600h-80q-17 0-28.5 11.5T240-560v160q0 17 11.5 28.5T280-360Zm280 0h60v-80h80v-60h-80v-40h120v-60H560v240ZM200-200v-560 560Z" />
+                  </svg>
+                </button>
+              </div>
             </div>
           </form>
         </div>
