@@ -192,7 +192,7 @@ export type RoleChecked = {
 };
 
 export interface TypingMessageUsers {
-  flag: "channel_load_typing_message";
+  flag: "typing_send" | "typing_stop";
   data: {
     userId: string;
     name: string;
@@ -216,8 +216,8 @@ export interface ServerDeleteSocket {
 }
 
 export interface TypingUser {
-  userId: string;
   name: string;
+  userId: string;
 }
 
 export interface UserContextMenuProps {

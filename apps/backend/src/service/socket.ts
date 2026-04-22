@@ -5,7 +5,7 @@ import {
 } from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { TypingService } from './typing';
-import { TypingUser, UserTypingDto } from '../dto/typing.dto';
+import { UserTypingDto } from '../dto/typing.dto';
 
 @WebSocketGateway({ namespace: '/chat', cors: { origin: '*' } })
 export class ChatGateway {
@@ -31,37 +31,35 @@ export class ChatGateway {
 
   @SubscribeMessage('typing_start')
   handleTypingStart(client: Socket, payload: UserTypingDto) {
-    const { roomId, userId, name } = payload;
-    this.typingService.addTyping(roomId, userId, name);
+    const { roomId, userId, name, flag } = payload;
+
+    const { isNew } = this.typingService.startTyping(
+      roomId,
+      userId,
+      name,
+      flag,
+      (expiredUser) => {
+        this.wss.to(roomId).emit('typing_update', expiredUser);
+      },
+    );
+
+    if (isNew) {
+      this.wss.to(roomId).emit('typing_update', {
+        flag,
+        data: { userId, name },
+      });
+    }
   }
 
   @SubscribeMessage('typing_stop')
   handleTypingStop(client: Socket, payload: UserTypingDto) {
-    const { roomId, userId } = payload;
-    this.typingService.removeTyping(roomId, userId);
-  }
+    const { roomId, userId, flag } = payload;
 
-  @SubscribeMessage('typing_load')
-  handleTypingLoad(client: Socket, payload: UserTypingDto) {
-    const { roomId } = payload;
-    const users = this.typingService.getTyping(roomId);
-    client.emit('serverToUser', { users });
-  }
+    this.typingService.stopTyping(roomId, userId);
 
-  @SubscribeMessage('typing_get')
-  handleTypingGet(
-    client: Socket,
-    payload: UserTypingDto,
-  ): { ok: boolean; payload: TypingUser[] } {
-    const { roomId } = payload;
-
-    const users = this.typingService.getTyping(roomId);
-
-    client.emit('serverToUser', { users });
-
-    return {
-      ok: true,
-      payload: users,
-    };
+    this.wss.to(roomId).emit('typing_update', {
+      flag,
+      data: { userId },
+    });
   }
 }
