@@ -7,8 +7,7 @@ import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
-import {useTranslations} from "next-intl";
+import { useTranslations } from "next-intl";
 
 interface UserProfileProps {
   onClose: () => void;
@@ -22,8 +21,6 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
   const t = useTranslations("userProfile");
-  
-  
 
   useEffect(() => {
     if (session?.user) {
@@ -52,7 +49,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
       await authClient.changeEmail({
         newEmail: email,
       });
-      addToast(t("userUpdateSuccess"), "success");   
+      addToast(t("userUpdateSuccess"), "success");
       setIsEditing(false);
     } catch (e) {
       addToast(t("userUpdateError"), "error");
@@ -97,9 +94,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
         >
           <div className="flex items-center justify-center gap-4">
             {isEditing ? <Check /> : <Pencil />}
-            {isEditing
-              ? t("registerModif")
-              : t("editButton2")}
+            {isEditing ? t("registerModif") : t("editButton2")}
           </div>
         </Button>
         {!isEditing && (

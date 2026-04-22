@@ -10,7 +10,6 @@ import {
   Zap,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { socketSendUser, getSocket } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
@@ -24,6 +23,7 @@ import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
 import { api } from "@/api/axios";
+import { authClient } from "@/lib/auth-client";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -34,15 +34,11 @@ export default function Home() {
   const { serverCounter } = useUser();
   const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
   const { userData } = useUser();
-  const { countNotify, setCountNotify } = useUser();
+  const { countNotify } = useUser();
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
   const { addToast } = useToast();
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const url = `${pathname}?${searchParams.toString()}`;
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
@@ -51,8 +47,9 @@ export default function Home() {
   function getDmRoomId(userA: string, userB: string) {
     return [userA, userB].sort().join("_");
   }
-
+  const { data: session } = authClient.useSession();
   useEffect(() => {
+    if (!session) return;
     const fetcher = async () => {
       // Récupération des informations de l'utilisateur
       const res = await userService.getCurrentUser();
@@ -60,7 +57,7 @@ export default function Home() {
     };
 
     fetcher();
-  }, []);
+  }, [session]);
 
   useEffect(() => {
     if (!localId || !receiverId) return;
@@ -141,7 +138,7 @@ export default function Home() {
     await messageService.sendPrivateMessage(
       receiverId,
       userMessage,
-      receiverName,
+      userData?.name ?? "",
     );
     setHistoryPrivateMessage(
       await messageService.getPrivateMessages(receiverId),
@@ -166,16 +163,16 @@ export default function Home() {
     }
   }
 
-  useEffect(() => {
-    const fetcherServer = async () => {
-      // Vérification de l'url pour afficher la popup de kick
-      if (url == "/?state=kick") {
-        router.push("/");
-      }
-    };
+  const handleDeleteMessage = async (messageId: string) => {
+    await messageService.deletePrivateMessages(messageId);
+    setHistoryPrivateMessage(
+      await messageService.getPrivateMessages(receiverId),
+    );
 
-    fetcherServer();
-  }, [router, setCountNotify, setFriend, url]);
+    socketSendUser(receiverId, "user_private_message_delete", {
+      id: userData?.id,
+    });
+  };
 
   return (
     <div className="flex">
@@ -530,9 +527,10 @@ export default function Home() {
                       createdAt={prev.createdAt}
                       currentMessage={prev.message}
                       messageId={prev.id}
-                      senderId={userData?.id ?? ""}
-                      roomId={receiverId}
+                      senderId={prev.senderId}
+                      roomId={prev.receiverId}
                       isDM={true}
+                      handleDeleteMessage={handleDeleteMessage}
                     />
                   </li>
                 ))}

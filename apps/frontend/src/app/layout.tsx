@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
-import "../app/globals.css";
+import "./globals.css";
 import { AuthGate } from "@/providers/AuthGate";
 import { ToastProvider } from "@/components/ui/ToastContext";
 import { UserProvider } from "@/hooks/useUserSocket";
 import { NextIntlClientProvider } from "next-intl";
-import LanguageSwitcher from "@/components/layout/LanguageSwitcher";
 import { cookies } from "next/headers";
 import { messages, AppLocale } from "@/messages";
 import { ServerProvider } from "@/hooks/useServerSocket";
-import ServerList from "@/features/server/ServerList";
+import ServerList from "@/components/features/server/ServerList";
 
 export const metadata: Metadata = {
   title: "Droxyde (pas un clone)",

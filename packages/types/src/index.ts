@@ -17,6 +17,7 @@ export interface Friend {
   userId: string;
   sender: User;
   receiver: User;
+  name: string;
 }
 
 export interface Server {
@@ -179,7 +180,8 @@ export type SocketTypes<D = SocketMsgType> = D;
 export type SocketMsgType =
   | SocketUserType
   | SocketServerType
-  | SocketChannelType;
+  | SocketChannelType
+  | ServerDeleteSocket;
 
 export type Setter<T> = (value: T | ((prev: T) => T)) => void;
 
@@ -204,6 +206,13 @@ export interface UserFromServer {
 export interface UserFromServerData {
   id: string;
   name: string;
+}
+
+export interface ServerDeleteSocket {
+  flag: "server_delete";
+  data: {
+    id: string;
+  };
 }
 
 export interface TypingUser {

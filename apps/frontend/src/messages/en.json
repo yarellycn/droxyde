@@ -9,7 +9,7 @@
     "identifierPlaceholder": "Ex: SkyGamer, Lina_Art, Max42, example@mail.com",
     "password": "Password",
     "passwordPlaceholder": "Enter your password.",
-    "submit": "Log in",
+    "submit": "Login",
     "loginSubtitle": "No account yet?",
     "login": "Register",
     "error": "An error occurred while logging in. Check your info and try again."

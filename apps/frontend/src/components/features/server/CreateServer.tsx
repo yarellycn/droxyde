@@ -7,23 +7,46 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { serverService } from "@/services/server.service";
 import { socketJoin } from "@/lib/socket";
+import { useUpload } from "@/hooks/useUpload";
+import Image from "next/image";
+import { ImageCropper } from "@/components/layout/ImageCropper";
 
 export default function CreateServer({
   handleClose,
 }: {
   handleClose: () => void;
 }) {
-  const [serverName, setServerName] = useState("");
+  const [serverName, setServerName] = useState<string>("");
+  const [description, setDescription] = useState<string>("");
+  const [finalBlob, setFinalBlob] = useState<Blob | null>(null);
+
+  const { setServerList, setServerCounter } = useUser();
+
   const router = useRouter();
-  const { setServerList } = useUser();
-  const { setServerCounter } = useUser();
+  const { file, setFile, error, handleFile } = useUpload(5, [
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+  ]);
 
   const handleCreateServer = async (
     e: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLFormElement>,
   ) => {
+    e.preventDefault();
     try {
-      e.preventDefault();
+      // const utilisé tant que la back ne sera pas modifié pour accepter formData
+      // Ajout des formData
+      const formData = new FormData();
+      formData.append("name", serverName);
+      formData.append("description", description);
+      if (finalBlob) formData.append("file", finalBlob, "icon.webp");
+
       const newServer = await serverService.createServer(serverName);
+
+      //TODO: A utiliser lorsque le back aura été modifié
+      // const newServer = await serverService.createServer(formData);
+
       setServerList(await serverService.getUserServers());
       setServerCounter((await serverService.getUserServers()).length);
       socketJoin(newServer.id);
@@ -36,6 +59,15 @@ export default function CreateServer({
 
   return (
     <div className="fixed inset-0 bg-[#1b1e2dcc] backdrop-blur-xs flex items-center justify-center z-50">
+      {/* Affiche le Cropper si une image est sélectionnée mais pas encore validée */}
+      {file && !finalBlob && (
+        <ImageCropper
+          image={URL.createObjectURL(file)}
+          onCropComplete={(blob: Blob) => setFinalBlob(blob)}
+          onCancel={() => setFile(null)}
+        />
+      )}
+
       <div className="max-w-100 w-full p-6 border border-[#895af673] bg-[#1d2434] rounded-[.6rem] mb-6">
         <div className="flex justify-between items-center mb-6">
           <h1
@@ -50,19 +82,35 @@ export default function CreateServer({
             onClick={handleClose}
           />
         </div>
-
+        {/* Affichage de l'image de server */}
         <div className="mb-6">
           <label className="flex flex-col items-center cursor-pointer group">
-            <input type="file" className="hidden" />
+            <input
+              type="file"
+              className="hidden"
+              accept="image/*"
+              onChange={handleFile}
+            />
 
             <div className="w-20 h-20 rounded-xl border-2 border-dashed text-[#6b7280] hover:text-[#895af6] border-[#353a50] flex items-center justify-center bg-[#262b40] hover:border-[#895af6] transition">
-              <Gamepad2 size={32} />
+              {finalBlob ? (
+                <Image
+                  src={URL.createObjectURL(finalBlob)}
+                  className="w-full h-full object-cover"
+                  alt="server icon"
+                  width={32}
+                  height={32}
+                />
+              ) : (
+                <Gamepad2 size={32} />
+              )}
             </div>
 
             <span className="text-[#8a94a8] text-[.75rem] leading-4 m-0 mt-2">
               Icône du serveur
             </span>
           </label>
+          {error && <p className="text-red-500 text-xs mt-2">{error}</p>}
         </div>
 
         <form onSubmit={(e) => handleCreateServer(e)}>
@@ -77,6 +125,7 @@ export default function CreateServer({
               onChange={(e) => setServerName(e.target.value)}
               type="text"
               placeholder="Mon super serveur"
+              required={true}
               className={`${inter.className} w-full mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 pt-3 pb-3 pl-4 pr-4 border border-[#353a50] rounded-xl flex-1 focus:outline-none focus:ring-0 focus:border-[#895af6]`}
             />
           </div>
@@ -89,6 +138,7 @@ export default function CreateServer({
             <textarea
               placeholder="Décris ton serveur..."
               className={`${inter.className} w-full h-24 resize-none mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 pt-3 pb-3 pl-4 pr-4 border border-[#353a50] rounded-xl focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+              onChange={(e) => setDescription(e.target.value)}
             ></textarea>
           </div>
           <div className="flex gap-3 mt-6">

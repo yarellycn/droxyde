@@ -8,6 +8,7 @@ import {
   ClipboardCheck,
   Plus,
   Shield,
+  Trash,
   Trash2,
   User,
   X,
@@ -18,6 +19,7 @@ import { useUser } from "@/hooks/useUserSocket";
 import { useState } from "react";
 import { inviteService } from "@/services/invite.service";
 import { useServer } from "@/hooks/useServerSocket";
+import { socketSendUser } from "@/lib/socket";
 
 export default function ServerProfile({
   close,
@@ -30,8 +32,7 @@ export default function ServerProfile({
   const [serverName, setServerName] = useState("");
   const [roleName, setRoleName] = useState("");
   const [copyClipBoard, setCopyClipBoard] = useState(false);
-  const { addToast } = useToast();
-  const { setServerInfo } = useServer();
+  const { serverInfo, setServerInfo } = useServer();
   const { setServerList } = useUser();
   const t = useTranslations("toastMessages");
 
@@ -52,6 +53,12 @@ export default function ServerProfile({
   const handleCopyInvite = async () => {
     await navigator.clipboard.writeText(await inviteService.copyLink(serverId));
     setCopyClipBoard(true);
+  };
+
+  const handleDeleteServer = async () => {
+    await serverService.deleteServer(serverInfo?.id ?? "");
+    setServerList(await serverService.getUserServers());
+    socketSendUser("global-server", "server_delete", { id: serverInfo?.id });
   };
 
   return (
@@ -90,17 +97,26 @@ export default function ServerProfile({
                     <Ban size={16} /> Blacklist
                   </li>
                 </div>
-                <li
-                  onClick={handleCopyInvite}
-                  className={`${inter.className} flex items-center gap-2 border-t border-[#353a5080] text-[#8a94a8] hover:text-[#f2f5f8] hover:bg-[#161b27]" font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
-                >
-                  {!copyClipBoard ? (
-                    <Clipboard size={16} />
-                  ) : (
-                    <ClipboardCheck size={16} />
-                  )}
-                  Copy Invite
-                </li>
+                <div>
+                  <li
+                    onClick={handleCopyInvite}
+                    className={`${inter.className} flex items-center gap-2 border-t border-[#353a5080] text-[#8a94a8] hover:text-[#f2f5f8] hover:bg-[#161b27]" font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                  >
+                    {!copyClipBoard ? (
+                      <Clipboard size={16} />
+                    ) : (
+                      <ClipboardCheck size={16} />
+                    )}
+                    Copy Invite
+                  </li>
+                  <li
+                    onClick={handleDeleteServer}
+                    className={`${inter.className} flex items-center gap-2 text-[#8a94a8] hover:text-[#ec5555] font-semibold text-[.875rem] leading-5 text-left py-2 px-3 cursor-pointer rounded-lg`}
+                  >
+                    <Trash size={16} />
+                    Supprimer le serveur
+                  </li>
+                </div>
               </ul>
             </div>
             <div className="flex-1 p-6">

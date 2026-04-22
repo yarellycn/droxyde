@@ -1,4 +1,4 @@
-import { messageApi } from "../../api/message.api";
+import { messageApi } from "../api/message.api";
 
 export const messageService = {
   sendPrivateMessage: async (
@@ -23,5 +23,13 @@ export const messageService = {
 
   getChannelMessages: async (channelId: string) => {
     return await messageApi.getChannelMessages(channelId);
+  },
+
+  deleteChannelMessages: async (messageId: string) => {
+    return await messageApi.deleteChannelMessages(messageId);
+  },
+
+  deletePrivateMessages: async (messageId: string) => {
+    return await messageApi.deletePrivateMessages(messageId);
   },
 };

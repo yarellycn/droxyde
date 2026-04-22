@@ -1,4 +1,4 @@
-import SignUpForm from "../../features/auth/SignUpForm";
+import SignUpForm from "@/app/auth/SignUpForm";
 import { useTranslations } from "next-intl";
 
 export default function RegisterPage() {

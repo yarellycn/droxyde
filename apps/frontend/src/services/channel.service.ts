@@ -1,4 +1,4 @@
-import { channelApi } from "../../api/channel.api";
+import { channelApi } from "../api/channel.api";
 
 export const channelService = {
   createChannel: async (serverId: string, name: string, type: boolean) => {
@@ -7,5 +7,9 @@ export const channelService = {
 
   getChannelToServer: async (serverId: string) => {
     return await channelApi.getChannelToServer(serverId);
+  },
+
+  deleteChannel: async (channelId: string) => {
+    return await channelApi.deleteChannel(channelId);
   },
 };

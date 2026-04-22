@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
-import ServerProfile from "@/features/profile/ServerProfile";
+import ServerProfile from "@/components/features/profile/ServerProfile";
 import { socketJoin, socketSendUser } from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { TOAST_MESSAGES } from "@/constant/Toast";
@@ -29,11 +29,13 @@ export default function ServerPage() {
   const [userMessage, setUserMessage] = useState("");
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
+  const [channelId, setChannelId] = useState("");
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
   }>({ id: "", name: "" });
-  const [userList, setUserList] = useState<UserFromServerData[]>([]);
+  const { userList, setUserList } = useServer();
+
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
     useServer();
   const { channelList, setChannelList } = useServer();
@@ -44,6 +46,7 @@ export default function ServerPage() {
   const { userData } = useUser();
   const params = useParams();
   const inputRef = useRef<HTMLInputElement>(null);
+  const firstChannel = useRef<HTMLLIElement>(null);
 
   const handleChannelSelect = async (
     channelId: string,
@@ -52,6 +55,7 @@ export default function ServerPage() {
     setSelectChannel({ id: channelId, name: channelName });
     setRoomChannel(channelId);
     socketJoin(channelId);
+    setChannelId(channelId);
     setHistoryChannelMessage(
       await messageService.getChannelMessages(channelId),
     );
@@ -67,8 +71,22 @@ export default function ServerPage() {
     );
     setChannelList(await channelService.getChannelToServer(roomServer));
     socketSendUser(roomServer, "server_channel_create", { id: roomServer });
+    setSelectChannel({ id: chlID.id, name: chlID.name });
     setRoomChannel(chlID.id);
+    setChannelId(chlID.id);
+    setHistoryChannelMessage([]);
     setChannelName("");
+  };
+
+  const handleChannelDelete = async (channelId: string) => {
+    if (channelList.length === 1) return;
+    firstChannel.current?.focus();
+    await channelService.deleteChannel(channelId);
+    setChannelList(
+      await channelService.getChannelToServer(serverInfo?.id ?? ""),
+    );
+
+    socketSendUser(roomServer, "server_channel_delete");
   };
 
   const handleSendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -83,6 +101,15 @@ export default function ServerPage() {
     );
     socketSendUser(roomChannel, "channel_message", { id: userData?.id });
     setUserMessage("");
+  };
+
+  const handleDeleteMessage = async (messageId: string) => {
+    await messageService.deleteChannelMessages(messageId);
+    setHistoryChannelMessage(
+      await messageService.getChannelMessages(channelId),
+    );
+
+    socketSendUser(channelId, "channel_message_delete", { id: channelId });
   };
 
   useEffect(() => {
@@ -107,6 +134,7 @@ export default function ServerPage() {
           const first = channels[0];
           setSelectChannel({ id: first.id, name: first.name });
           setRoomChannel(first.id);
+          setChannelId(first.id);
           setHistoryChannelMessage(
             await messageService.getChannelMessages(first.id),
           );
@@ -132,6 +160,7 @@ export default function ServerPage() {
     setRoomServer,
     setServerInfo,
     setUserData,
+    setUserList,
   ]);
 
   return (
@@ -168,7 +197,11 @@ export default function ServerPage() {
 
           <ul className="flex flex-col flex-1 gap-0.5 p-2 overflow-y-auto no-scrollbar">
             {channelList.map((prev: Channel, index) => (
-              <li key={index} className="relative">
+              <li
+                key={index}
+                className="relative"
+                ref={index === channelList.length ? firstChannel : null}
+              >
                 <button
                   onClick={() => handleChannelSelect(prev.id, prev.name)}
                   className={`flex items-center w-full gap-2 text-[#8a94a8] hover:text-[#f2f5f8] hover:bg-[#303650] py-2 px-3 rounded-lg cursor-pointer ${selectChannel.id === prev.id ? "text-[#f2f5f8] bg-[#895af626] before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.5 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)]" : ""}`}
@@ -242,7 +275,7 @@ export default function ServerPage() {
           <div className="relative flex flex-col flex-1 w-full overflow-y-auto min-h-0">
             <button
               className="absolute right-2 top-2 cursor-pointer"
-              // onClick={() => handleChannelDelete(channel)}
+              onClick={() => handleChannelDelete(channelId)}
             >
               <Trash size={18} color="#ec5555" />
             </button>
@@ -269,8 +302,9 @@ export default function ServerPage() {
                       messageId={prev.id}
                       senderId={prev.userId}
                       roomId={prev.idChannel}
+                      handleDeleteMessage={handleDeleteMessage}
                       isDM={false}
-                    />{" "}
+                    />
                   </li>
                 ))}
               </ul>

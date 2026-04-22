@@ -20,8 +20,8 @@ import {
   TypingUser,
   User,
 } from "@repo/types";
-import { api } from "../../api/axios";
-import { socketTypingGet } from "@/lib/socket";
+import { api } from "../api/axios";
+import { socketJoin, socketTypingGet } from "@/lib/socket";
 import { messageService } from "@/services/message.service";
 import { channelService } from "@/services/channel.service";
 import { serverService } from "@/services/server.service";
@@ -46,6 +46,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       // Récupération des infos de l'utilisateur
       const user = await api.get("/me", { withCredentials: true });
       setUserData(user.data);
+
+      socketJoin("global-server");
     };
     fetcherServer();
   }, [setUserData]);
@@ -61,9 +63,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "server_channel_delete": {
-            setChannelList((prev) =>
-              prev.filter((channel) => channel.id !== el.data.id),
-            );
+            setChannelList(await channelService.getChannelToServer(roomServer));
             break;
           }
 
@@ -96,8 +96,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
           }
 
           case "channel_message_delete": {
-            setHistoryChannelMessage((prev) =>
-              prev.filter((msg) => msg.id !== el.data.id),
+            setHistoryChannelMessage(
+              await messageService.getChannelMessages(el.data.id),
             );
             break;
           }

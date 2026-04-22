@@ -7,8 +7,8 @@ import { useState } from "react";
 import CreateServer from "./CreateServer";
 import { useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
-import { friendApi } from "@/api/friend.api";
 import { socketJoin } from "@/lib/socket";
+import { friendApi } from "../../../api/friend.api";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
