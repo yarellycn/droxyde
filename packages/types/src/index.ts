@@ -279,6 +279,8 @@ export interface ServerContextType {
   setUserData: Setter<User | undefined>;
   typingUsers: TypingUser[];
   setTypingUsers: Setter<TypingUser[]>;
+  onlineUsers: string[];
+  setOnlineUsers: Setter<string[]>;
 }
 
 export interface AuthenticatedRequest extends Request {
