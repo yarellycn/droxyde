@@ -39,7 +39,7 @@ export default function ServerPage() {
     id: string;
     name: string;
   }>({ id: "", name: "" });
-  const { userList, setUserList } = useServer();
+  const { userList, setUserList, onlineUsers } = useServer();
 
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
     useServer();
@@ -375,14 +375,16 @@ export default function ServerPage() {
                   className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
                 >
                   {getInitials(user.name)}
-                  <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+                  <span
+                    className={`absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 ${onlineUsers.includes(user.id) ? "bg-[#26d971]" : "bg-[#8a94a8]"} border-2 border-[#151823] rounded-[100%]`}
+                  ></span>
                 </div>
 
                 <div>
                   <p
-                    className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                    className={`${inter.className} h-4 leading-4 ${onlineUsers.includes(user.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[10px] m-0 whitespace-nowrap`}
                   >
-                    {user.name}
+                    {onlineUsers.includes(user.id) ? "En ligne" : "Hors ligne"}
                   </p>
 
                   <div className="relative h-4 overflow-hidden">
