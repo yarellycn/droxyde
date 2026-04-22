@@ -1,14 +1,14 @@
 import { Server } from "@repo/types";
-import { serverApi } from "@/api/server.api"; 
+import { serverApi } from "@/api/server.api";
 
 export const serverService = {
   // TODO: Modifier la reception de la requete (a la base recevait string, maintenant reçoit objet)
-  // createServer: async (data: FormData) => {
-  //   return await serverApi.createServer(data);
-  // },
-  createServer: async (name: string) => {
-    return await serverApi.createServer(name);
+  createServer: async (formData: FormData) => {
+    return await serverApi.createServer(formData);
   },
+  // createServer: async (name: string) => {
+  //   return await serverApi.createServer(name);
+  // },
 
   getLastUserServer: async () => {
     return await serverApi.getLastUserServer();

@@ -24,7 +24,8 @@ export interface Server {
   flag: "role_toggle";
   id: string;
   name: string;
-  avatar?: string | null;
+  imageUrl?: string | null;
+  description?: string | null;
   channels?: Channel[];
   categories?: Category[];
   users?: User[];

@@ -36,9 +36,10 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { BanController } from './ban/ban.controller';
 import { BanService } from './ban/ban.service';
 import { TypingService } from './service/typing';
+import { FilesModule } from './files/files.module';
 
 @Module({
-  imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot()],
+  imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot(), FilesModule],
   controllers: [
     AppController,
     InviteLinkController,

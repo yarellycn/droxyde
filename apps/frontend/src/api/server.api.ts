@@ -2,12 +2,10 @@ import { Server } from "@repo/types";
 import { api } from "@/api/axios";
 
 export const serverApi = {
-  createServer: async (name: string) => {
-    const response = await api.post(
-      "/servers",
-      { name },
-      { withCredentials: true },
-    );
+  createServer: async (formData: FormData) => {
+    const response = await api.post("/servers", formData, {
+      withCredentials: true,
+    });
     return response.data;
   },
 

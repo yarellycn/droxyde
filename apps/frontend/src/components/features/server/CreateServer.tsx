@@ -42,10 +42,10 @@ export default function CreateServer({
       formData.append("description", description);
       if (finalBlob) formData.append("file", finalBlob, "icon.webp");
 
-      const newServer = await serverService.createServer(serverName);
+      // const newServer = await serverService.createServer(serverName);
 
       //TODO: A utiliser lorsque le back aura été modifié
-      // const newServer = await serverService.createServer(formData);
+      const newServer = await serverService.createServer(formData);
 
       setServerList(await serverService.getUserServers());
       setServerCounter((await serverService.getUserServers()).length);

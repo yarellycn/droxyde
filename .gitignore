@@ -43,3 +43,6 @@ yarn-error.log*
 
 # Backups de la db
 db_backups
+
+#Local saves
+*uploads

@@ -8,6 +8,9 @@ import {
   Post,
   Req,
   ForbiddenException,
+  BadRequestException,
+  UploadedFile,
+  UseInterceptors,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
 import {
@@ -28,6 +31,9 @@ import type { AuthenticatedRequest } from '@repo/types';
 import { ParamRoleDto } from 'src/role/dto/add-role.dto';
 import { UserService } from 'src/user/user.service';
 import { ChannelService } from 'src/channel/channel.service';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { diskStorage } from 'multer';
+import { extname } from 'path';
 
 // Controller permettant la vérification des données avant le traitement
 
@@ -51,15 +57,49 @@ export class ServersController {
     private readonly channelService: ChannelService,
   ) {}
 
+  // Intercepte et valide les images pour ensuite les sauvegarder (local)
   @Post()
+  @UseInterceptors(
+    FileInterceptor('file', {
+      storage: diskStorage({
+        destination: './uploads/servers-icons',
+        filename: (req, file, callback) => {
+          const uniqueSuffix =
+            Date.now() + '-' + Math.round(Math.random() * 1e9);
+          const ext = extname(file.originalname);
+          callback(null, `${uniqueSuffix}${ext}`);
+        },
+      }),
+      fileFilter: (req, file, callback) => {
+        if (!file.mimetype.match(/\/(jpg|jpeg|png|webp)$/)) {
+          return callback(
+            new BadRequestException('Format de fichier non supporté'),
+            false,
+          );
+        }
+        callback(null, true);
+      },
+    }),
+  )
   async addServer(
     @Body() body: AddServerRequeteDto,
     @Req() req: AuthenticatedRequest,
+    @UploadedFile() file?: Express.Multer.File,
   ) {
-    const serverData = await this.serverService.addServer(body.name);
+    // On prépare l'URL de l'image si un fichier a été uploadé
+    const imageUrl = file ? `/static/servers-icons/${file.filename}` : null;
 
+    // On passe le nom, la description et l'imageUrl au service
+    const serverData = await this.serverService.addServer(
+      body.name,
+      body.description,
+      imageUrl,
+    );
+
+    // Création du channel par défaut
     await this.channelService.addChannel(serverData.id, 'Welcome', true);
 
+    // Ajout du créateur au serveur
     const server = await this.serverService.addUserToServer(
       serverData.id,
       req.user.id,
