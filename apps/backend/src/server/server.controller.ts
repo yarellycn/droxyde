@@ -87,7 +87,7 @@ export class ServersController {
     @UploadedFile() file?: Express.Multer.File,
   ) {
     // On prépare l'URL de l'image si un fichier a été uploadé
-    const imageUrl = file ? `/static/${file.filename}` : null;
+    const imageUrl = file ? `/static/servers-icons/${file.filename}` : null;
 
     // On passe le nom, la description et l'imageUrl au service
     const serverData = await this.serverService.addServer(

@@ -55,6 +55,7 @@ export class ServerService {
       select: {
         id: true,
         name: true,
+        imageUrl: true,
         createdAt: true,
         users: true,
       },
