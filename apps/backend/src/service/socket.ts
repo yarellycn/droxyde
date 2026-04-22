@@ -2,15 +2,35 @@ import {
   WebSocketGateway,
   WebSocketServer,
   SubscribeMessage,
+  OnGatewayDisconnect,
 } from '@nestjs/websockets';
 import { Socket, Server } from 'socket.io';
 import { TypingService } from './typing';
 import { TypingUser, UserTypingDto } from '../dto/typing.dto';
 
 @WebSocketGateway({ namespace: '/chat', cors: { origin: '*' } })
-export class ChatGateway {
+export class ChatGateway implements OnGatewayDisconnect {
   @WebSocketServer() wss: Server;
   constructor(private typingService: TypingService) {}
+
+  // Map userId → socketId pour tracker les users connecté
+  private onlineUsers = new Map<string, string>();
+
+  @SubscribeMessage('user_online')
+  handleUserOnline(client: Socket, userId: string) {
+    this.onlineUsers.set(userId, client.id);
+    this.wss.emit('online_users', Array.from(this.onlineUsers.keys()));
+  }
+
+  handleDisconnect(client: Socket) {
+    for (const [userId, socketId] of this.onlineUsers.entries()) {
+      if (socketId === client.id) {
+        this.onlineUsers.delete(userId);
+        break;
+      }
+    }
+    this.wss.emit('online_users', Array.from(this.onlineUsers.keys()));
+  }
 
   @SubscribeMessage('userToServer')
   handleKick(client: Socket, message: any) {

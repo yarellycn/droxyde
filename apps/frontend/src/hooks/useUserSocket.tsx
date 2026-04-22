@@ -23,7 +23,12 @@ import {
   User,
   UserContextType,
 } from "@repo/types";
-import { getSocket, socketJoin, socketSendUser } from "@/lib/socket";
+import {
+  getSocket,
+  socketJoin,
+  socketSendUser,
+  socketUserOnline,
+} from "@/lib/socket";
 import { type Socket } from "socket.io-client";
 import { friendService } from "@/services/friend.service";
 import { serverService } from "@/services/server.service";
@@ -61,7 +66,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         const servers = await serverService.getUserServers();
         setServerList(servers);
         setServerCounter(servers.length);
-        
+
         const pending = await friendService.getPendingFriendRequest();
         setCountNotify([
           {
@@ -73,6 +78,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         const user = await api.get("/me", { withCredentials: true });
         setUserData(user.data);
         socketJoin(user.data.id);
+        socketUserOnline(user.data.id);
       } catch (error) {
         console.error("Failed to fetch initial user data:", error);
       }

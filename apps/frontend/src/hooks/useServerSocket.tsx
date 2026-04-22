@@ -40,6 +40,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [historyChannelMessage, setHistoryChannelMessage] = useState<Message[]>(
     [],
   );
+  const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -48,6 +49,14 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       setUserData(user.data);
 
       socketJoin("global-server");
+      const socket = getSocket();
+      socket.on("online_users", (users: string[]) => {
+        setOnlineUsers(users);
+      });
+
+      return () => {
+        socket.off("online_users");
+      };
     };
     fetcherServer();
   }, [setUserData]);
