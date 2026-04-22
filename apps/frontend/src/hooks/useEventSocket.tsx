@@ -1,4 +1,4 @@
-import { getSocket, socketSendUser, socketTypingStop } from "@/lib/socket";
+import { getSocket } from "@/lib/socket";
 import { SocketMsgType, SocketTypes, User } from "@repo/types";
 import { useEffect, useRef } from "react";
 
@@ -30,8 +30,7 @@ export function useEventSocket<T extends SocketMsgType>(
       // Notification desktop si on est dans Electron
       if (
         typeof window !== "undefined" &&
-        "electron" in window &&
-        document.hidden // La fenêtre est en arrière-plan
+        "electron" in window // La fenêtre est en arrière-plan
       ) {
         const w = window as Window & {
           electron: { notify: (t: string, b: string) => void };
@@ -47,23 +46,13 @@ export function useEventSocket<T extends SocketMsgType>(
       }
     };
 
-    const handleBeforeUnload = () => {
-      if (userData) {
-        socketTypingStop(roomId, userData.id);
-        socketSendUser(roomId, "channel_load_typing_message", {
-          userId: userData?.id,
-        });
-      }
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
     socket.on("serverToUser", handleMessage);
+    socket.on("typing_update", handleMessage);
 
     return () => {
-      window.removeEventListener("beforeunload", handleBeforeUnload);
-      handleBeforeUnload();
       socket.emit("leaveRoom", roomId);
       socket.off("serverToUser", handleMessage);
+      socket.off("typing_update", handleMessage);
     };
     // onMessage intentionnellement absent des deps (géré via ref)
   }, [socket, roomId, userData]);

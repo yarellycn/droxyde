@@ -61,7 +61,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         const servers = await serverService.getUserServers();
         setServerList(servers);
         setServerCounter(servers.length);
-        
+
         const pending = await friendService.getPendingFriendRequest();
         setCountNotify([
           {
@@ -143,6 +143,17 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           case "user_decline_notify": {
             setWaitingFriend(await friendService.getWaitingFriendRequest());
             break;
+          }
+
+          case "typing_send": {
+            setTypingUsers((prev) => [...prev, el.data]);
+            break;
+          }
+
+          case "typing_stop": {
+            setTypingUsers((prev) =>
+              prev.filter((prv) => prv.userId !== el.data.userId),
+            );
           }
         }
       },

@@ -9,8 +9,13 @@ import {
   X,
   Zap,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { socketSendUser, getSocket } from "@/lib/socket";
+import { ChangeEvent, useEffect, useState } from "react";
+import {
+  socketSendUser,
+  getSocket,
+  socketTyping,
+  socketStopTyping,
+} from "@/lib/socket";
 import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
@@ -39,6 +44,7 @@ export default function Home() {
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
   const { addToast } = useToast();
+  const { setTypingUsers, typingUsers } = useUser();
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
@@ -128,6 +134,8 @@ export default function Home() {
     const response = await userService.getUserById(friendId);
     setReceiverName(response.name);
     setHistoryPrivateMessage(await messageService.getPrivateMessages(friendId));
+    socketStopTyping(friendId, userData?.id ?? "", "typing_stop");
+    setTypingUsers([]);
   };
 
   const handleSendMessage = async (
@@ -174,6 +182,21 @@ export default function Home() {
     socketSendUser(receiverId, "user_private_message_delete", {
       id: userData?.id,
     });
+  };
+
+  const handleTypingUser = (e: ChangeEvent<HTMLInputElement>) => {
+    if (e.target.value !== "") {
+      console.log("rece");
+      socketTyping(
+        receiverId,
+        userData?.id ?? "",
+        userData?.name ?? "",
+        "typing_send",
+      );
+    } else {
+      socketStopTyping(receiverId, userData?.id ?? "", "typing_stop");
+    }
+    setUserMessage(e.target.value);
   };
 
   return (
@@ -552,11 +575,20 @@ export default function Home() {
                   onClose={() => setShowGifPicker(false)}
                 />
               )}
+              {typingUsers.length > 0 && (
+                <span
+                  className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
+                >
+                  {typingUsers.map((user) => user.name).join(", ")}
+                  {typingUsers.length === 1 ? " est" : " sont"} en train
+                  d&apos;écrire
+                </span>
+              )}
               <div className="flex bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:ring-0 focus:border-[#895af6] items-center place-content-between">
                 <input
                   type="text"
                   value={userMessage}
-                  onChange={(e) => setUserMessage(e.target.value)}
+                  onChange={(e) => handleTypingUser(e)}
                   placeholder={`Message à ${receiverName}`}
                   className={`${inter.className} ${
                     userMessage.length === 0
