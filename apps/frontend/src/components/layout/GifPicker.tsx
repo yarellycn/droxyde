@@ -6,10 +6,10 @@ import Image from "next/image";
 interface KlipyGif {
   id: number;
   slug: string;
-  files: {
-    gif?: { url: string };
-    preview?: { url: string };
-    [key: string]: { url: string } | undefined;
+  file: {
+    hd?: { gif?: { url: string } };
+    md?: { gif?: { url: string } };
+    sm?: { gif?: { url: string } };
   };
   title?: string;
 }
@@ -51,12 +51,13 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
      */
     try {
       const res = await fetch(
-        `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/search?page=${pageNum}&per_page=24&q=${searchQuery}&customer_id={customer_id}&locale={country_code}&content_filter={content_filter}`,
+        `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/search?page=${pageNum}&per_page=24&q=${searchQuery}`,
       );
       const json = await res.json();
+      console.log("Klipy API response:", json);
       if (json.result && json.data) {
         setGifs((prev) =>
-          pageNum === 1 ? json.data : [...prev, ...json.data.data],
+          pageNum === 1 ? json.data.data : [...prev, ...json.data.data],
         );
         setHasNext(json.data.has_next);
         setPage(pageNum);
@@ -79,10 +80,11 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
       clearTimeout(timerRef.current);
     }
     timerRef.current = setTimeout(() => {
-      fetchGifs(query, 1);
-    }, 400);
+        console.log("Fetching gifs for query:", query);
+        fetchGifs(query, 1);
+    }, 200);
     return () => {
-      if (timerRef.current) {
+        if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
     };
@@ -114,17 +116,28 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
    * @returns : URL du gif ou chaîne vide
    */
   const getGifUrl = (gif: KlipyGif): string => {
-    const gifUrl = gif.files.gif?.url || gif.files.preview?.url || "";
+    const gifUrl =  gif.file.md?.gif?.url || gif.file.hd?.gif?.url || gif.file.sm?.gif?.url || "";
     if (!gifUrl) {
       console.log("No valid URL found for this gif:", gif);
     }
     return gifUrl;
   };
 
-  return 
-  <div ref={containerRef} className="w-80 h-80 bg-white">
-    <input placeholder="Recherche sur Klipy" className="bg-gray-200"></input>
-    <div className="bg-black"></div>
-    <p>Powered by Klipy</p>
-  </div>;
+  return (
+    <div ref={containerRef} className="w-100 h-100 bg-white">
+      <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Recherche sur Klipy" className="bg-gray-200 w-full h-10"></input>
+      <div className="w-full h-80">
+        {loading && <p>Loading...</p>}
+        {!loading && gifs.length === 0 && <p>No results</p>}
+        <div className="grid grid-cols-3 gap-2 p-2">
+          {gifs.map((gif) => (
+            <div key={gif.id} className="w-full h-full">
+              <img src={getGifUrl(gif)} alt={gif.title ?? "gif"} className="w-full h-full object-cover" />
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="w-100 h-10">Powered by Klipy</p>
+    </div>
+  );
 }

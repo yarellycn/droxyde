@@ -23,6 +23,7 @@ import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
+import { api } from "@/api/axios";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -150,6 +151,20 @@ export default function Home() {
     });
     setUserMessage("");
   };
+
+  const handleSelectGif = async (gifUrl: string) => {
+    setShowGifPicker(false);
+    if (!userData) return;
+    try {
+      const res = await api.post("messages/private", { receiverId, message: gifUrl, name: userData.name},
+        { withCredentials: true}
+      );
+      setHistoryPrivateMessage((prev) => [...prev, res.data]);
+      socketSendUser(receiverId, "user_private_message", res.data);
+    } catch (e) {
+      console.error(e);
+    }
+  }
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -530,15 +545,26 @@ export default function Home() {
             className="w-full p-4"
             onSubmit={(e) => handleSendMessage(e, receiverId)}
           >
-            <input
-              type="text"
-              value={userMessage}
-              onChange={(e) => setUserMessage(e.target.value)}
-              placeholder={`Message à ${receiverName}`}
-              className={`${inter.className} ${
-                userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
-              } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-            />
+            <div className="relative">
+              {showGifPicker && (
+                <GifPicker
+                  onSelect={handleSelectGif}
+                  onClose={() => setShowGifPicker(false)}
+                />
+              )}
+              <button type="button" onClick={() => setShowGifPicker(true)}>GIF</button>
+              <input
+                type="text"
+                value={userMessage}
+                onChange={(e) => setUserMessage(e.target.value)}
+                placeholder={`Message à ${receiverName}`}
+                className={`${inter.className} ${
+                  userMessage.length === 0
+                    ? "text-[#8a94a899]"
+                    : "text-[#f2f5f8]"
+                } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
+              />
+            </div>
           </form>
         </div>
       )}
