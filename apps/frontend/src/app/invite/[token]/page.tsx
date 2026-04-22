@@ -36,12 +36,11 @@ export default function InviteToken() {
             { withCredentials: true },
           );
 
-          socketSendUser(findServer.data.link, "server_join");
-
           // redirection vers le serveur
           addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
           router.push(`/server/${findServer.data.link}`);
           socketSendUser(findServer.data.link, "role_priority_update");
+          socketSendUser(findServer.data.link, "server_join");
         } else {
           addToast(TOAST_MESSAGES.SERVER_BAN_ERROR, "error");
           router.push("/");
