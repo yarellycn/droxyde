@@ -27,13 +27,14 @@ import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
+import { useServer } from "@/hooks/useServerSocket";
 import { authClient } from "@/lib/auth-client";
-import { ConfigProvider, Dropdown } from "antd";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
   const [identifier, setIdentifier] = useState("");
-
+  const [receiverId, setReceiverId] = useState("");
+  const [receiverName, setReceiverName] = useState("");
   const [userMessage, setUserMessage] = useState("");
   const { serverCounter } = useUser();
   const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
@@ -42,13 +43,12 @@ export default function Home() {
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
-  const { setTypingUsers, typingUsers } = useUser();
-  const { receiverId, setReceiverId } = useUser();
-  const { receiverName, setReceiverName } = useUser();
   const { addToast } = useToast();
+  const { setTypingUsers, typingUsers } = useUser();
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
+  const { onlineUsers } = useServer();
   const [showGifPicker, setShowGifPicker] = useState(false);
 
   function getDmRoomId(userA: string, userB: string) {
@@ -163,11 +163,7 @@ export default function Home() {
     setShowGifPicker(false);
     if (!userData) return;
     try {
-      await messageService.sendPrivateMessage(
-        receiverId,
-        gifUrl,
-        userData.name,
-      );
+      await messageService.sendPrivateMessage(receiverId, gifUrl, receiverName);
       setHistoryPrivateMessage(
         await messageService.getPrivateMessages(receiverId),
       );
@@ -278,62 +274,31 @@ export default function Home() {
                 </>
               ) : (
                 friend.map((frd: Friend, index) => (
-                  <ConfigProvider
+                  <button
                     key={index}
-                    theme={{
-                      token: {
-                        colorBgElevated: "#2f1c3d",
-                        colorText: "white",
-                        colorSplit: "rgba(121,121,121,0.3)",
-                        controlItemBgHover: "#3e2550",
-                      },
-                    }}
+                    onClick={() => handleShowPrivateChat(frd.id)}
+                    className="flex items-center w-full gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f] cursor-pointer"
                   >
-                    <Dropdown
-                      menu={{
-                        items: [
-                          {
-                            key: "1",
-                            label: "Retirer des amis",
-                            onClick: async () => {
-                              await friendService.removeFriend(frd.id);
-                              setFriend(await friendService.getFriend());
-                              setReceiverId("");
-                              setReceiverName("");
-                              socketSendUser(frd.id, "user_remove_friend");
-                            },
-                            danger: true,
-                          },
-                        ],
-                      }}
-                      trigger={["contextMenu"]}
-                      placement="bottomRight"
+                    <div
+                      className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
                     >
-                      <button
-                        key={index}
-                        onClick={() => handleShowPrivateChat(frd.id)}
-                        className="flex items-center w-full gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f] cursor-pointer"
+                      {getInitials(frd.name)}
+                    </div>
+                    <div className="flex-1">
+                      <p
+                        className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
                       >
-                        <div
-                          className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
-                        >
-                          {getInitials(frd.name)}
-                        </div>
-                        <div className="flex-1">
-                          <p
-                            className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
-                          >
-                            {frd.name}
-                          </p>
-                          <p
-                            className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
-                          >
-                            En ligne
-                          </p>
-                        </div>
-                      </button>
-                    </Dropdown>
-                  </ConfigProvider>
+                        {frd.name}
+                      </p>
+                      <p
+                        className={`${inter.className} h-4 leading-4 text-left ${onlineUsers.includes(frd.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[.75rem] m-0 whitespace-nowrap`}
+                      >
+                        {onlineUsers.includes(frd.id)
+                          ? "En ligne"
+                          : "Hors ligne"}
+                      </p>
+                    </div>
+                  </button>
                 ))
               )}
             </div>
@@ -561,9 +526,10 @@ export default function Home() {
             >
               {receiverName}
             </div>
-
-            <p className={`${inter.className} text-[#26d971] text-[.75rem]`}>
-              En ligne
+            <p
+              className={`${inter.className} ${onlineUsers.includes(receiverId) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[.75rem]`}
+            >
+              {onlineUsers.includes(receiverId) ? "En ligne" : "Hors ligne"}
             </p>
           </div>
 

@@ -538,7 +538,9 @@ export default function ServerPage() {
                         className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
                       >
                         {getInitials(user.name)}
-                        <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+                        <span
+                          className={`absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 ${onlineUsers.includes(user.id) ? "bg-[#26d971]" : "bg-[#8a94a8]"} border-2 border-[#151823] rounded-[100%]`}
+                        ></span>
                       </div>
 
                       <div>
