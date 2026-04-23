@@ -161,7 +161,11 @@ export default function Home() {
     setShowGifPicker(false);
     if (!userData) return;
     try {
-      await messageService.sendPrivateMessage(receiverId, gifUrl, receiverName);
+      await messageService.sendPrivateMessage(
+        receiverId,
+        gifUrl,
+        userData.name,
+      );
       setHistoryPrivateMessage(
         await messageService.getPrivateMessages(receiverId),
       );
