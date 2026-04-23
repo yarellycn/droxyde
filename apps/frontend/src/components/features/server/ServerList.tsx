@@ -4,17 +4,22 @@ import { rajdhani } from "@/app/font";
 import { useUser } from "@/hooks/useUserSocket";
 import { Gamepad2, House, LogOut, Plus } from "lucide-react";
 import { useState } from "react";
-import CreateServer from "./CreateServer";
+import CreateServer from "@/components/features/server/CreateServer";
 import { useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
 import { socketJoin } from "@/lib/socket";
-import { friendApi } from "../../../api/friend.api";
+import { friendApi } from "@/api/friend.api";
+import Image from "next/image";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
   const [openCreateServer, setOpenCreateServer] = useState(false);
   const router = useRouter();
   const { serverList } = useUser();
+
+  const API_URL = (
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
+  ).replace(/\/api$/, "");
 
   return (
     <>
@@ -23,6 +28,7 @@ export default function ServerList() {
       )}
       <div className="flex flex-col relative items-center justify-between bg-[#151823] h-screen w-17 pt-4 pb-4">
         <div className="relative overflow-y-auto no-scrollbar">
+          {/* Bouton Home / Gamepad */}
           <div
             onClick={async () => {
               setSelect(
@@ -34,7 +40,10 @@ export default function ServerList() {
           >
             <Gamepad2 size={20} color="#895af6" />
           </div>
+
           <div className="border border-[#353a50] w-[80%] ml-[10%] mb-4"></div>
+
+          {/* Bouton House / Feed */}
           <div
             className={`relative ${select === "friend" ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)]" : ""} flex items-center justify-center w-10 h-10 bg-[#895af633] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl cursor-pointer mb-4`}
             onClick={() => {
@@ -44,21 +53,47 @@ export default function ServerList() {
           >
             <House size={20} color="#895af6" />
           </div>
+
           <div className="border-b border-[#353a50] w-[80%] ml-[10%] mb-4"></div>
+
+          {/* LISTE DES SERVEURS */}
           {serverList.map((server, index) => (
             <div
               key={index}
-              className={`relative ${select === server.id ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)] border border-[#895af673] bg-[#895af633] text-[#895af6]" : ""} flex ${rajdhani.className} font-bold text-[#8a94a8] items-center justify-center w-10 h-10 bg-[#262b40] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl text-[.875rem] leading-5 cursor-pointer mb-4`}
+              title={server.name} // Tooltip au survol
+              className={`relative ${
+                select === server.id
+                  ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)] border border-[#895af673] bg-[#895af633] text-[#895af6]"
+                  : "bg-[#262b40]"
+              } flex ${rajdhani.className} font-bold text-[#8a94a8] items-center justify-center w-10 h-10 [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl text-[.875rem] leading-5 cursor-pointer mb-4 overflow-hidden transition-all hover:rounded-lg`}
               onClick={() => {
                 socketJoin(server.id);
                 setSelect(server.id);
                 router.push(`/server/${server.id}`);
               }}
             >
-              {getInitials(server.name)}
+              {/* Si vous souhaitez utiliser Next/Image il faut ajouter un module export dans next.config.ts */}
+              {server.imageUrl ? (
+                <img
+                  src={`${API_URL}${server.imageUrl}`}
+                  alt={server.name}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    // Sécurité : si l'image ne charge pas, on affiche les initiales
+                    (e.target as HTMLImageElement).style.display = "none";
+                    (e.target as HTMLImageElement).parentElement!.innerText =
+                      getInitials(server.name);
+                  }}
+                />
+              ) : (
+                // Sinon, affichage des initiales (comportement par défaut)
+                getInitials(server.name)
+              )}
             </div>
           ))}
         </div>
+
+        {/* Pied de la barre latérale */}
         <div>
           <div className="border-t border-[#353a50] w-[80%] ml-[10%] mb-4"></div>
           <div className="flex flex-col gap-3">

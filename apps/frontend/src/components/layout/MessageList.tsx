@@ -105,6 +105,15 @@ export default function MessageList({
     }
   };
 
+  function isGifUrl(message: string) {
+    try {
+      const url = new URL(message);
+      return url.hostname.includes("klipy") || /\.gif(\?|$)/i.test(url.pathname);
+    } catch {
+      return false;
+    }
+  }
+
   return (
     <div className="flex group items-center w-full min-h-14 h-auto gap-3 pl-4 pr-3 hover:bg-[#242c3f] overflow-hidden">
       <div className="flex gap-3 p-2 rounded-lg w-full min-w-0">
@@ -157,7 +166,11 @@ export default function MessageList({
             <p
               className={`${inter.className} leading-4 overflow-hidden w-full text-[#f2f5f8] text-[.75rem] m-0 wrap-break-word max-w-full`}
             >
-              {currentMessage}
+              {isGifUrl(currentMessage) ? (
+                <img src={currentMessage} className="max-w-70 max-h-70"/>
+              ) : (
+                <span>{currentMessage}</span>
+              )}
             </p>
           )}
         </div>

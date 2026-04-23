@@ -7,7 +7,11 @@ export class UpdateServerRequeteDto {
 
   @IsOptional()
   @IsString()
-  readonly avatar: string;
+  readonly imageUrl: string;
+
+  @IsOptional()
+  @IsString()
+  readonly description: string;
 }
 
 export class UpdateServerParamDto {

@@ -92,25 +92,12 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
       async (el: SocketTypes<SocketUserType>) => {
         switch (el.flag) {
           case "user_kick": {
-            // Suppression de l'utilisateur au serveur
-            await api.post(
-              `/servers/${el.data.id}/leave`,
-              {},
-              { withCredentials: true },
-            );
-
-            // Mise à jour de la liste des serveurs de l'utilisateur kick
-            setServerList((prev) =>
-              prev.filter((prv) => prv.id !== el.data.id),
-            );
-
-            // Redirection vers le dashboard
-            if (el.data.url == `/server/${el.data.id}`) {
-              router.push(`/?state=${el.data.state}`);
+            await serverService.leaveServer(el.data.id);
+            setServerList(await serverService.getUserServers());
+            if (pathname === `/server/${el.data.id}`) {
+              router.push("/");
             }
-
-            // Actualisation de la liste des utilisateurs du serveur après la suppression de l'utilisateur kick
-            socketSendUser(el.data.id, "role_priority_update");
+            socketSendUser(el.data.id, "server_update_user");
             break;
           }
 
@@ -163,7 +150,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
         }
       },
-      [router],
+      [pathname, router],
     ),
     userData,
   );

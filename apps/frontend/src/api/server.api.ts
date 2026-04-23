@@ -2,12 +2,10 @@ import { Server } from "@repo/types";
 import { api } from "@/api/axios";
 
 export const serverApi = {
-  createServer: async (name: string) => {
-    const response = await api.post(
-      "/servers",
-      { name },
-      { withCredentials: true },
-    );
+  createServer: async (formData: FormData) => {
+    const response = await api.post("/servers", formData, {
+      withCredentials: true,
+    });
     return response.data;
   },
 
@@ -42,6 +40,22 @@ export const serverApi = {
 
   updateServerData: async (serverId: string, data: Partial<Server>) => {
     await api.patch(`/servers/${serverId}`, data, { withCredentials: true });
+  },
+
+  leaveServer: async (serverId: string) => {
+    await api.post(`/servers/${serverId}/leave`, {}, { withCredentials: true });
+  },
+
+  banUserFromServer: async (
+    userId: string,
+    serverId: string,
+    expireAt?: Date,
+  ) => {
+    await api.post(
+      `/ban/${serverId}/${userId}`,
+      { expireAt },
+      { withCredentials: true },
+    );
   },
 
   deleteServer: async (serverId: string) => {

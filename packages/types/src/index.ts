@@ -24,7 +24,8 @@ export interface Server {
   flag: "role_toggle";
   id: string;
   name: string;
-  avatar?: string | null;
+  imageUrl?: string | null;
+  description?: string | null;
   channels?: Channel[];
   categories?: Category[];
   users?: User[];
@@ -168,7 +169,7 @@ export type SocketServerType =
   | UserRole
   | RoleToggleEvent
   | RolePriorityUpdate
-  | { flag: "server_join" };
+  | { flag: "server_join" | "server_update_user" };
 
 export interface CouterNotify {
   waiting: number;
@@ -192,7 +193,7 @@ export type RoleChecked = {
 };
 
 export interface TypingMessageUsers {
-  flag: "typing_send" | "typing_stop";
+  flag: "typing_send" | "typing_stop" | "channel_load_typing_message";
   data: {
     userId: string;
     name: string;

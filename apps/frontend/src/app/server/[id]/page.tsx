@@ -4,6 +4,7 @@ import {
   Hash,
   MessageCircleMore,
   Plus,
+  Send,
   Settings,
   Trash,
   Users,
@@ -27,7 +28,9 @@ import { serverService } from "@/services/server.service";
 import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
 import { messageService } from "@/services/message.service";
+import GifPicker from "@/components/layout/GifPicker";
 import ServerProfile from "@/components/features/profile/ServerProfile";
+import { ConfigProvider, Dropdown, MenuProps } from "antd";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -35,11 +38,13 @@ export default function ServerPage() {
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
   const [channelId, setChannelId] = useState("");
+  const [banDate, setBanDate] = useState<Date>(new Date());
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
   }>({ id: "", name: "" });
   const { userList, setUserList, onlineUsers } = useServer();
+  const [showGifPicker, setShowGifPicker] = useState(false);
 
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
     useServer();
@@ -120,6 +125,22 @@ export default function ServerPage() {
     socketSendUser(channelId, "channel_message_delete", { id: channelId });
   };
 
+  const handleSelectGif = async (gifUrl: string) => {
+    setShowGifPicker(false);
+    try {
+      await messageService.sendChannelMessage(
+        roomChannel,
+        gifUrl,
+        userData?.name ?? "",
+      );
+      setHistoryChannelMessage(
+        await messageService.getChannelMessages(roomChannel),
+      );
+      socketSendUser(roomChannel, "channel_message", { id: userData?.id });
+    } catch (e) {
+      console.error(e);
+    }
+  };
   const handleTypingUser = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.value !== "") {
       socketTyping(
@@ -132,6 +153,19 @@ export default function ServerPage() {
       socketStopTyping(channelId, userData?.id ?? "", "typing_stop");
     }
     setUserMessage(e.target.value);
+  };
+
+  const handlekick = (userId: string) => {
+    socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+  };
+
+  const handleBan = async (userId: string, date?: Date) => {
+    socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+    if (date) {
+      await serverService.banUserFromServer(userId, serverInfo?.id ?? "", date);
+    } else {
+      await serverService.banUserFromServer(userId, serverInfo?.id ?? "");
+    }
   };
 
   useEffect(() => {
@@ -336,24 +370,51 @@ export default function ServerPage() {
             className="w-full p-4 shrink-0"
             onSubmit={(e) => handleSendMessage(e)}
           >
-            {typingUsers.length > 0 && (
-              <span
-                className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
-              >
-                {typingUsers.map((user) => user.name).join(", ")}
-                {typingUsers.length === 1 ? " est" : " sont"} en train
-                d&apos;écrire
-              </span>
-            )}
-            <input
-              type="text"
-              value={userMessage}
-              onChange={(e) => handleTypingUser(e)}
-              placeholder={`Message dans #${selectChannel.name}`}
-              className={`${inter.className} ${
-                userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
-              } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-            />
+            <div className="relative">
+              {showGifPicker && (
+                <GifPicker
+                  onSelect={handleSelectGif}
+                  onClose={() => setShowGifPicker(false)}
+                />
+              )}
+              {typingUsers.length > 0 && (
+                <span
+                  className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
+                >
+                  {typingUsers.map((user) => user.name).join(", ")}
+                  {typingUsers.length === 1 ? " est" : " sont"} en train
+                  d&apos;écrire
+                </span>
+              )}
+              <div className="flex bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:ring-0 focus:border-[#895af6] items-center place-content-between">
+                <input
+                  type="text"
+                  value={userMessage}
+                  onChange={(e) => handleTypingUser(e)}
+                  placeholder={`Message dans #${selectChannel.name}`}
+                  className={`${inter.className} ${
+                    userMessage.length === 0
+                      ? "text-[#8a94a899]"
+                      : "text-[#f2f5f8]"
+                  } focus:outline-none w-full`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowGifPicker((v) => !v)}
+                  className="cursor-pointer"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24px"
+                    viewBox="0 -960 960 960"
+                    width="24px"
+                    fill="#CCCCCC"
+                  >
+                    <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm240-160h60v-240h-60v240Zm-160 0h80q17 0 28.5-11.5T400-400v-80h-60v60h-40v-120h100v-20q0-17-11.5-28.5T360-600h-80q-17 0-28.5 11.5T240-560v160q0 17 11.5 28.5T280-360Zm280 0h60v-80h80v-60h-80v-40h120v-60H560v240ZM200-200v-560 560Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </form>
         </div>
 
@@ -367,34 +428,136 @@ export default function ServerPage() {
           </h1>
           <div className="flex-1 p-2">
             {userList.map((user: UserFromServerData) => (
-              <div
-                key={user.id}
-                className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl"
-              >
-                <div
-                  className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+              <div key={user.id}>
+                <ConfigProvider
+                  theme={{
+                    token: {
+                      colorBgElevated: "#2f1c3d",
+                      colorText: "white",
+                      colorSplit: "rgba(121,121,121,0.3)",
+                      controlItemBgHover: "#3e2550",
+                    },
+                  }}
                 >
-                  {getInitials(user.name)}
-                  <span
-                    className={`absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 ${onlineUsers.includes(user.id) ? "bg-[#26d971]" : "bg-[#8a94a8]"} border-2 border-[#151823] rounded-[100%]`}
-                  ></span>
-                </div>
-
-                <div>
-                  <p
-                    className={`${inter.className} h-4 leading-4 ${onlineUsers.includes(user.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[10px] m-0 whitespace-nowrap`}
+                  <Dropdown
+                    menu={{
+                      items: [
+                        { type: "divider" },
+                        {
+                          key: "1",
+                          label: `Ban .${user.name}`,
+                          children: [
+                            {
+                              key: "2",
+                              label: (
+                                <form className="flex flex-col">
+                                  <div className="flex items-center gap-1 cursor-pointer">
+                                    <input
+                                      type="date"
+                                      value={
+                                        banDate.toISOString().split("T")[0]
+                                      }
+                                      onClick={(e) => e.stopPropagation()}
+                                      onChange={(e) =>
+                                        setBanDate(new Date(e.target.value))
+                                      }
+                                      className="border border-[#895af6] rounded-md focus:outline-none focus:ring-0 focus:border-[#895af6]"
+                                    />
+                                    <button
+                                      className="cursor-pointer"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        handleBan(user.id, banDate);
+                                      }}
+                                    >
+                                      <Send size={14} />
+                                    </button>
+                                  </div>
+                                </form>
+                              ),
+                            },
+                            {
+                              key: "3",
+                              label: "1 jour",
+                              onClick: () =>
+                                handleBan(
+                                  user.id,
+                                  new Date(
+                                    new Date().setDate(
+                                      new Date().getDate() + 1,
+                                    ),
+                                  ),
+                                ),
+                            },
+                            {
+                              key: "4",
+                              label: "1 semaine",
+                              onClick: () =>
+                                handleBan(
+                                  user.id,
+                                  new Date(
+                                    new Date().setDate(
+                                      new Date().getDate() + 7,
+                                    ),
+                                  ),
+                                ),
+                            },
+                            {
+                              key: "5",
+                              label: "1 mois",
+                              onClick: () =>
+                                handleBan(
+                                  user.id,
+                                  new Date(
+                                    new Date().setMonth(
+                                      new Date().getMonth() + 1,
+                                    ),
+                                  ),
+                                ),
+                            },
+                            {
+                              key: "6",
+                              label: "Définitivement",
+                              onClick: () => handleBan(user.id),
+                            },
+                          ],
+                        },
+                        {
+                          key: "7",
+                          label: `Expulser .${user.name}`,
+                          danger: true,
+                          onClick: () => handlekick(user.id),
+                        },
+                      ],
+                    }}
+                    trigger={["contextMenu"]}
+                    placement="bottomRight"
                   >
-                    {onlineUsers.includes(user.id) ? "En ligne" : "Hors ligne"}
-                  </p>
+                    <div className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl">
+                      <div
+                        className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+                      >
+                        {getInitials(user.name)}
+                        <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+                      </div>
 
-                  <div className="relative h-4 overflow-hidden">
-                    <p
-                      className={`${inter.className} h-4 leading-4 text-[#26d971] text-[10px] m-0 whitespace-nowrap`}
-                    >
-                      En ligne
-                    </p>
-                  </div>
-                </div>
+                      <div>
+                        <p
+                          className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                        >
+                          {user.name}
+                        </p>
+                        <p
+                          className={`${inter.className} h-4 leading-4 ${onlineUsers.includes(user.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[10px] m-0 whitespace-nowrap`}
+                        >
+                          {onlineUsers.includes(user.id)
+                            ? "En ligne"
+                            : "Hors ligne"}
+                        </p>
+                      </div>
+                    </div>
+                  </Dropdown>
+                </ConfigProvider>
               </div>
             ))}
           </div>

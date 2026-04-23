@@ -42,10 +42,10 @@ export default function CreateServer({
       formData.append("description", description);
       if (finalBlob) formData.append("file", finalBlob, "icon.webp");
 
-      const newServer = await serverService.createServer(serverName);
+      // const newServer = await serverService.createServer(serverName);
 
       //TODO: A utiliser lorsque le back aura été modifié
-      // const newServer = await serverService.createServer(formData);
+      const newServer = await serverService.createServer(formData);
 
       setServerList(await serverService.getUserServers());
       setServerCounter((await serverService.getUserServers()).length);
@@ -92,7 +92,7 @@ export default function CreateServer({
               onChange={handleFile}
             />
 
-            <div className="w-20 h-20 rounded-xl border-2 border-dashed text-[#6b7280] hover:text-[#895af6] border-[#353a50] flex items-center justify-center bg-[#262b40] hover:border-[#895af6] transition">
+            <div className=" overflow-hidden w-20 h-20 rounded-xl border-2 border-dashed text-[#6b7280] hover:text-[#895af6] border-[#353a50] flex items-center justify-center bg-[#262b40] hover:border-[#895af6] transition">
               {finalBlob ? (
                 <Image
                   src={URL.createObjectURL(finalBlob)}

@@ -72,6 +72,11 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
+          case "server_update_user": {
+            setUserList(await serverService.getUsersFromServer(roomServer));
+            break;
+          }
+
           case "server_channel_delete": {
             setChannelList(await channelService.getChannelToServer(roomServer));
             break;
