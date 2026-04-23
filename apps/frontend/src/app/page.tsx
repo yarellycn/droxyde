@@ -27,7 +27,6 @@ import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
-import { api } from "@/api/axios";
 import { authClient } from "@/lib/auth-client";
 
 export default function Home() {

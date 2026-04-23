@@ -154,7 +154,8 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
                 src={getGifUrl(gif)}
                 alt={gif.title ?? "gif"}
                 className="w-full h-full object-cover cursor-pointer rounded-sm"
-                onClick={ () => onSelect(getGifUrl(gif)) }
+                onMouseDown={(e) => e.stopPropagation()}
+                onClick={() => {onSelect(getGifUrl(gif)); console.log("Selected GIF URL:", getGifUrl(gif))}}
               />
             </div>
           ))}
