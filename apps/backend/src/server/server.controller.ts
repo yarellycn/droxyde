@@ -156,22 +156,11 @@ export class ServersController {
   }
 
   @Post(':serverId/leave')
-  async removeUserFromServer(
+  async leaveServer(
     @Param() params: AddUserToServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    const roleList = await this.serverService.getRolesOfServer(params.serverId);
-
-    for (const prev of roleList) {
-      for (const prv of prev.roles) {
-        await this.userService.unassign(req.user.id, prv.id);
-      }
-    }
-
-    return await this.serverService.removeUserFromServer(
-      params.serverId,
-      req.user.id,
-    );
+    return await this.serverService.leaveServer(params.serverId, req.user.id);
   }
 
   @Get('/roles/:serverId')

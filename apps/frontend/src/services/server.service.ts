@@ -34,6 +34,18 @@ export const serverService = {
     await serverApi.updateServerData(serverId, data);
   },
 
+  leaveServer: async (serverId: string) => {
+    await serverApi.leaveServer(serverId);
+  },
+
+  banUserFromServer: async (
+    userId: string,
+    serverId: string,
+    expireAt?: Date,
+  ) => {
+    await serverApi.banUserFromServer(userId, serverId, expireAt);
+  },
+
   deleteServer: async (serverId: string) => {
     await serverApi.deleteServer(serverId);
   },

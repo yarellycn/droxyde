@@ -167,7 +167,6 @@ export default function Home() {
 
   const handleTypingUser = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.value !== "") {
-      console.log("rece");
       socketTyping(
         receiverId,
         userData?.id ?? "",

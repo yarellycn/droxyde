@@ -109,7 +109,7 @@ export class ServerService {
   }
 
   // Retirer un utilisateur d'un serveur
-  async removeUserFromServer(serverId: string, userId: string) {
+  async leaveServer(serverId: string, userId: string) {
     return await this.prisma.server.update({
       where: { id: serverId },
       data: {

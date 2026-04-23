@@ -42,6 +42,22 @@ export const serverApi = {
     await api.patch(`/servers/${serverId}`, data, { withCredentials: true });
   },
 
+  leaveServer: async (serverId: string) => {
+    await api.post(`/servers/${serverId}/leave`, {}, { withCredentials: true });
+  },
+
+  banUserFromServer: async (
+    userId: string,
+    serverId: string,
+    expireAt?: Date,
+  ) => {
+    await api.post(
+      `/ban/${serverId}/${userId}`,
+      { expireAt },
+      { withCredentials: true },
+    );
+  },
+
   deleteServer: async (serverId: string) => {
     await api.delete(`/servers/${serverId}`, { withCredentials: true });
   },

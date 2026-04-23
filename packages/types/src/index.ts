@@ -169,7 +169,7 @@ export type SocketServerType =
   | UserRole
   | RoleToggleEvent
   | RolePriorityUpdate
-  | { flag: "server_join" };
+  | { flag: "server_join" | "server_update_user" };
 
 export interface CouterNotify {
   waiting: number;

@@ -31,14 +31,14 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages[locale]}>
           <ToastProvider>
             <AuthGate>
-              <ServerProvider>
-                <UserProvider>
+              <UserProvider>
+                <ServerProvider>
                   <div className="flex">
                     <ServerList />
                     <div className="flex-1">{children}</div>
                   </div>
-                </UserProvider>
-              </ServerProvider>
+                </ServerProvider>
+              </UserProvider>
             </AuthGate>
           </ToastProvider>
         </NextIntlClientProvider>

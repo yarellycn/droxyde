@@ -4,6 +4,7 @@ import {
   Hash,
   MessageCircleMore,
   Plus,
+  Send,
   Settings,
   Trash,
   Users,
@@ -28,6 +29,7 @@ import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
 import { messageService } from "@/services/message.service";
 import ServerProfile from "@/components/features/profile/ServerProfile";
+import { ConfigProvider, Dropdown, MenuProps } from "antd";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -35,6 +37,7 @@ export default function ServerPage() {
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
   const [channelId, setChannelId] = useState("");
+  const [banDate, setBanDate] = useState<Date>(new Date());
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
@@ -132,6 +135,19 @@ export default function ServerPage() {
       socketStopTyping(channelId, userData?.id ?? "", "typing_stop");
     }
     setUserMessage(e.target.value);
+  };
+
+  const handlekick = (userId: string) => {
+    socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+  };
+
+  const handleBan = async (userId: string, date?: Date) => {
+    socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+    if (date) {
+      await serverService.banUserFromServer(userId, serverInfo?.id ?? "", date);
+    } else {
+      await serverService.banUserFromServer(userId, serverInfo?.id ?? "");
+    }
   };
 
   useEffect(() => {
@@ -367,32 +383,137 @@ export default function ServerPage() {
           </h1>
           <div className="flex-1 p-2">
             {userList.map((user: UserFromServerData) => (
-              <div
-                key={user.id}
-                className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl"
-              >
-                <div
-                  className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+              <div key={user.id}>
+                <ConfigProvider
+                  theme={{
+                    token: {
+                      colorBgElevated: "#2f1c3d",
+                      colorText: "white",
+                      colorSplit: "rgba(121,121,121,0.3)",
+                      controlItemBgHover: "#3e2550",
+                    },
+                  }}
                 >
-                  {getInitials(user.name)}
-                  <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
-                </div>
-
-                <div>
-                  <p
-                    className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                  <Dropdown
+                    menu={{
+                      items: [
+                        { type: "divider" },
+                        {
+                          key: "1",
+                          label: `Ban .${user.name}`,
+                          children: [
+                            {
+                              key: "2",
+                              label: (
+                                <form className="flex flex-col">
+                                  <div className="flex items-center gap-1 cursor-pointer">
+                                    <input
+                                      type="date"
+                                      value={
+                                        banDate.toISOString().split("T")[0]
+                                      }
+                                      onClick={(e) => e.stopPropagation()}
+                                      onChange={(e) =>
+                                        setBanDate(new Date(e.target.value))
+                                      }
+                                      className="border border-[#895af6] rounded-md focus:outline-none focus:ring-0 focus:border-[#895af6]"
+                                    />
+                                    <button
+                                      className="cursor-pointer"
+                                      onClick={(e) => {
+                                        e.preventDefault();
+                                        handleBan(user.id, banDate);
+                                      }}
+                                    >
+                                      <Send size={14} />
+                                    </button>
+                                  </div>
+                                </form>
+                              ),
+                            },
+                            {
+                              key: "3",
+                              label: "1 jour",
+                              onClick: () =>
+                                handleBan(
+                                  user.id,
+                                  new Date(
+                                    new Date().setDate(
+                                      new Date().getDate() + 1,
+                                    ),
+                                  ),
+                                ),
+                            },
+                            {
+                              key: "4",
+                              label: "1 semaine",
+                              onClick: () =>
+                                handleBan(
+                                  user.id,
+                                  new Date(
+                                    new Date().setDate(
+                                      new Date().getDate() + 7,
+                                    ),
+                                  ),
+                                ),
+                            },
+                            {
+                              key: "5",
+                              label: "1 mois",
+                              onClick: () =>
+                                handleBan(
+                                  user.id,
+                                  new Date(
+                                    new Date().setMonth(
+                                      new Date().getMonth() + 1,
+                                    ),
+                                  ),
+                                ),
+                            },
+                            {
+                              key: "6",
+                              label: "Définitivement",
+                              onClick: () => handleBan(user.id),
+                            },
+                          ],
+                        },
+                        {
+                          key: "7",
+                          label: `Expulser .${user.name}`,
+                          danger: true,
+                          onClick: () => handlekick(user.id),
+                        },
+                      ],
+                    }}
+                    trigger={["contextMenu"]}
+                    placement="bottomRight"
                   >
-                    {user.name}
-                  </p>
+                    <div className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl">
+                      <div
+                        className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+                      >
+                        {getInitials(user.name)}
+                        <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+                      </div>
 
-                  <div className="relative h-4 overflow-hidden">
-                    <p
-                      className={`${inter.className} h-4 leading-4 text-[#26d971] text-[10px] m-0 whitespace-nowrap`}
-                    >
-                      En ligne
-                    </p>
-                  </div>
-                </div>
+                      <div>
+                        <p
+                          className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                        >
+                          {user.name}
+                        </p>
+
+                        <div className="relative h-4 overflow-hidden">
+                          <p
+                            className={`${inter.className} h-4 leading-4 text-[#26d971] text-[10px] m-0 whitespace-nowrap`}
+                          >
+                            En ligne
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </Dropdown>
+                </ConfigProvider>
               </div>
             ))}
           </div>
