@@ -2,6 +2,7 @@ import { io, type Socket } from "socket.io-client";
 
 let socketInstance: Socket | null = null;
 
+//trdy
 export function getSocket(): Socket {
   if (!socketInstance) {
     const socketUrl = process.env.NEXT_PUBLIC_API_URL
