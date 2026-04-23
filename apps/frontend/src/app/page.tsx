@@ -27,6 +27,7 @@ import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
+import { useServer } from "@/hooks/useServerSocket";
 import { authClient } from "@/lib/auth-client";
 
 export default function Home() {
@@ -47,6 +48,7 @@ export default function Home() {
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
+  const { onlineUsers } = useServer();
   const [showGifPicker, setShowGifPicker] = useState(false);
 
   function getDmRoomId(userA: string, userB: string) {
@@ -289,9 +291,11 @@ export default function Home() {
                         {frd.name}
                       </p>
                       <p
-                        className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+                        className={`${inter.className} h-4 leading-4 text-left ${onlineUsers.includes(frd.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[.75rem] m-0 whitespace-nowrap`}
                       >
-                        En ligne
+                        {onlineUsers.includes(frd.id)
+                          ? "En ligne"
+                          : "Hors ligne"}
                       </p>
                     </div>
                   </button>
@@ -522,9 +526,10 @@ export default function Home() {
             >
               {receiverName}
             </div>
-
-            <p className={`${inter.className} text-[#26d971] text-[.75rem]`}>
-              En ligne
+            <p
+              className={`${inter.className} ${onlineUsers.includes(receiverId) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[.75rem]`}
+            >
+              {onlineUsers.includes(receiverId) ? "En ligne" : "Hors ligne"}
             </p>
           </div>
 
