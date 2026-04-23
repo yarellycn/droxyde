@@ -25,9 +25,9 @@ const KLIPY_API_KEY = process.env.NEXT_PUBLIC_KLIPY_API_KEY;
 export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
   const [query, setQuery] = useState("");
   const [gifs, setGifs] = useState<KlipyGif[]>([]);
+  const [trendingGifs, setTrendingGifs] = useState<KlipyGif[]>([]);
   const [loading, setLoading] = useState(false);
   const [page, setPage] = useState(0);
-  const [hasNext, setHasNext] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -60,7 +60,6 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
         setGifs((prev) =>
           pageNum === 1 ? json.data.data : [...prev, ...json.data.data],
         );
-        setHasNext(json.data.has_next);
         setPage(pageNum);
       }
     } catch (error) {
@@ -69,6 +68,29 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
       setLoading(false);
     }
   };
+
+  const fetchTrendingGifs = async () => {
+    setLoading(true);
+    const pageNum = 1;
+    try {
+      const res = await fetch(
+        `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/trending?page=${pageNum}&per_page=24`,
+      );
+      const json = await res.json();
+      if (json.result && json.data) {
+        setTrendingGifs(json.data.data);
+        setPage(pageNum);
+      }
+    } catch (error) {
+      console.error("Error fetching trending gifs:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchTrendingGifs();
+  }, []);
 
   /**
    * Cet Effect est déclenché à chaque fois que l'utilisateur tape dans la barre de recherche.
@@ -145,8 +167,26 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
         />
       </div>
       <div className="w-full h-85 overflow-y-auto">
-        {loading && <p>Loading...</p>}
-        {!loading && gifs.length === 0 && <p>No results</p>}
+        {loading && <p className="text-[white]">Loading...</p>}
+        {query.trim() === "" && (
+          <div className="grid grid-cols-3 gap-2 p-2">
+            {trendingGifs.map((gif) => (
+              <div key={gif.id} className="w-full h-full">
+                <img
+                  src={getGifUrl(gif)}
+                  alt={gif.title ?? "gif"}
+                  className="w-full h-full object-cover cursor-pointer rounded-sm"
+                  onMouseDown={(e) => e.stopPropagation()}
+                  onClick={() => {
+                    onSelect(getGifUrl(gif));
+                    console.log("Selected GIF URL:", getGifUrl(gif));
+                  }}
+                />
+              </div>
+            ))}
+          </div>
+        )}
+        {/* {!loading && gifs.length === 0 && <p className="text-[white]">No results</p>} */}
         <div className="grid grid-cols-3 gap-2 p-2">
           {gifs.map((gif) => (
             <div key={gif.id} className="w-full h-full">
@@ -155,7 +195,10 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
                 alt={gif.title ?? "gif"}
                 className="w-full h-full object-cover cursor-pointer rounded-sm"
                 onMouseDown={(e) => e.stopPropagation()}
-                onClick={() => {onSelect(getGifUrl(gif)); console.log("Selected GIF URL:", getGifUrl(gif))}}
+                onClick={() => {
+                  onSelect(getGifUrl(gif));
+                  console.log("Selected GIF URL:", getGifUrl(gif));
+                }}
               />
             </div>
           ))}
