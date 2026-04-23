@@ -7,4 +7,15 @@ export const inviteApi = {
     });
     return response.data;
   },
+
+  inviteResolve: async (token: string) => {
+    const response = await api.post(
+      "/invite/resolve",
+      { token },
+      {
+        withCredentials: true,
+      },
+    );
+    return response.data;
+  },
 };

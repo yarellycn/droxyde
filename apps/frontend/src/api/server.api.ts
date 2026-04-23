@@ -42,6 +42,10 @@ export const serverApi = {
     await api.patch(`/servers/${serverId}`, data, { withCredentials: true });
   },
 
+  joinServer: async (serverId: string) => {
+    await api.post(`/servers/${serverId}/join`, {}, { withCredentials: true });
+  },
+
   leaveServer: async (serverId: string) => {
     await api.post(`/servers/${serverId}/leave`, {}, { withCredentials: true });
   },
