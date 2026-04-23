@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
 import { socketJoin, socketSendUser } from "@/lib/socket";
 import { friendApi } from "@/api/friend.api";
+import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
 import { ConfigProvider, Dropdown } from "antd";
 
@@ -137,7 +138,15 @@ export default function ServerList() {
             </div>
             <div
               className="flex font-bold text-[#895af6] items-center justify-center w-10 h-10 bg-[#262b40] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl text-[.875rem] leading-5 cursor-pointer hover:text-[#ec5555] hover:bg-[#ec555533]"
-              onClick={() => setSelect("friend")}
+              onClick={async () => {
+                await authClient.signOut({
+                  fetchOptions: {
+                    onSuccess: () => {
+                      router.push("/login"); // redirect to login page
+                    },
+                  },
+                });
+              }}
             >
               <LogOut size={16} />
             </div>

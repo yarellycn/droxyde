@@ -26,6 +26,7 @@ import { friendService } from "@/services/friend.service";
 import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
+import GifPicker from "@/components/layout/GifPicker";
 import { authClient } from "@/lib/auth-client";
 import { ConfigProvider, Dropdown } from "antd";
 
@@ -48,6 +49,7 @@ export default function Home() {
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
+  const [showGifPicker, setShowGifPicker] = useState(false);
 
   function getDmRoomId(userA: string, userB: string) {
     return [userA, userB].sort().join("_");
@@ -62,7 +64,7 @@ export default function Home() {
     };
 
     fetcher();
-  }, []);
+  }, [session]);
 
   useEffect(() => {
     if (!localId || !receiverId) return;
@@ -154,6 +156,27 @@ export default function Home() {
       receiverId: userData?.id,
     });
     setUserMessage("");
+  };
+
+  const handleSelectGif = async (gifUrl: string) => {
+    console.log("Selected GIF URL:", gifUrl);
+    setShowGifPicker(false);
+    if (!userData) return;
+    try {
+      await messageService.sendPrivateMessage(
+        receiverId,
+        gifUrl,
+        userData.name,
+      );
+      setHistoryPrivateMessage(
+        await messageService.getPrivateMessages(receiverId),
+      );
+      socketSendUser(receiverId, "user_private_message", {
+        receiverId: userData.id,
+      });
+    } catch (e) {
+      console.error(e);
+    }
   };
 
   const handleDeleteMessage = async (messageId: string) => {
@@ -583,24 +606,51 @@ export default function Home() {
             className="w-full p-4"
             onSubmit={(e) => handleSendMessage(e, receiverId)}
           >
-            {typingUsers.length > 0 && (
-              <span
-                className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
-              >
-                {typingUsers.map((user) => user.name).join(", ")}
-                {typingUsers.length === 1 ? " est" : " sont"} en train
-                d&apos;écrire
-              </span>
-            )}
-            <input
-              type="text"
-              value={userMessage}
-              onChange={(e) => handleTypingUser(e)}
-              placeholder={`Message à ${receiverName}`}
-              className={`${inter.className} ${
-                userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
-              } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-            />
+            <div className="relative">
+              {showGifPicker && (
+                <GifPicker
+                  onSelect={handleSelectGif}
+                  onClose={() => setShowGifPicker(false)}
+                />
+              )}
+              {typingUsers.length > 0 && (
+                <span
+                  className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
+                >
+                  {typingUsers.map((user) => user.name).join(", ")}
+                  {typingUsers.length === 1 ? " est" : " sont"} en train
+                  d&apos;écrire
+                </span>
+              )}
+              <div className="flex bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:ring-0 focus:border-[#895af6] items-center place-content-between">
+                <input
+                  type="text"
+                  value={userMessage}
+                  onChange={(e) => handleTypingUser(e)}
+                  placeholder={`Message à ${receiverName}`}
+                  className={`${inter.className} ${
+                    userMessage.length === 0
+                      ? "text-[#8a94a899]"
+                      : "text-[#f2f5f8]"
+                  } focus:outline-none w-full`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowGifPicker((v) => !v)}
+                  className="cursor-pointer"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24px"
+                    viewBox="0 -960 960 960"
+                    width="24px"
+                    fill="#CCCCCC"
+                  >
+                    <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm240-160h60v-240h-60v240Zm-160 0h80q17 0 28.5-11.5T400-400v-80h-60v60h-40v-120h100v-20q0-17-11.5-28.5T360-600h-80q-17 0-28.5 11.5T240-560v160q0 17 11.5 28.5T280-360Zm280 0h60v-80h80v-60h-80v-40h120v-60H560v240ZM200-200v-560 560Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </form>
         </div>
       )}
