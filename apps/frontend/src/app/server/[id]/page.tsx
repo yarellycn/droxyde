@@ -43,7 +43,7 @@ export default function ServerPage() {
     id: string;
     name: string;
   }>({ id: "", name: "" });
-  const { userList, setUserList } = useServer();
+  const { userList, setUserList, onlineUsers } = useServer();
   const [showGifPicker, setShowGifPicker] = useState(false);
 
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
@@ -547,14 +547,13 @@ export default function ServerPage() {
                         >
                           {user.name}
                         </p>
-
-                        <div className="relative h-4 overflow-hidden">
-                          <p
-                            className={`${inter.className} h-4 leading-4 text-[#26d971] text-[10px] m-0 whitespace-nowrap`}
-                          >
-                            En ligne
-                          </p>
-                        </div>
+                        <p
+                          className={`${inter.className} h-4 leading-4 ${onlineUsers.includes(user.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[10px] m-0 whitespace-nowrap`}
+                        >
+                          {onlineUsers.includes(user.id)
+                            ? "En ligne"
+                            : "Hors ligne"}
+                        </p>
                       </div>
                     </div>
                   </Dropdown>

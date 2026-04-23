@@ -197,7 +197,7 @@ export type RoleChecked = {
 };
 
 export interface TypingMessageUsers {
-  flag: "typing_send" | "typing_stop";
+  flag: "typing_send" | "typing_stop" | "channel_load_typing_message";
   data: {
     userId: string;
     name: string;
@@ -288,6 +288,8 @@ export interface ServerContextType {
   setUserData: Setter<User | undefined>;
   typingUsers: TypingUser[];
   setTypingUsers: Setter<TypingUser[]>;
+  onlineUsers: string[];
+  setOnlineUsers: Setter<string[]>;
 }
 
 export interface AuthenticatedRequest extends Request {

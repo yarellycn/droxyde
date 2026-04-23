@@ -21,7 +21,7 @@ import {
   User,
 } from "@repo/types";
 import { api } from "../api/axios";
-import { socketJoin } from "@/lib/socket";
+import { socketJoin, socketTypingGet, getSocket } from "@/lib/socket";
 import { messageService } from "@/services/message.service";
 import { channelService } from "@/services/channel.service";
 import { serverService } from "@/services/server.service";
@@ -40,6 +40,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [historyChannelMessage, setHistoryChannelMessage] = useState<Message[]>(
     [],
   );
+  const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -48,6 +49,15 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       setUserData(user.data);
 
       socketJoin("global-server");
+
+      const socket = getSocket();
+      socket.on("online_users", (users: string[]) => {
+        setOnlineUsers(users);
+      });
+
+      return () => {
+        socket.off("online_users");
+      };
     };
     fetcherServer();
   }, [setUserData]);
@@ -107,21 +117,17 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
-          case "typing_send": {
-            if (el.data.userId !== userData?.id) {
-              setTypingUsers((prev) => [...prev, el.data]);
-            }
+          case "channel_load_typing_message": {
+            socketTypingGet(roomChannel).then((res) => {
+              if (res.ok) {
+                setTypingUsers(res.payload);
+              }
+            });
             break;
-          }
-
-          case "typing_stop": {
-            setTypingUsers((prev) =>
-              prev.filter((prv) => prv.userId !== el.data.userId),
-            );
           }
         }
       },
-      [userData?.id],
+      [roomChannel],
     ),
     userData,
   );
@@ -147,6 +153,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
         setUserData,
         typingUsers,
         setTypingUsers,
+        onlineUsers,
+        setOnlineUsers,
       }}
     >
       {children}
