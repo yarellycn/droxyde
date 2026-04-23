@@ -27,12 +27,12 @@ import { userService } from "@/services/user.service";
 import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import { authClient } from "@/lib/auth-client";
+import { ConfigProvider, Dropdown } from "antd";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
   const [identifier, setIdentifier] = useState("");
-  const [receiverId, setReceiverId] = useState("");
-  const [receiverName, setReceiverName] = useState("");
+
   const [userMessage, setUserMessage] = useState("");
   const { serverCounter } = useUser();
   const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
@@ -41,8 +41,10 @@ export default function Home() {
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
-  const { addToast } = useToast();
   const { setTypingUsers, typingUsers } = useUser();
+  const { receiverId, setReceiverId } = useUser();
+  const { receiverName, setReceiverName } = useUser();
+  const { addToast } = useToast();
   const t = useTranslations("Home");
   const [localId, setLocalId] = useState("");
   const dmRoomId = getDmRoomId(localId, receiverId);
@@ -253,29 +255,62 @@ export default function Home() {
                 </>
               ) : (
                 friend.map((frd: Friend, index) => (
-                  <button
+                  <ConfigProvider
                     key={index}
-                    onClick={() => handleShowPrivateChat(frd.id)}
-                    className="flex items-center w-full gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f] cursor-pointer"
+                    theme={{
+                      token: {
+                        colorBgElevated: "#2f1c3d",
+                        colorText: "white",
+                        colorSplit: "rgba(121,121,121,0.3)",
+                        controlItemBgHover: "#3e2550",
+                      },
+                    }}
                   >
-                    <div
-                      className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
+                    <Dropdown
+                      menu={{
+                        items: [
+                          {
+                            key: "1",
+                            label: "Retirer des amis",
+                            onClick: async () => {
+                              await friendService.removeFriend(frd.id);
+                              setFriend(await friendService.getFriend());
+                              setReceiverId("");
+                              setReceiverName("");
+                              socketSendUser(frd.id, "user_remove_friend");
+                            },
+                            danger: true,
+                          },
+                        ],
+                      }}
+                      trigger={["contextMenu"]}
+                      placement="bottomRight"
                     >
-                      {getInitials(frd.name)}
-                    </div>
-                    <div className="flex-1">
-                      <p
-                        className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
+                      <button
+                        key={index}
+                        onClick={() => handleShowPrivateChat(frd.id)}
+                        className="flex items-center w-full gap-3 pt-2.5 pb-2.5 pl-3 pr-3 rounded-xl hover:bg-[#242c3f] cursor-pointer"
                       >
-                        {frd.name}
-                      </p>
-                      <p
-                        className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
-                      >
-                        En ligne
-                      </p>
-                    </div>
-                  </button>
+                        <div
+                          className={`${rajdhani.className} flex items-center justify-center w-9 h-9 text-[#8a94a8] bg-[#303650] font-bold text-[0.875rem] leading-5 rounded-xl`}
+                        >
+                          {getInitials(frd.name)}
+                        </div>
+                        <div className="flex-1">
+                          <p
+                            className={`${inter.className} text-left font-semibold text-[#f2f5f8] text-[0.875rem] leading-5 m-0`}
+                          >
+                            {frd.name}
+                          </p>
+                          <p
+                            className={`${inter.className} h-4 leading-4 text-left text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+                          >
+                            En ligne
+                          </p>
+                        </div>
+                      </button>
+                    </Dropdown>
+                  </ConfigProvider>
                 ))
               )}
             </div>

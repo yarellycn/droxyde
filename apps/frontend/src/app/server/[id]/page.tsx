@@ -29,7 +29,7 @@ import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
 import { messageService } from "@/services/message.service";
 import ServerProfile from "@/components/features/profile/ServerProfile";
-import { ConfigProvider, Dropdown, MenuProps } from "antd";
+import { ConfigProvider, Dropdown } from "antd";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);

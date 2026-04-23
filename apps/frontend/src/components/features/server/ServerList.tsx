@@ -7,15 +7,17 @@ import { useState } from "react";
 import CreateServer from "@/components/features/server/CreateServer";
 import { useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
-import { socketJoin } from "@/lib/socket";
+import { socketJoin, socketSendUser } from "@/lib/socket";
 import { friendApi } from "@/api/friend.api";
 import Image from "next/image";
+import { ConfigProvider, Dropdown } from "antd";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
   const [openCreateServer, setOpenCreateServer] = useState(false);
   const router = useRouter();
   const { serverList } = useUser();
+  const { userData } = useUser();
 
   const API_URL = (
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
@@ -28,7 +30,6 @@ export default function ServerList() {
       )}
       <div className="flex flex-col relative items-center justify-between bg-[#151823] h-screen w-17 pt-4 pb-4">
         <div className="relative overflow-y-auto no-scrollbar">
-          {/* Bouton Home / Gamepad */}
           <div
             onClick={async () => {
               setSelect(
@@ -43,7 +44,6 @@ export default function ServerList() {
 
           <div className="border border-[#353a50] w-[80%] ml-[10%] mb-4"></div>
 
-          {/* Bouton House / Feed */}
           <div
             className={`relative ${select === "friend" ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)]" : ""} flex items-center justify-center w-10 h-10 bg-[#895af633] [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl cursor-pointer mb-4`}
             onClick={() => {
@@ -58,38 +58,70 @@ export default function ServerList() {
 
           {/* LISTE DES SERVEURS */}
           {serverList.map((server, index) => (
-            <div
+            <ConfigProvider
               key={index}
-              title={server.name} // Tooltip au survol
-              className={`relative ${
-                select === server.id
-                  ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)] border border-[#895af673] bg-[#895af633] text-[#895af6]"
-                  : "bg-[#262b40]"
-              } flex ${rajdhani.className} font-bold text-[#8a94a8] items-center justify-center w-10 h-10 [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl text-[.875rem] leading-5 cursor-pointer mb-4 overflow-hidden transition-all hover:rounded-lg`}
-              onClick={() => {
-                socketJoin(server.id);
-                setSelect(server.id);
-                router.push(`/server/${server.id}`);
+              theme={{
+                token: {
+                  colorBgElevated: "#2f1c3d",
+                  colorText: "white",
+                  colorSplit: "rgba(121,121,121,0.3)",
+                  controlItemBgHover: "#3e2550",
+                },
               }}
             >
-              {/* Si vous souhaitez utiliser Next/Image il faut ajouter un module export dans next.config.ts */}
-              {server.imageUrl ? (
-                <img
-                  src={`${API_URL}${server.imageUrl}`}
-                  alt={server.name}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    // Sécurité : si l'image ne charge pas, on affiche les initiales
-                    (e.target as HTMLImageElement).style.display = "none";
-                    (e.target as HTMLImageElement).parentElement!.innerText =
-                      getInitials(server.name);
+              <Dropdown
+                menu={{
+                  items: [
+                    {
+                      key: "1",
+                      label: "Quitter le serveur",
+                      onClick: () => {
+                        socketSendUser(userData?.id ?? "", "user_kick", {
+                          id: server.id,
+                        });
+                      },
+                      danger: true,
+                    },
+                  ],
+                }}
+                trigger={["contextMenu"]}
+                placement="bottomRight"
+              >
+                <div
+                  title={server.name}
+                  className={`relative ${
+                    select === server.id
+                      ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)] border border-[#895af673] bg-[#895af633] text-[#895af6]"
+                      : "bg-[#262b40]"
+                  } flex ${rajdhani.className} font-bold text-[#8a94a8] items-center justify-center w-10 h-10 [box-shadow:0_0_12px_hsl(258_90%_66%/.12),inset_0_0_12px_hsl(258_90%_66%/.04)] rounded-xl text-[.875rem] leading-5 cursor-pointer mb-4 overflow-hidden transition-all hover:rounded-lg`}
+                  onClick={() => {
+                    socketJoin(server.id);
+                    setSelect(server.id);
+                    router.push(`/server/${server.id}`);
                   }}
-                />
-              ) : (
-                // Sinon, affichage des initiales (comportement par défaut)
-                getInitials(server.name)
-              )}
-            </div>
+                >
+                  {/* Si vous souhaitez utiliser Next/Image il faut ajouter un module export dans next.config.ts */}
+                  {server.imageUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={`${API_URL}${server.imageUrl}`}
+                      alt={server.name}
+                      className="w-full h-full object-cover"
+                      onError={(e) => {
+                        // Sécurité : si l'image ne charge pas, on affiche les initiales
+                        (e.target as HTMLImageElement).style.display = "none";
+                        (
+                          e.target as HTMLImageElement
+                        ).parentElement!.innerText = getInitials(server.name);
+                      }}
+                    />
+                  ) : (
+                    // Sinon, affichage des initiales (comportement par défaut)
+                    getInitials(server.name)
+                  )}
+                </div>
+              </Dropdown>
+            </ConfigProvider>
           ))}
         </div>
 

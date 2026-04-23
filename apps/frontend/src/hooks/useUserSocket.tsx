@@ -41,6 +41,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [pendingFriend, setPendingFriend] = useState<Friend[]>([]);
   const [serverCounter, setServerCounter] = useState(0);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
+  const [receiverId, setReceiverId] = useState("");
+  const [receiverName, setReceiverName] = useState("");
   const router = useRouter();
   const pathname = usePathname();
   const [historyPrivateMessage, setHistoryPrivateMessage] = useState<
@@ -132,6 +134,13 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
+          case "user_remove_friend": {
+            setFriend(await friendService.getFriend());
+            setReceiverId("");
+            setReceiverName("");
+            break;
+          }
+
           case "typing_send": {
             setTypingUsers((prev) => [...prev, el.data]);
             break;
@@ -191,6 +200,10 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         setServerCounter,
         typingUsers,
         setTypingUsers,
+        setReceiverId,
+        receiverId,
+        setReceiverName,
+        receiverName,
       }}
     >
       {children}

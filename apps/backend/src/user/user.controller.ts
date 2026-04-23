@@ -102,11 +102,19 @@ export class UsersController {
     await this.userService.responseFriendRequest(req.user.id, params.senderId);
   }
 
-  @Delete('decline')
+  @Delete('decline/:senderId')
   async declineFriendRequest(
-    @Body() params: PostResponseFriendParamDto,
+    @Param() params: PostResponseFriendParamDto,
     @Req() req: AuthenticatedRequest,
   ) {
     await this.userService.declineFriendRequest(req.user.id, params.senderId);
+  }
+
+  @Delete('remove/:senderId')
+  async removeFriend(
+    @Param() params: PostResponseFriendParamDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.userService.removeFriend(req.user.id, params.senderId);
   }
 }

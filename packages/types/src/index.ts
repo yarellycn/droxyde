@@ -160,7 +160,11 @@ export type SocketUserType =
   | UserPrivateMessage
   | TypingMessageUsers
   | {
-      flag: "user_send_notify" | "user_accept_notify" | "user_decline_notify";
+      flag:
+        | "user_send_notify"
+        | "user_accept_notify"
+        | "user_decline_notify"
+        | "user_remove_friend";
       room?: string;
     };
 
@@ -258,6 +262,10 @@ export interface UserContextType {
   setServerCounter: Setter<number>;
   typingUsers: TypingUser[];
   setTypingUsers: Setter<TypingUser[]>;
+  setReceiverId: Setter<string>;
+  receiverId: string;
+  setReceiverName: Setter<string>;
+  receiverName: string;
   socket: any;
 }
 

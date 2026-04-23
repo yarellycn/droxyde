@@ -162,6 +162,24 @@ export class UserService {
     });
   }
 
+  // Retirer un ami de sa liste
+  async removeFriend(receiverId: string, senderId: string) {
+    await this.prisma.friend.deleteMany({
+      where: {
+        OR: [
+          {
+            senderId: senderId,
+            receiverId: receiverId,
+          },
+          {
+            senderId: receiverId,
+            receiverId: senderId,
+          },
+        ],
+      },
+    });
+  }
+
   // Ajouter un rôle à un utilisateur
   async assignRole(userId: string, roleId: string) {
     await this.prisma.user.update({
