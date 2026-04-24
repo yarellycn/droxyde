@@ -151,6 +151,7 @@ model Message {
 
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   channel   Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+  reactions Reaction[]
 }
 
 model Reaction {
