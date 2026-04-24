@@ -2,8 +2,10 @@ import { app, BrowserWindow, ipcMain, Notification } from "electron";
 import { is } from "@electron-toolkit/utils";
 import { join } from "path";
 
+let win: BrowserWindow;
+
 function createWindow(): void {
-  const win = new BrowserWindow({
+  win = new BrowserWindow({
     width: 1280,
     height: 800,
     title: "Droxyde",
@@ -29,6 +31,12 @@ ipcMain.on(
     }
   },
 );
+
+ipcMain.on("join-server", (event, serverId) => {
+  if (!win || win.isDestroyed()) return;
+
+  win.webContents.send("navigate", `/server/${serverId}`);
+});
 
 app.whenReady().then(() => {
   createWindow();

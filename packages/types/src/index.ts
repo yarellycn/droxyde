@@ -220,6 +220,17 @@ export interface ServerDeleteSocket {
   };
 }
 
+declare global {
+  interface Window {
+    electron?: {
+      version: string;
+      notify: (title: string, body: string) => void;
+      joinServer: (serverId: string) => void;
+      onNavigate: (callback: (path: string) => void) => void;
+    };
+  }
+}
+
 export interface TypingUser {
   name: string;
   userId: string;
