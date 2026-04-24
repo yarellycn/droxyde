@@ -30,9 +30,9 @@ import {
   socketUserOnline,
 } from "@/lib/socket";
 import { type Socket } from "socket.io-client";
-import { friendService } from "@/services/friend.service";
-import { serverService } from "@/services/server.service";
-import { messageService } from "@/services/message.service";
+import { friendService } from "@/services/callback/friend.service";
+import { serverService } from "@/services/callback/server.service";
+import { messageService } from "@/services/callback/message.service";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 

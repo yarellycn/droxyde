@@ -5,10 +5,7 @@ import { UpdateServerRequeteDto } from './dto/update-server.dto';
 import { v4 as uuidv4 } from 'uuid';
 import { GetAllServersResponseDto } from './dto/get-servers.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
-import {
-  GetServerForUser,
-  PostServerForUser,
-} from './dto/get-ServerForUser2.dto';
+import { PostServerForUser } from './dto/get-ServerForUser2.dto';
 
 @Injectable()
 export class ServerService {
@@ -18,17 +15,19 @@ export class ServerService {
   async addServer(
     serverName: string,
     description: string | undefined,
+    name: string,
     imageUrl: string | null,
   ): Promise<PostServerForUser> {
     return await this.prisma.server.create({
       data: {
         id: uuidv4(),
-        name: serverName,
-        description: description, // Ajout de la description
-        imageUrl: imageUrl, // Ajout de l'URL de l'icône
+        serverName: serverName,
+        description: description,
+        owner: name,
+        imageUrl: imageUrl,
       },
       select: {
-        id: true, // On ne retourne que l'ID comme défini dans ton type
+        id: true,
       },
     });
   }
@@ -121,7 +120,7 @@ export class ServerService {
   }
 
   // Récupérer la liste des serveurs d'un utilisateur
-  async getUserServers(userId: string): Promise<GetServerForUser[]> {
+  async getUserServers(userId: string) {
     return await this.prisma.server.findMany({
       where: {
         users: {

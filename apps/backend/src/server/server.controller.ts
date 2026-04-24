@@ -23,13 +23,11 @@ import {
   UpdateServerRequeteDto,
 } from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import type { AuthenticatedRequest } from '@repo/types';
 import { ParamRoleDto } from 'src/role/dto/add-role.dto';
-import { UserService } from 'src/user/user.service';
 import { ChannelService } from 'src/channel/channel.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -53,7 +51,6 @@ export class ServerController {
 export class ServersController {
   constructor(
     private readonly serverService: ServerService,
-    private readonly userService: UserService,
     private readonly channelService: ChannelService,
   ) {}
 
@@ -93,6 +90,7 @@ export class ServersController {
     const serverData = await this.serverService.addServer(
       body.name,
       body.description,
+      body.name,
       imageUrl,
     );
 
@@ -109,9 +107,7 @@ export class ServersController {
   }
 
   @Get()
-  async getUserServers(
-    @Req() req: AuthenticatedRequest,
-  ): Promise<GetServerForUser[]> {
+  async getUserServers(@Req() req: AuthenticatedRequest) {
     return await this.serverService.getUserServers(req.user.id);
   }
 

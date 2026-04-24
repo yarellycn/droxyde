@@ -89,17 +89,18 @@ model Verification {
 }
 
 model Server {
-  id         String   @id @default(cuid())
-  name       String
-  imageUrl   String?
+  id          String   @id @default(cuid())
+  serverName  String
+  imageUrl    String?
   description String? 
-  createdAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  owner       String
 
-  channels   Channel[]
-  categories Category[]
-  users      User[]
-  roles      Role[]
-  bans       Ban[]
+  channels    Channel[]
+  categories  Category[]
+  users       User[]
+  roles       Role[]
+  bans        Ban[]
 }
 
 model Channel {

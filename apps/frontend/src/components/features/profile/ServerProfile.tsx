@@ -1,6 +1,5 @@
 "use client";
 
-import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import {
   Ban,
@@ -14,12 +13,12 @@ import {
   X,
 } from "lucide-react";
 import { inter, rajdhani } from "@/app/font";
-import { serverService } from "@/services/server.service";
 import { useUser } from "@/hooks/useUserSocket";
 import { useState } from "react";
-import { inviteService } from "@/services/invite.service";
 import { useServer } from "@/hooks/useServerSocket";
 import { socketSendUser } from "@/lib/socket";
+import { serverService } from "@/services/callback/server.service";
+import { inviteService } from "@/services/callback/invite.service";
 
 export default function ServerProfile({
   close,

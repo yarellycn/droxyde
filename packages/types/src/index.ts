@@ -31,6 +31,7 @@ export interface Server {
   users?: User[];
   roles?: Role[];
   data?: any;
+  owner: string;
 }
 
 export interface Category {
