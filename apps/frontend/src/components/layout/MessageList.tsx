@@ -50,25 +50,37 @@ export default function MessageList({
 
   useEffect(() => {
     const fetchReactions = async () => {
-      const data = await reactionService.getReactions(messageId);
+      const data = isDM
+        ? await reactionService.getPrivateReactions(messageId)
+        : await reactionService.getReactions(messageId);
       setReactions(data);
     };
     fetchReactions();
-  }, [messageId]);
+  }, [messageId, isDM]);
 
   const handleReaction = async (emoji: string) => {
     const alreadyReacted = reactions.some(
       (r) => r.emoji === emoji && r.userId === userData?.id,
     );
 
-    if (alreadyReacted) {
-      await reactionService.removeReaction(messageId, emoji);
+    if (isDM) {
+      if (alreadyReacted) {
+        await reactionService.removePrivateReaction(messageId, emoji);
+      } else {
+        await reactionService.addPrivateReaction(messageId, emoji);
+      }
+      const updated = await reactionService.getPrivateReactions(messageId);
+      setReactions(updated);
     } else {
-      await reactionService.addReaction(messageId, emoji);
+      if (alreadyReacted) {
+        await reactionService.removeReaction(messageId, emoji);
+      } else {
+        await reactionService.addReaction(messageId, emoji);
+      }
+      const updated = await reactionService.getReactions(messageId);
+      setReactions(updated);
     }
 
-    const updated = await reactionService.getReactions(messageId);
-    setReactions(updated);
     setShowEmojiPicker(false);
   };
 
