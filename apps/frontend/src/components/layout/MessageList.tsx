@@ -6,11 +6,11 @@ import Button from "../ui/Button";
 import { socketSendUser } from "@/lib/socket";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
-import { messageService } from "@/services/message.service";
 import { getInitials } from "@/services/initial.service";
 import { inter, rajdhani } from "@/app/font";
 import { formattedDate } from "@/services/formattedDate.service";
 import { useServer } from "@/hooks/useServerSocket";
+import { messageService } from "@/services/callback/message.service";
 
 export default function MessageList({
   currentMessage,
@@ -108,7 +108,9 @@ export default function MessageList({
   function isGifUrl(message: string) {
     try {
       const url = new URL(message);
-      return url.hostname.includes("klipy") || /\.gif(\?|$)/i.test(url.pathname);
+      return (
+        url.hostname.includes("klipy") || /\.gif(\?|$)/i.test(url.pathname)
+      );
     } catch {
       return false;
     }
@@ -167,7 +169,7 @@ export default function MessageList({
               className={`${inter.className} leading-4 overflow-hidden w-full text-[#f2f5f8] text-[.75rem] m-0 wrap-break-word max-w-full`}
             >
               {isGifUrl(currentMessage) ? (
-                <img src={currentMessage} className="max-w-70 max-h-70"/>
+                <img src={currentMessage} className="max-w-70 max-h-70" />
               ) : (
                 <span>{currentMessage}</span>
               )}

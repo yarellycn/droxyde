@@ -22,13 +22,13 @@ import { useUser } from "@/hooks/useUserSocket";
 import { Friend } from "@repo/types";
 import { rajdhani, inter } from "./font";
 import { getInitials } from "@/services/initial.service";
-import { friendService } from "@/services/friend.service";
-import { userService } from "@/services/user.service";
-import { messageService } from "@/services/message.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
 import { useServer } from "@/hooks/useServerSocket";
 import { authClient } from "@/lib/auth-client";
+import { userService } from "@/services/callback/user.service";
+import { friendService } from "@/services/callback/friend.service";
+import { messageService } from "@/services/callback/message.service";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -39,7 +39,6 @@ export default function Home() {
   const { serverCounter } = useUser();
   const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
   const { userData } = useUser();
-  const { countNotify } = useUser();
   const { friend, setFriend } = useUser();
   const { waitingFriend, setWaitingFriend } = useUser();
   const { pendingFriend, setPendingFriend } = useUser();
@@ -234,9 +233,9 @@ export default function Home() {
               onClick={() => setSelectFriend("pending")}
             >
               Attente
-              {countNotify[0]?.waiting > 0 && (
+              {pendingFriend.length !== 0 && (
                 <span className="flex items-center justify-center leading-none w-4 h-4 font-bold bg-[#f04cbacc] text-[white] text-[9px] rounded-[100%]">
-                  {countNotify[0]?.waiting}
+                  {pendingFriend.length}
                 </span>
               )}
             </button>

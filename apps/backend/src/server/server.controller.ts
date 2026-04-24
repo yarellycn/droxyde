@@ -13,23 +13,18 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
-import {
-  GetAllServersResponseDto,
-  GetUsersFromServer,
-} from './dto/get-servers.dto';
+import { GetUsersFromServer } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import {
   UpdateServerParamDto,
   UpdateServerRequeteDto,
 } from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import type { AuthenticatedRequest } from '@repo/types';
 import { ParamRoleDto } from 'src/role/dto/add-role.dto';
-import { UserService } from 'src/user/user.service';
 import { ChannelService } from 'src/channel/channel.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -42,9 +37,7 @@ export class ServerController {
   constructor(private readonly serverService: ServerService) {}
 
   @Get(':id')
-  async getServer(
-    @Param() params: GetServerResponseDto,
-  ): Promise<GetServerResponseDto | null> {
+  async getServer(@Param() params: GetServerResponseDto) {
     return await this.serverService.getServer(params);
   }
 }
@@ -53,7 +46,6 @@ export class ServerController {
 export class ServersController {
   constructor(
     private readonly serverService: ServerService,
-    private readonly userService: UserService,
     private readonly channelService: ChannelService,
   ) {}
 
@@ -93,6 +85,7 @@ export class ServersController {
     const serverData = await this.serverService.addServer(
       body.name,
       body.description,
+      body.name,
       imageUrl,
     );
 
@@ -109,9 +102,7 @@ export class ServersController {
   }
 
   @Get()
-  async getUserServers(
-    @Req() req: AuthenticatedRequest,
-  ): Promise<GetServerForUser[]> {
+  async getUserServers(@Req() req: AuthenticatedRequest) {
     return await this.serverService.getUserServers(req.user.id);
   }
 
@@ -126,7 +117,7 @@ export class ServersController {
   }
 
   @Get('all')
-  async getAllServers(): Promise<GetAllServersResponseDto[]> {
+  async getAllServers() {
     return await this.serverService.getAllServer();
   }
 
@@ -169,9 +160,7 @@ export class ServersController {
   }
 
   @Get(':id')
-  async getUsersToServer(
-    @Param() params: GetUsersToServerResponseDto,
-  ): Promise<GetUsersToServerResponseDto | null> {
+  async getUsersToServer(@Param() params: GetUsersToServerResponseDto) {
     return await this.serverService.getUsersToServer(params.id);
   }
 

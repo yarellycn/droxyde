@@ -23,14 +23,14 @@ import { useUser } from "@/hooks/useUserSocket";
 import { Channel, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { inter, rajdhani } from "@/app/font";
-import { channelService } from "@/services/channel.service";
-import { serverService } from "@/services/server.service";
 import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
-import { messageService } from "@/services/message.service";
 import GifPicker from "@/components/layout/GifPicker";
 import ServerProfile from "@/components/features/profile/ServerProfile";
 import { ConfigProvider, Dropdown } from "antd";
+import { messageService } from "@/services/callback/message.service";
+import { channelService } from "@/services/callback/channel.service";
+import { serverService } from "@/services/callback/server.service";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);

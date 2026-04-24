@@ -22,9 +22,9 @@ import {
 } from "@repo/types";
 import { api } from "../api/axios";
 import { socketJoin, socketTypingGet, getSocket } from "@/lib/socket";
-import { messageService } from "@/services/message.service";
-import { channelService } from "@/services/channel.service";
-import { serverService } from "@/services/server.service";
+import { channelService } from "@/services/callback/channel.service";
+import { serverService } from "@/services/callback/server.service";
+import { messageService } from "@/services/callback/message.service";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
