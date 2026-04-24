@@ -39,6 +39,8 @@ import { TypingService } from './service/typing';
 import { FilesModule } from './files/files.module';
 import { ReactionController } from './reaction/reaction.controller';
 import { ReactionService } from './reaction/reaction.service';
+import { PrivateReactionController } from './reaction/privateReaction.controller';
+import { PrivateReactionService } from './reaction/privateReaction.service';
 
 @Module({
   imports: [
@@ -64,6 +66,7 @@ import { ReactionService } from './reaction/reaction.service';
     RoleController,
     BanController,
     ReactionController,
+    PrivateReactionController,
   ],
   providers: [
     AppService,
@@ -81,6 +84,7 @@ import { ReactionService } from './reaction/reaction.service';
     BanService,
     TypingService,
     ReactionService,
+    PrivateReactionService,
   ],
 })
 export class AppModule {}
