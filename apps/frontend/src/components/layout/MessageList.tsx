@@ -11,6 +11,10 @@ import { inter, rajdhani } from "@/app/font";
 import { formattedDate } from "@/services/formattedDate.service";
 import { useServer } from "@/hooks/useServerSocket";
 import { messageService } from "@/services/callback/message.service";
+import { reactionService } from "@/services/reaction.service";
+import { Reaction } from "@repo/types";
+
+const EMOJIS = ["👍", "❤️", "😂", "😮", "😢", "🔥"];
 
 export default function MessageList({
   currentMessage,
@@ -37,10 +41,50 @@ export default function MessageList({
   const { setHistoryChannelMessage } = useServer();
   const { userData } = useUser();
   const t = useTranslations("messageList");
+  const [reactions, setReactions] = useState<Reaction[]>([]);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   useEffect(() => {
     setEditedMessage(currentMessage);
   }, [currentMessage]);
+
+  useEffect(() => {
+    const fetchReactions = async () => {
+      const data = await reactionService.getReactions(messageId);
+      setReactions(data);
+    };
+    fetchReactions();
+  }, [messageId]);
+
+  const handleReaction = async (emoji: string) => {
+    const alreadyReacted = reactions.some(
+      (r) => r.emoji === emoji && r.userId === userData?.id,
+    );
+
+    if (alreadyReacted) {
+      await reactionService.removeReaction(messageId, emoji);
+    } else {
+      await reactionService.addReaction(messageId, emoji);
+    }
+
+    const updated = await reactionService.getReactions(messageId);
+    setReactions(updated);
+    setShowEmojiPicker(false);
+
+    socketSendUser(
+      roomId,
+      isDM ? "user_private_message_update" : "channel_message_update",
+      { id: messageId },
+    );
+  };
+
+  const groupedReactions = EMOJIS.map((emoji) => ({
+    emoji,
+    count: reactions.filter((r) => r.emoji === emoji).length,
+    reacted: reactions.some(
+      (r) => r.emoji === emoji && r.userId === userData?.id,
+    ),
+  })).filter((r) => r.count > 0);
 
   const items: MenuProps["items"] = [
     {
@@ -175,30 +219,72 @@ export default function MessageList({
               )}
             </p>
           )}
+          {/* Réactions affichées sous le message */}
+          {groupedReactions.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1">
+              {groupedReactions.map(({ emoji, count, reacted }) => (
+                <button
+                  key={emoji}
+                  onClick={() => handleReaction(emoji)}
+                  className={`flex items-center gap-1 px-2 py-0.5 rounded-full text-xs border cursor-pointer ${
+                    reacted
+                      ? "bg-[#895af633] border-[#895af6] text-[#895af6]"
+                      : "bg-[#262b40] border-[#353a50] text-[#8a94a8]"
+                  }`}
+                >
+                  {emoji} {count}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-      {/** Dropdown */}
-      <div
-        className={`hidden ${senderId === userData?.id && "group-hover:block"}`}
-      >
-        <ConfigProvider
-          theme={{
-            token: {
-              colorBgElevated: "#2f1c3d",
-              colorText: "white",
-              colorSplit: "rgba(121,121,121,0.3)",
-              controlItemBgHover: "#3e2550",
-            },
-          }}
-        >
-          <Dropdown
-            menu={{ items }}
-            trigger={["click"]}
-            placement="bottomRight"
+      {/* Boutons d'action au hover */}
+      <div className="hidden group-hover:flex items-center gap-1 pt-2 shrink-0">
+        {/* Bouton emoji */}
+        <div className="relative">
+          <button
+            onClick={() => setShowEmojiPicker((v) => !v)}
+            className="text-[#8a94a8] hover:text-white cursor-pointer text-lg"
           >
-            <Ellipsis className="text-white cursor-pointer" />
-          </Dropdown>
-        </ConfigProvider>
+            😊
+          </button>
+          {showEmojiPicker && (
+            <div className="absolute bottom-8 right-0 bg-[#2f1c3d] border border-[#353a50] rounded-xl p-2 flex gap-1 z-50">
+              {EMOJIS.map((emoji) => (
+                <button
+                  key={emoji}
+                  onClick={() => handleReaction(emoji)}
+                  className="text-xl hover:scale-125 transition-transform cursor-pointer"
+                >
+                  {emoji}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Bouton ... pour modifier/supprimer (seulement pour l'auteur) */}
+        {senderId === userData?.id && (
+          <ConfigProvider
+            theme={{
+              token: {
+                colorBgElevated: "#2f1c3d",
+                colorText: "white",
+                colorSplit: "rgba(121,121,121,0.3)",
+                controlItemBgHover: "#3e2550",
+              },
+            }}
+          >
+            <Dropdown
+              menu={{ items }}
+              trigger={["click"]}
+              placement="bottomRight"
+            >
+              <Ellipsis className="text-white cursor-pointer" />
+            </Dropdown>
+          </ConfigProvider>
+        )}
       </div>
     </div>
   );

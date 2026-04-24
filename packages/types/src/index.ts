@@ -307,3 +307,7 @@ export interface ServerContextType {
 export interface AuthenticatedRequest extends Request {
   user: User;
 }
+export interface Reaction {
+  emoji: string;
+  userId: string;
+}
