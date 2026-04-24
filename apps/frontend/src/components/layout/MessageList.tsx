@@ -70,12 +70,6 @@ export default function MessageList({
     const updated = await reactionService.getReactions(messageId);
     setReactions(updated);
     setShowEmojiPicker(false);
-
-    socketSendUser(
-      roomId,
-      isDM ? "user_private_message_update" : "channel_message_update",
-      { id: messageId },
-    );
   };
 
   const groupedReactions = EMOJIS.map((emoji) => ({
@@ -161,7 +155,7 @@ export default function MessageList({
   }
 
   return (
-    <div className="flex group items-center w-full min-h-14 h-auto gap-3 pl-4 pr-3 hover:bg-[#242c3f] overflow-hidden">
+    <div className="flex group items-start w-full min-h-14 h-auto gap-3 pl-4 pr-3 hover:bg-[#242c3f] relative">
       <div className="flex gap-3 p-2 rounded-lg w-full min-w-0">
         <div
           className={`flex ${rajdhani.className} relative items-center justify-center shrink-0 w-10 h-10 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
