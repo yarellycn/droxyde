@@ -37,9 +37,15 @@ import { BanController } from './ban/ban.controller';
 import { BanService } from './ban/ban.service';
 import { TypingService } from './service/typing';
 import { FilesModule } from './files/files.module';
+import { ReactionController } from './reaction/reaction.controller';
+import { ReactionService } from './reaction/reaction.service';
 
 @Module({
-  imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot(), FilesModule],
+  imports: [
+    AuthModule.forRoot({ auth }),
+    ScheduleModule.forRoot(),
+    FilesModule,
+  ],
   controllers: [
     AppController,
     InviteLinkController,
@@ -57,6 +63,7 @@ import { FilesModule } from './files/files.module';
     RolesController,
     RoleController,
     BanController,
+    ReactionController,
   ],
   providers: [
     AppService,
@@ -73,6 +80,7 @@ import { FilesModule } from './files/files.module';
     RoleService,
     BanService,
     TypingService,
+    ReactionService,
   ],
 })
 export class AppModule {}
