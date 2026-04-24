@@ -28,6 +28,8 @@ model User {
 
   sentRequests     Friend[] @relation("FriendSender")
   receivedRequests Friend[] @relation("FriendReceiver")
+  reputationGiven    Reputation[] @relation("ReputationFrom")
+  reputationReceived Reputation[] @relation("ReputationTo")
 
   username         String?
   displayUsername  String?
@@ -225,4 +227,15 @@ model Ban {
   expiresAt DateTime?
   
   server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}
+
+model Reputation {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  value      Int      // +1 = Heroxydien, -1 = Darkoxydien
+  createdAt  DateTime @default(now())
+  fromUser   User     @relation("ReputationFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User     @relation("ReputationTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  @@unique([fromUserId, toUserId])
 }
