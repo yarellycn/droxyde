@@ -13,10 +13,7 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
-import {
-  GetAllServersResponseDto,
-  GetUsersFromServer,
-} from './dto/get-servers.dto';
+import { GetUsersFromServer } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import {
   UpdateServerParamDto,
@@ -40,9 +37,7 @@ export class ServerController {
   constructor(private readonly serverService: ServerService) {}
 
   @Get(':id')
-  async getServer(
-    @Param() params: GetServerResponseDto,
-  ): Promise<GetServerResponseDto | null> {
+  async getServer(@Param() params: GetServerResponseDto) {
     return await this.serverService.getServer(params);
   }
 }
@@ -122,7 +117,7 @@ export class ServersController {
   }
 
   @Get('all')
-  async getAllServers(): Promise<GetAllServersResponseDto[]> {
+  async getAllServers() {
     return await this.serverService.getAllServer();
   }
 
@@ -165,9 +160,7 @@ export class ServersController {
   }
 
   @Get(':id')
-  async getUsersToServer(
-    @Param() params: GetUsersToServerResponseDto,
-  ): Promise<GetUsersToServerResponseDto | null> {
+  async getUsersToServer(@Param() params: GetUsersToServerResponseDto) {
     return await this.serverService.getUsersToServer(params.id);
   }
 

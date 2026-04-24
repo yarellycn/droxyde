@@ -173,11 +173,11 @@ model PrivateMessage {
 }
 
 model InviteLink {
-  id    String @id @default(cuid())
-  token String
-  link  String
+  id        String @id @default(cuid())
+  token     String
+  serverId  String
 
-  @@unique([link])
+  @@unique([serverId])
   @@unique([token])
 }
 
