@@ -21,6 +21,7 @@ model User {
   accounts         Account[]
   servers          Server[]
   messages         Message[]
+  reactions        Reaction[]
   notified         Notified[]
   roles            Role[]
 
@@ -150,6 +151,16 @@ model Message {
 
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   channel   Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+}
+
+model Reaction {
+  id        String  @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  @@unique([userId, messageId, emoji])
 }
 
 model Notified {
