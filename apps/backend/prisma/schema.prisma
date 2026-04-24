@@ -22,6 +22,7 @@ model User {
   servers          Server[]
   messages         Message[]
   reactions        Reaction[]
+  privateMessageReactions PrivateMessageReaction[]
   notified         Notified[]
   roles            Role[]
 
@@ -164,6 +165,7 @@ model Reaction {
   @@unique([userId, messageId, emoji])
 }
 
+
 model Notified {
   id             String @id @default(cuid())
   notificationId String
@@ -182,6 +184,17 @@ model PrivateMessage {
   message      String
   name         String
   createdAt    DateTime @default(now())
+  reactions    PrivateMessageReaction[]
+}
+
+model PrivateMessageReaction {
+  id        String         @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   PrivateMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  @@unique([userId, messageId, emoji])
 }
 
 model InviteLink {
