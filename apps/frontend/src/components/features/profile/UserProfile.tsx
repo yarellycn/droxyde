@@ -8,6 +8,8 @@ import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { inter, rajdhani } from "@/app/font";
 import { getInitials } from "@/services/initial.service";
+import { reputationService } from "@/services/reputation.service";
+import { Reputation } from "@repo/types";
 
 interface UserProfileProps {
   onClose: () => void;
@@ -21,11 +23,13 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
   const t = useTranslations("userProfile");
+  const [reputation, setReputation] = useState<Reputation | null>(null);
 
   useEffect(() => {
     if (session?.user) {
       setUsername(session.user.username || "");
       setEmail(session.user.email || "");
+      reputationService.getReputation(session.user.id).then(setReputation);
     }
   }, [session]);
 
@@ -61,6 +65,48 @@ export default function UserProfile({ onClose }: UserProfileProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
       <div className="bg-[#1d2434] border border-[#353a5080] rounded-2xl p-6 w-96 flex flex-col gap-4">
         {/* Header */}
+        {reputation && (
+          <div className="flex items-center justify-between bg-[#262b40] border border-[#353a5080] rounded-xl px-4 py-3">
+            <div className="flex flex-col gap-1">
+              <p
+                className={`${inter.className} text-[#8a94a8] text-[.75rem] uppercase tracking-widest font-bold m-0`}
+              >
+                Réputation
+              </p>
+              <p
+                className={`${rajdhani.className} font-bold text-[1.1rem] m-0 ${
+                  reputation.title === "Heroxydien"
+                    ? "text-[#267ad9]"
+                    : reputation.title === "Darkoxydien"
+                      ? "text-[#ec5555]"
+                      : "text-[#8a94a8]"
+                }`}
+              >
+                {reputation.title}
+              </p>
+            </div>
+            <div className="flex flex-col items-end gap-1">
+              <p
+                className={`${inter.className} text-[#8a94a8] text-[.75rem] m-0`}
+              >
+                Aura
+              </p>
+              <p
+                className={`${rajdhani.className} font-bold text-[1.1rem] m-0 ${
+                  reputation.score > 0
+                    ? "text-[#26d971]"
+                    : reputation.score < 0
+                      ? "text-[#ec5555]"
+                      : "text-[#8a94a8]"
+                }`}
+              >
+                {reputation.score > 0
+                  ? `+${reputation.score}`
+                  : reputation.score}
+              </p>
+            </div>
+          </div>
+        )}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div
