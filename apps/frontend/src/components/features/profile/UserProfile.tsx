@@ -76,10 +76,10 @@ export default function UserProfile({ onClose }: UserProfileProps) {
               <p
                 className={`${rajdhani.className} font-bold text-[1.1rem] m-0 ${
                   reputation.title === "Heroxydien"
-                    ? "text-[#267ad9]"
+                    ? "text-[#267ad9] drop-shadow-[0_0_12px_rgba(38,217,113,1)] [text-shadow:0_0_20px_rgba(38,217,113,0.8),0_0_40px_rgba(38,217,113,0.4)]"
                     : reputation.title === "Darkoxydien"
-                      ? "text-[#ec5555]"
-                      : "text-[#8a94a8]"
+                      ? "text-[#ec5555] drop-shadow-[0_0_12px_rgba(38,217,113,1)] [text-shadow:0_0_20px_rgba(38,217,113,0.8),0_0_40px_rgba(38,217,113,0.4)]"
+                      : "text-[#26d971] drop-shadow-[0_0_12px_rgba(38,217,113,1)] [text-shadow:0_0_20px_rgba(38,217,113,0.8),0_0_40px_rgba(38,217,113,0.4)]"
                 }`}
               >
                 {reputation.title}

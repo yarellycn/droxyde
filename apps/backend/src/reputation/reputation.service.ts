@@ -21,7 +21,7 @@ export class ReputationService {
 
     const score = votes.reduce((acc, v) => acc + v.value, 0);
     const title =
-      score > 0 ? 'Heroxydien' : score < 0 ? 'Darkoxydien' : 'Neutre';
+      score > 0 ? 'Heroxydien' : score < 0 ? 'Darkoxydien' : 'Droxydien';
 
     return { score, title, votes: votes.length };
   }
