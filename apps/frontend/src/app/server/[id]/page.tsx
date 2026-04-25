@@ -4,7 +4,6 @@ import {
   Hash,
   MessageCircleMore,
   Plus,
-  Send,
   Settings,
   Trash,
   Users,
@@ -23,15 +22,12 @@ import { useUser } from "@/hooks/useUserSocket";
 import { Channel, Role, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { inter, rajdhani } from "@/app/font";
-import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
 import GifPicker from "@/components/layout/GifPicker";
 import ServerProfile from "@/components/features/profile/ServerProfile";
-import { ConfigProvider, Dropdown } from "antd";
 import { messageService } from "@/services/callback/message.service";
 import { channelService } from "@/services/callback/channel.service";
 import { serverService } from "@/services/callback/server.service";
-import { reputationService } from "@/services/reputation.service";
 import UserItem from "@/components/features/server/UserItem";
 
 export default function ServerPage() {
@@ -41,6 +37,7 @@ export default function ServerPage() {
   const [channelName, setChannelName] = useState("");
   const [channelId, setChannelId] = useState("");
   const [banDate, setBanDate] = useState<Date>(new Date());
+  const [roleList, setRoleList] = useState<Role[]>([]);
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
@@ -170,14 +167,12 @@ export default function ServerPage() {
     }
   };
 
-  const handleVote = async (toUserId: string, value: number) => {
-    await reputationService.vote(toUserId, value);
-  };
   const handleAddRoleToUser = async (roleId: string, userId: string) => {
     await serverService.addUserToRole(roleId, userId);
     setRoleList(await serverService.getRoleFromServer(roomServer));
     setUserList(await serverService.getUsersFromServer(roomServer));
   };
+
   const handleRemoveRoleToUser = async (roleId: string, userId: string) => {
     await serverService.removeUserToRole(roleId, userId);
     setRoleList(await serverService.getRoleFromServer(roomServer));
@@ -197,10 +192,12 @@ export default function ServerPage() {
         const server = await serverService.getServer(room);
         const channels = await channelService.getChannelToServer(room);
         const users = await serverService.getUsersFromServer(room);
+        const roles = await serverService.getRoleFromServer(room);
 
         setServerInfo(server);
         setChannelList(channels);
         setUserList(users);
+        setRoleList(roles);
 
         if (channels.length > 0) {
           const first = channels[0];
@@ -226,6 +223,7 @@ export default function ServerPage() {
     addToast,
     creatingChannel,
     params.id,
+    serverInfo?.id,
     setChannelList,
     setHistoryChannelMessage,
     setRoomChannel,
@@ -251,12 +249,17 @@ export default function ServerPage() {
               <h1
                 className={`${rajdhani.className} text-[#f2f5f8] uppercase tracking-[.05em] font-bold text-[.875rem] leading-5 pr-2 m-0`}
               >
-                {serverInfo?.name}
+                {serverInfo?.serverName}
               </h1>
               <span
                 className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4 m-0`}
               >
-                {userList.length} membres
+                {userList &&
+                  userList.roles.reduce(
+                    (acc, role) => acc + role.users.length,
+                    0,
+                  ) + userList.usersWithoutRole.length}{" "}
+                membres
               </span>
             </div>
             <button
@@ -340,7 +343,13 @@ export default function ServerPage() {
             </div>
             <div className="flex gap-1.5 text-[#8a94a8] text-[.75rem] leading-4">
               <Users size={14} />
-              <span>{userList.length}</span>
+              <span>
+                {userList &&
+                  userList.roles.reduce(
+                    (acc, role) => acc + role.users.length,
+                    0,
+                  ) + userList.usersWithoutRole.length}
+              </span>
             </div>
           </div>
 
@@ -440,156 +449,61 @@ export default function ServerPage() {
             className={`${inter.className} flex gap-1 text-[#8a94a8] py-3 px-4 border-b border-[#353a5080] tracking-widest uppercase font-bold text-[.75rem] leading-4 m-0`}
           >
             Membres
-            <span className="text-[#f2f5f8]">({userList.length})</span>
+            {
+              <span className="text-[#f2f5f8]">
+                (
+                {userList &&
+                  userList.roles.reduce(
+                    (acc, role) => acc + role.users.length,
+                    0,
+                  ) + userList.usersWithoutRole.length}
+                )
+              </span>
+            }
           </h1>
           <div className="flex-1 p-2">
-            {userList.map((user: UserFromServerData) => (
-              <div key={user.id}>
-                <ConfigProvider
-                  theme={{
-                    token: {
-                      colorBgElevated: "#2f1c3d",
-                      colorText: "white",
-                      colorSplit: "rgba(121,121,121,0.3)",
-                      controlItemBgHover: "#3e2550",
-                    },
-                  }}
+            {userList?.roles.map((role) => (
+              <div key={role?.id}>
+                <div
+                  className={`${inter.className} flex text-[#8a94a8] uppercase font-bold text-[10px] pt-3 pb-1 px-2 m-0 tracking-widest`}
                 >
-                  <Dropdown
-                    menu={{
-                      items: [
-                        { type: "divider" },
-                        {
-                          key: "1",
-                          label: `Ban .${user.name}`,
-                          children: [
-                            {
-                              key: "2",
-                              label: (
-                                <form className="flex flex-col">
-                                  <div className="flex items-center gap-1 cursor-pointer">
-                                    <input
-                                      type="date"
-                                      value={
-                                        banDate.toISOString().split("T")[0]
-                                      }
-                                      onClick={(e) => e.stopPropagation()}
-                                      onChange={(e) =>
-                                        setBanDate(new Date(e.target.value))
-                                      }
-                                      className="border border-[#895af6] rounded-md focus:outline-none focus:ring-0 focus:border-[#895af6]"
-                                    />
-                                    <button
-                                      className="cursor-pointer"
-                                      onClick={(e) => {
-                                        e.preventDefault();
-                                        handleBan(user.id, banDate);
-                                      }}
-                                    >
-                                      <Send size={14} />
-                                    </button>
-                                  </div>
-                                </form>
-                              ),
-                            },
-                            {
-                              key: "3",
-                              label: "1 jour",
-                              onClick: () =>
-                                handleBan(
-                                  user.id,
-                                  new Date(
-                                    new Date().setDate(
-                                      new Date().getDate() + 1,
-                                    ),
-                                  ),
-                                ),
-                            },
-                            {
-                              key: "4",
-                              label: "1 semaine",
-                              onClick: () =>
-                                handleBan(
-                                  user.id,
-                                  new Date(
-                                    new Date().setDate(
-                                      new Date().getDate() + 7,
-                                    ),
-                                  ),
-                                ),
-                            },
-                            {
-                              key: "5",
-                              label: "1 mois",
-                              onClick: () =>
-                                handleBan(
-                                  user.id,
-                                  new Date(
-                                    new Date().setMonth(
-                                      new Date().getMonth() + 1,
-                                    ),
-                                  ),
-                                ),
-                            },
-                            {
-                              key: "6",
-                              label: "Définitivement",
-                              onClick: () => handleBan(user.id),
-                            },
-                          ],
-                        },
-                        {
-                          key: "7",
-                          label: `Expulser .${user.name}`,
-                          danger: true,
-                          onClick: () => handlekick(user.id),
-                        },
-                        {
-                          key: "8",
-                          label: "⬆️ Heroxydien",
-                          onClick: () => handleVote(user.id, 1),
-                        },
-                        {
-                          key: "9",
-                          label: "⬇️ Darkoxydien",
-                          danger: true,
-                          onClick: () => handleVote(user.id, -1),
-                        },
-                        { type: "divider" },
-                      ],
-                    }}
-                    trigger={["contextMenu"]}
-                    placement="bottomRight"
-                  >
-                    <div className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl">
-                      <div
-                        className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
-                      >
-                        {getInitials(user.name)}
-                        <span
-                          className={`absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 ${onlineUsers.includes(user.id) ? "bg-[#26d971]" : "bg-[#8a94a8]"} border-2 border-[#151823] rounded-[100%]`}
-                        ></span>
-                      </div>
-
-                      <div>
-                        <p
-                          className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
-                        >
-                          {user.name}
-                        </p>
-                        <p
-                          className={`${inter.className} h-4 leading-4 ${onlineUsers.includes(user.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[10px] m-0 whitespace-nowrap`}
-                        >
-                          {onlineUsers.includes(user.id)
-                            ? "En ligne"
-                            : "Hors ligne"}
-                        </p>
-                      </div>
-                    </div>
-                  </Dropdown>
-                </ConfigProvider>
+                  {role.name} - {role.users.length}
+                </div>
+                {role.users.map((user: UserFromServerData) => (
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    roleList={roleList}
+                    onlineUsers={onlineUsers}
+                    handleAddRoleToUser={handleAddRoleToUser}
+                    handleRemoveRoleToUser={handleRemoveRoleToUser}
+                    handleBan={handleBan}
+                    handlekick={handlekick}
+                    banDate={banDate}
+                    setBanDate={setBanDate}
+                  />
+                ))}
               </div>
             ))}
+
+            {userList && userList?.usersWithoutRole.length > 0 && (
+              <div>
+                {userList?.usersWithoutRole.map((user) => (
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    roleList={roleList}
+                    onlineUsers={onlineUsers}
+                    handleAddRoleToUser={handleAddRoleToUser}
+                    handleRemoveRoleToUser={handleRemoveRoleToUser}
+                    handleBan={handleBan}
+                    handlekick={handlekick}
+                    banDate={banDate}
+                    setBanDate={setBanDate}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
