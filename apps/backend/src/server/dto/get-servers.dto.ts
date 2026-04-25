@@ -1,3 +1,5 @@
+import { IsString } from 'class-validator';
+
 export class GetServersResponseDto {
   id: string;
   name: string;
@@ -18,4 +20,17 @@ export class GetAllServersResponseDto {
 
 export class GetUsersFromServer {
   readonly serverId: string;
+  readonly roleId: string;
+  readonly name: string;
+  readonly priority: number;
+}
+
+export class GetUsersFromRole {
+  readonly userId: string;
+  readonly roleId: string;
+}
+
+export class UpdateRole {
+  @IsString()
+  readonly priority: number;
 }

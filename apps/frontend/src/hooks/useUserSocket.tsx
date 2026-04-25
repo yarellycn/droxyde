@@ -142,8 +142,10 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
 
           case "user_remove_friend": {
             setFriend(await friendService.getFriend());
-            setReceiverId("");
-            setReceiverName("");
+            if (receiverId) {
+              setReceiverId("");
+              setReceiverName("");
+            }
             break;
           }
 
@@ -159,7 +161,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
         }
       },
-      [pathname, router],
+      [pathname, receiverId, router],
     ),
     userData,
   );

@@ -23,7 +23,7 @@ export interface Friend {
 export interface Server {
   flag: "role_toggle";
   id: string;
-  name: string;
+  serverName: string;
   imageUrl?: string | null;
   description?: string | null;
   channels?: Channel[];
@@ -67,7 +67,7 @@ export interface Role {
   id: string;
   name: string;
   serverId: string;
-  priority: string;
+  priority: number;
   users: User[];
 }
 
@@ -292,8 +292,8 @@ export interface ServerContextType {
   setHistoryChannelMessage: Setter<Message[]>;
   serverInfo: Server | null;
   setServerInfo: Setter<Server | null>;
-  userList: Server[];
-  setUserList: Setter<Server[]>;
+  userList: UserRole | null;
+  setUserList: Setter<UserRole | null>;
   rolePriority: RolePriority[];
   setRolePriority: Setter<RolePriority[]>;
   userData: User | undefined;
@@ -302,6 +302,11 @@ export interface ServerContextType {
   setTypingUsers: Setter<TypingUser[]>;
   onlineUsers: string[];
   setOnlineUsers: Setter<string[]>;
+}
+
+export interface UserRole {
+  roles: Role[];
+  usersWithoutRole: UserFromServerData[];
 }
 
 export interface AuthenticatedRequest extends Request {

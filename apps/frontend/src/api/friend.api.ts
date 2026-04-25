@@ -40,8 +40,8 @@ export const friendApi = {
     });
   },
 
-  removeFriend: async (senderId: string) => {
-    await api.delete(`/users/remove/${senderId}`, {
+  removeFriend: async (friendId: string) => {
+    await api.delete(`/users/remove/${friendId}`, {
       withCredentials: true,
     });
   },

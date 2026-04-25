@@ -1,38 +1,67 @@
-import { Body, Controller, Delete, Param, Patch, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 import { RoleService } from './role.service';
 import {
-  AddRoleDto,
-  ParamRoleDto,
-  ServerParamDto,
-  UpdateRolesDto,
-} from './dto/add-role.dto';
-import { UserService } from 'src/user/user.service';
+  GetUsersFromRole,
+  GetUsersFromServer,
+  UpdateRole,
+} from 'src/server/dto/get-servers.dto';
 
 @Controller('role')
 export class RolesController {
   constructor(private readonly roleService: RoleService) {}
-
-  @Delete(':id')
-  async deleteRole(@Param() params: ParamRoleDto) {
-    return await this.roleService.deleteRole(params.id);
-  }
-}
-
-@Controller('roles')
-export class RoleController {
-  constructor(private readonly roleService: RoleService) {}
-
   @Post(':serverId')
-  async addRole(@Body() body: AddRoleDto, @Param() params: ServerParamDto) {
-    return await this.roleService.addRole(
+  async createRole(
+    @Param() params: GetUsersFromServer,
+    @Body() body: GetUsersFromServer,
+  ) {
+    const roleList = await this.roleService.getRoleFromServer(params.serverId);
+
+    return await this.roleService.createRole(
       params.serverId,
       body.name,
-      body.priority,
+      roleList.length,
     );
   }
 
-  @Patch()
-  async updateRoles(@Body() body: UpdateRolesDto) {
-    await this.roleService.updateRoles(body.roles);
+  @Patch('add/:roleId')
+  async addUserToRole(
+    @Param() params: GetUsersFromRole,
+    @Body() body: GetUsersFromRole,
+  ) {
+    return await this.roleService.addUserToRole(body.userId, params.roleId);
+  }
+
+  @Patch('remove/:roleId')
+  async removeUserToRole(
+    @Param() params: GetUsersFromRole,
+    @Body() body: GetUsersFromRole,
+  ) {
+    return await this.roleService.removeUserToRole(body.userId, params.roleId);
+  }
+
+  @Patch('update/:roleId')
+  async updateRoleData(
+    @Param() params: GetUsersFromRole,
+    @Body() body: Partial<UpdateRole>,
+  ) {
+    return await this.roleService.updateRoleData(params.roleId, body);
+  }
+
+  @Get(':serverId')
+  async getRoleFromServer(@Param() params: GetUsersFromServer) {
+    return await this.roleService.getRoleFromServer(params.serverId);
+  }
+
+  @Delete(':roleId')
+  async deleteRole(@Param() params: GetUsersFromServer) {
+    return await this.roleService.deleteRole(params.roleId);
   }
 }
