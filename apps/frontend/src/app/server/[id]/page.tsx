@@ -535,12 +535,12 @@ export default function ServerPage() {
                         },
                         {
                           key: "8",
-                          label: "⬆️ Heroxydien",
+                          label: "✨ Heroxydien",
                           onClick: () => handleVote(user.id, 1),
                         },
                         {
                           key: "9",
-                          label: "⬇️ Darkoxydien",
+                          label: "💀 Darkoxydien",
                           danger: true,
                           onClick: () => handleVote(user.id, -1),
                         },
