@@ -11,6 +11,7 @@ import { socketJoin, socketSendUser } from "@/lib/socket";
 import { friendApi } from "@/api/friend.api";
 import { authClient } from "@/lib/auth-client";
 import { ConfigProvider, Dropdown } from "antd";
+import { useTranslations } from "next-intl";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
@@ -18,6 +19,7 @@ export default function ServerList() {
   const router = useRouter();
   const { serverList } = useUser();
   const { userData } = useUser();
+  const t = useTranslations("contextMenu");
 
   const API_URL = (
     process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001/api"
@@ -74,7 +76,7 @@ export default function ServerList() {
                   items: [
                     {
                       key: "1",
-                      label: "Quitter le serveur",
+                      label: t("contextmenu-server-leave"),
                       onClick: () => {
                         socketSendUser(userData?.id ?? "", "user_kick", {
                           id: server.id,

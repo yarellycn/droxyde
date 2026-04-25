@@ -3,6 +3,7 @@ import { getInitials } from "@/services/initial.service";
 import { Role, UserFromServerData } from "@repo/types";
 import { ConfigProvider, Dropdown } from "antd";
 import { Check, Send } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function UserItem({
   user,
@@ -15,6 +16,9 @@ export default function UserItem({
   banDate,
   setBanDate,
 }: any) {
+  const t = useTranslations("contextMenu");
+  const tGlobal = useTranslations("global");
+
   return (
     <ConfigProvider
       theme={{
@@ -33,7 +37,7 @@ export default function UserItem({
           items: [
             {
               key: "roles",
-              label: "Rôles",
+              label: t("contextmenu-role"),
               children: roleList.map((role: Role) => {
                 const hasRole = role.users?.some(
                   (u: UserFromServerData) => u.id === user.id,
@@ -74,7 +78,7 @@ export default function UserItem({
 
             {
               key: "ban",
-              label: `Ban .${user.name}`,
+              label: `${t("contextmenu-ban")} .${user.name}`,
               children: [
                 {
                   key: "date",
@@ -102,7 +106,7 @@ export default function UserItem({
                 },
                 {
                   key: "1d",
-                  label: "1 jour",
+                  label: `1 ${t("contextmenu-kick-day")}`,
                   onClick: () =>
                     handleBan(
                       user.id,
@@ -111,7 +115,7 @@ export default function UserItem({
                 },
                 {
                   key: "7d",
-                  label: "1 semaine",
+                  label: `1 ${t("contextmenu-kick-week")}`,
                   onClick: () =>
                     handleBan(
                       user.id,
@@ -120,7 +124,7 @@ export default function UserItem({
                 },
                 {
                   key: "1m",
-                  label: "1 mois",
+                  label: `1 ${t("contextmenu-kick-month")}`,
                   onClick: () =>
                     handleBan(
                       user.id,
@@ -129,7 +133,7 @@ export default function UserItem({
                 },
                 {
                   key: "perm",
-                  label: "Définitivement",
+                  label: t("contextmenu-kick-definitely"),
                   onClick: () => handleBan(user.id),
                 },
               ],
@@ -137,7 +141,7 @@ export default function UserItem({
 
             {
               key: "kick",
-              label: `Expulser .${user.name}`,
+              label: `${t("contextmenu-kick")} .${user.name}`,
               danger: true,
               onClick: () => handlekick(user.id),
             },
@@ -163,7 +167,9 @@ export default function UserItem({
             <p
               className={`${inter.className} h-4 leading-4 ${onlineUsers.includes(user.id) ? "text-[#26d971]" : "text-[#8a94a8]"} text-[10px] m-0 whitespace-nowrap`}
             >
-              {onlineUsers.includes(user.id) ? "En ligne" : "Hors ligne"}
+              {onlineUsers.includes(user.id)
+                ? tGlobal("user-status-online")
+                : tGlobal("user-status-offline")}
             </p>
           </div>
         </div>

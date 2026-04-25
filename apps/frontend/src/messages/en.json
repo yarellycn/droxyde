@@ -1,174 +1,79 @@
 {
-  "login": {
-    "title": "Login",
-    "subtitle": "Log in to meet your community again."
+  "dashBoard": {
+    "dashboard-welcome": "Welcome",
+    "dashboard-slogan": "Ready to play?",
+    "dashboard-sub-slogan": "Select a friend to chat or join a server.",
+    "dashboard-friend": "Friends",
+    "dashboard-server": "Servers",
+    "dashboard-no-friend": "No friends yet",
+    "dashboard-redirect-friend": "Add friends",
+    "dashboard-no-wait-friend": "No pending requests",
+    "dashboard-add-friend-title": "Add a friend",
+    "dashboard-add-friend-desc": "Enter the Username#0000 of the person to add",
+    "dashboard-add-friend-placeholder": "Pseudo#1234",
+    "dashboard-add-friend-button": "Send",
+    "dashboard-nav-all-friend": "All",
+    "dashboard-nav-wait-friend": "Pending",
+    "dashboard-nav-add-friend": "Add",
+    "dashboard-friend-wait-status": "Sent",
+    "dashboard-friend-receive-status": "Received",
+    "dashboard-waiting-friend": "Pending",
+    "dashboard-sent-friend": "Request received",
+    "dashboard-placeholder-privateMessage": "Message to"
   },
 
-  "loginForm": {
-    "identifier": "Username / email address",
-    "identifierPlaceholder": "Ex: SkyGamer, Lina_Art, Max42, example@mail.com",
-    "password": "Password",
-    "passwordPlaceholder": "Enter your password.",
-    "submit": "Login",
-    "loginSubtitle": "No account yet?",
-    "login": "Register",
-    "error": "An error occurred while logging in. Check your info and try again."
+  "server": {
+    "server-members": "members",
+    "server-chat-room": "Channel",
+    "server-input-placeholder": "Message in",
+    "server-create-channel": "Add channel",
+    "server-profile-title": "Settings",
+    "server-profile-nav-profile": "Profile",
+    "server-profile-nav-profile-serverName": "Server name",
+    "server-profile-nav-profile-desc": "Description",
+    "server-profile-nav-profile-button": "Save",
+    "server-profile-nav-role": "Roles",
+    "server-profile-nav-role-empty": "No roles created",
+    "server-profile-nav-role-title": "Role",
+    "server-profile-nav-role-placeholder": "Role name",
+    "server-profile-nav-ban": "Bans",
+    "server-profile-nav-ban-count": "Banned users",
+    "server-profile-nav-ban-empty": "No banned users",
+    "server-profile-delete": "Delete",
+    "server-invite": "Invite to server",
+    "server-channel-name-placeholder": "name-of-the-channel",
+    "server-modify-message": "Edit the message",
+    "server-delete-message": "Delete the message"
   },
 
-  "register": {
-    "title": "Come and chat",
-    "subtitle": "Join our community by creating an account."
+  "toggleServer": {
+    "server-create-title": "Create a server",
+    "server-create-img": "Server icon",
+    "server-create-name": "Server name",
+    "server-create-name-placeholder": "My awesome server",
+    "server-create-desc": "Description",
+    "server-create-placeholder": "Describe your server",
+    "server-create-button": "Create",
+    "server-join-title": "Join a server",
+    "server-join-invite": "Invite link",
+    "server-join-button": "Join"
   },
 
-  "registerForm": {
-    "username": "Username",
-    "email": "Email address",
-    "emailPlaceholder": "example@email.com",
-    "password": "Password",
-    "passwordPlaceholder": "Minimum 8 characters.",
-    "scoreWords": "Very weak,Weak,Medium,Strong,Very strong",
-    "shortScoreWord": "Trash password...",
-    "confirmPassword": "Confirm password",
-    "confirmPasswordPlaceholder": "Enter your password again.",
-    "submit": "Sign up",
-    "registerSubtitle": "Already have an account?",
-    "register": "Log in",
-    "error": "An error occurred while signing up. Please check your information and try again."
+  "contextMenu": {
+    "contextmenu-role": "Roles",
+    "contextmenu-ban": "Ban",
+    "contextmenu-kick": "Kick",
+    "contextmenu-kick-day": "day",
+    "contextmenu-kick-week": "week",
+    "contextmenu-kick-month": "month",
+    "contextmenu-kick-definitely": "Permanently",
+    "contextmenu-server-leave": "Leave server",
+    "contextmenu-friend-remove": "Remove friend"
   },
 
-  "toastMessages": {
-    "sessionExpired": "Session expired. Recharge your ki! Or the page...",
-    "unauthorized": "Unauthorized action. You don't have the required permissions to do that. You shall not pass!",
-
-    "serverLoadingError": "An error occurred while loading servers. Reload the page to try again! Or call the waiters?",
-    "serverCreationSuccess": "Server created successfully! The adventure of the king of streamers begins!",
-    "serverCreationError": "An error occurred while creating the server. Super Saiyan transformation required!",
-    "serverUpdateSuccess": "Server updated successfully! The server gains +1000 Aura!",
-    "serverUpdateError": "An error occurred while updating the server. Did your friend kick you?",
-    "serverDeleteSuccess": "Server deleted successfully! One less server for the trolls!",
-    "serverDeleteError": "An error occurred while deleting the server.",
-    "serverJoinSuccess": "Successfully joined the server! Welcome to the squad!",
-    "serverJoinError": "An error occurred while trying to join the server. Check the invite code and try again!",
-
-    "channelLoadingError": "An error occurred while loading channels. The rooms are dead tonight... Awooo!",
-    "channelCreationSuccess": "Channel created successfully! Time for GIFs and memes!",
-    "channelCreationError": "An error occurred while creating the channel. Super Saiyan transformation required!",
-    "channelUpdateSuccess": "Channel updated successfully! The channel gains +1000 Aura!",
-    "channelUpdateError": "An error occurred while updating the channel. Everyone wants to be king of the streamers!",
-    "channelDeleteSuccess": "Channel deleted successfully! One less channel for the trolls!",
-    "channelDeleteError": "An error occurred while deleting the channel.",
-    "channelJoinSuccess": "Successfully joined the channel! Let the chat begin!",
-    "channelJoinError": "An error occurred while trying to join the channel. Minimum age required to enter this room: 9000 years!",
-
-    "friendRequestSuccess": "Friend request sent successfully! A new crewmate is on the horizon!",
-    "friendRequestError": "No user found with that identifier. Check the info and try again!",
-    "friendRequestAccepted": "Friend request accepted! A new ally joins your crew.",
-    "friendRequestDeclined": "Friend request declined. Must be a spy!",
-
-    "messageSendSuccess": "Message sent successfully! Let the chat begin!",
-    "messageSendError": "Unable to send your message at the moment. 1, 2, 3 King of Silence! ",
-
-    "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
-    "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
-    "identifierFieldRequired": "No changes made. Random username proposal Xx_Sasuke_xX",
-
-    "usernameFieldRequired": "A username is required. Enter your username or email to continue!",
-    "emailFieldRequired": "An email address is required. Enter your email to continue!",
-    "passwordFieldRequired": "A password is required. Enter your password to continue!",
-    "logoutSuccess": "Logged out successfully! See you soon for new adventures!",
-    "inviteCopySuccess": "Invite link copied to clipboard! Time to share the fun!",
-    "inviteCopyError": "Failed to copy the invite link. Please try copying it manually.",
-
-    "Event1": "Event ",
-
-    "Label1": "Hide silent rooms",
-    "Label2": "Create a living room",
-    "Label3": "Create a category",
-    "Label4": "Invite to the server",
-    "Label5": "Delete channel",
-    "Label6": "Edit the living room",
-    "Recherche": "Search",
-    "Msg1": "Send a message in",
-
-    "serverProfile": "Server profile",
-    "serverName": "Server name",
-    "editButton": "Edit server profile",
-    "registerModif": "Save changes",
-    "backButton": "Back"
-  },
-
-  "Home": {
-    "header": "Private messages",
-    "friends": "Friends",
-    "online": "Online",
-    "all": "All",
-    "add": "Add",
-    "searchOrStart": "Search or start a conversation",
-    "addaFriend": "You can add friends using their Discord usernames.",
-    "friendRequestSuccess": "Friend request sent successfully! A new crewmate is on the horizon!",
-    "friendRequestError": "No user found with that identifier. Check the info and try again!",
-    "friendRequestAccepted": "Friend request accepted! A new ally joins your crew.",
-    "friendRequestDeclined": "Friend request declined. Must be a spy!",
-    "serverJoinSuccess": "Joined the server successfully! Welcome to the crew!",
-    "messageSendError": "Unable to send your message at the moment. 1, 2, 3 King of Silence! ",
-    "kickass": "You have been kicked from the server!!",
-    "kickassEscape": "Phew, not far from being banned! Behave yourself next time..."
-  },
-
-  "actionServer": {
-    "title": "Create your server",
-    "subtitle": "Give your server a name and an icon to start chatting with your friends. You can change them later.",
-    "serverName": "Server name",
-    "serverNamePlaceholder": "E.g.: The server of ",
-    "createButton": "Create",
-    "invitationButton": "Already have an invite?",
-    "joinServer": "Join a server",
-    "backButton": "Back",
-    "join": "Join",
-    "subtitle2": "Enter an invitation link below to join an existing server.",
-    "inviteLink": "Invitation link",
-    "inviteLinkPlaceholder": "E.g.: ABC123",
-    "joinButton": "Join server",
-    "createServer": "No invitation code?",
-    "createServerButton": "Create a server"
-  },
-  "configChannel": {
-    "createChannel": "Create a channel",
-    "channelType": "Channel type",
-    "textChannel": "Text channel",
-    "textChannelDescription": "Sharing images, GIFs, emojis, opinions, and jokes.",
-    "voiceChannel": "Voice channel",
-    "voiceChannelDescription": "Join your friends for voice, video, and screen sharing.",
-    "channelName": "Channel name",
-    "createButton": "Create channel",
-    "Canceled": "Cancel",
-    "createButton1": "Create channel"
-  },
-  "messageList": {
-    "modifyMessage": "Modify message",
-    "deleteMessage": "Delete message"
-  },
-  "serverMenu": {
-    "serverSettings": "Server settings",
-    "manageChannels": "Manage channels",
-    "manageMembers": "Manage members",
-    "invitePeople": "Invite people",
-    "createRole": "Create a role",
-    "leaveServer": "Leave server",
-    "deleteServer": "Delete server"
-  },
-
-  "userProfile": {
-    "title": "My profile",
-    "userName": "Username",
-    "email": "Email address",
-    "editButton": "Edit my profile",
-    "logoutButton": "Log out",
-    "editButton2": "Edit your profile",
-    "registerModif": "Save changes",
-    "backButton": "Back",
-    "userUpdateSuccess": "Profile updated successfully! You gain +1000 Aura!",
-    "userUpdateError": "An error occurred while updating the profile. Too many people at the weapon shop!",
-    "identifierFieldRequired": "No changes made. Random username proposal Xx_Sasuke_xX"
+  "global": {
+    "user-status-online": "Online",
+    "user-status-offline": "Offline",
+    "no-message": "No messages. Start the conversation !"
   }
 }

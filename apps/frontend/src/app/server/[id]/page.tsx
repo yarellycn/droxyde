@@ -29,6 +29,10 @@ import { messageService } from "@/services/callback/message.service";
 import { channelService } from "@/services/callback/channel.service";
 import { serverService } from "@/services/callback/server.service";
 import UserItem from "@/components/features/server/UserItem";
+import { useLocale, useTranslations } from "next-intl";
+import Image from "next/image";
+import { handleChangeLocale } from "@/i18n/change-cookie";
+import { getInitials } from "@/services/initial.service";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -54,9 +58,13 @@ export default function ServerPage() {
   const { addToast } = useToast();
   const { setHistoryChannelMessage, historyChannelMessage } = useServer();
   const { userData } = useUser();
+
+  const locale = useLocale();
   const params = useParams();
   const inputRef = useRef<HTMLInputElement>(null);
   const firstChannel = useRef<HTMLLIElement>(null);
+  const t = useTranslations("server");
+  const tGlobal = useTranslations("global");
 
   const handleChannelSelect = async (
     channelId: string,
@@ -259,7 +267,7 @@ export default function ServerPage() {
                     (acc, role) => acc + role.users.length,
                     0,
                   ) + userList.usersWithoutRole.length}{" "}
-                membres
+                {t("server-members")}
               </span>
             </div>
             <button
@@ -302,7 +310,7 @@ export default function ServerPage() {
                   }}
                   className="flex items-center gap-2 w-full cursor-pointer"
                 >
-                  <Plus size={12} /> Ajouter un salon
+                  <Plus size={12} /> {t("server-create-channel")}
                 </button>
               ) : (
                 <form onSubmit={(e) => handleCreateChannel(e)}>
@@ -312,13 +320,62 @@ export default function ServerPage() {
                     value={channelName}
                     onBlur={() => setCreatingChannel(false)}
                     onChange={(e) => setChannelName(e.target.value)}
-                    placeholder="nom-du-salon"
+                    placeholder={t("server-channel-name-placeholder")}
                     className={`${inter.className} text-[.75rem] text-[#f2f5f8] bg-[#262b40] w-full py-1 px-2 rounded-lg border border-[#0ddff266] focus:outline-none focus:ring-0 focus:border-[#0ddff266]`}
                   />
                 </form>
               )}
             </li>
           </ul>
+          <div className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080]">
+            <div className="flex items-center gap-3">
+              <div
+                className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+              >
+                {getInitials(userData?.name ?? "??")}
+                <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+              </div>
+
+              <div>
+                <p
+                  className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                >
+                  {userData?.name}
+                </p>
+
+                <div className="relative h-4 overflow-hidden">
+                  <div className="transition-transform duration-300 ease-out group-hover:-translate-y-4">
+                    <p
+                      className={`${inter.className} h-4 leading-4 text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+                    >
+                      {tGlobal("user-status-online")}
+                    </p>
+
+                    <p
+                      className={`${inter.className} h-4 leading-4 text-[#9aa4b2] text-[.75rem] m-0 whitespace-nowrap`}
+                    >
+                      {userData?.userIdentifier}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button
+              className="cursor-pointer"
+              onClick={() => handleChangeLocale(locale === "fr" ? "en" : "fr")}
+            >
+              <Image
+                width={20}
+                height={15}
+                src={
+                  locale === "fr"
+                    ? "https://flagcdn.com/w20/fr.png"
+                    : "https://flagcdn.com/w20/us.png"
+                }
+                alt="FR"
+              />
+            </button>
+          </div>
         </div>
 
         {/* Contenu */}
@@ -338,7 +395,7 @@ export default function ServerPage() {
               <p
                 className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4`}
               >
-                Salon de discussion
+                {t("server-chat-room")}
               </p>
             </div>
             <div className="flex gap-1.5 text-[#8a94a8] text-[.75rem] leading-4">
@@ -369,7 +426,7 @@ export default function ServerPage() {
                 <p
                   className={`${inter.className} text-[#8a94a8] text-[.875rem] mt-3`}
                 >
-                  Aucun message. Commencez la conversation !
+                  {tGlobal("no-message")}
                 </p>
               </div>
             ) : (
@@ -416,7 +473,7 @@ export default function ServerPage() {
                   type="text"
                   value={userMessage}
                   onChange={(e) => handleTypingUser(e)}
-                  placeholder={`Message dans #${selectChannel.name}`}
+                  placeholder={`${t("server-input-placeholder")} #${selectChannel.name}`}
                   className={`${inter.className} ${
                     userMessage.length === 0
                       ? "text-[#8a94a899]"
@@ -448,7 +505,8 @@ export default function ServerPage() {
           <h1
             className={`${inter.className} flex gap-1 text-[#8a94a8] py-3 px-4 border-b border-[#353a5080] tracking-widest uppercase font-bold text-[.75rem] leading-4 m-0`}
           >
-            Membres
+            {t("server-members")}
+
             {
               <span className="text-[#f2f5f8]">
                 (

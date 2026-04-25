@@ -40,7 +40,7 @@ export default function MessageList({
   const { setHistoryPrivateMessage } = useUser();
   const { setHistoryChannelMessage } = useServer();
   const { userData } = useUser();
-  const t = useTranslations("messageList");
+  const t = useTranslations("server");
   const [reactions, setReactions] = useState<Reaction[]>([]);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
@@ -56,7 +56,20 @@ export default function MessageList({
       setReactions(data);
     };
     fetchReactions();
-  }, [messageId, isDM]);
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setEditedMessage(currentMessage);
+        setIsEditing(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [messageId, isDM, currentMessage]);
 
   const handleReaction = async (emoji: string) => {
     const alreadyReacted = reactions.some(
@@ -95,7 +108,7 @@ export default function MessageList({
   const items: MenuProps["items"] = [
     {
       key: "1",
-      label: t("modifyMessage"),
+      label: t("server-modify-message"),
       onClick: () => setIsEditing(true),
     },
     {
@@ -103,18 +116,11 @@ export default function MessageList({
     },
     {
       key: "2",
-      label: t("deleteMessage"),
+      label: t("server-delete-message"),
       danger: true,
       onClick: () => handleDeleteMessage(messageId),
     },
   ];
-
-  /** Fonction qui rétablit le message dans son état initial avant toute tentative de modification et définit la variable boolean isEditing à faux. */
-  const handleCancelEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setEditedMessage(currentMessage);
-    setIsEditing(false);
-  };
 
   /** Fonction qui modifie un message envoyé précemment */
   const handleSubmitEdit = async (e: React.FormEvent) => {
@@ -189,31 +195,13 @@ export default function MessageList({
 
           {/**Message */}
           {isEditing ? (
-            <div className="flex items-center">
-              <textarea
+            <form onSubmit={handleSubmitEdit} className="flex items-center">
+              <input
                 value={editedMessage}
                 className={`${inter.className} p-1.5 text-[#f2f5f8] text-[.75rem] bg-[#262b40] w-full h-8 resize-none rounded-md border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
                 onChange={(e) => setEditedMessage(e.target.value)}
               />
-              <div>
-                <div className="flex gap-2 mt-1 ml-6">
-                  <Button
-                    type="button"
-                    variant="text"
-                    onClick={handleSubmitEdit}
-                  >
-                    Enregistrer
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="text"
-                    onClick={handleCancelEdit}
-                  >
-                    Annuler
-                  </Button>
-                </div>
-              </div>
-            </div>
+            </form>
           ) : (
             <p
               className={`${inter.className} leading-4 overflow-hidden w-full text-[#f2f5f8] text-[.75rem] m-0 wrap-break-word max-w-full`}
