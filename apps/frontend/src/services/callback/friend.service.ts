@@ -25,7 +25,7 @@ export const friendService = {
     await friendApi.declineFriendRequest(senderId);
   },
 
-  removeFriend: async (senderId: string) => {
-    await friendApi.removeFriend(senderId);
+  removeFriend: async (friendId: string) => {
+    await friendApi.removeFriend(friendId);
   },
 };
