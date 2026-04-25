@@ -8,17 +8,18 @@ import {
   Plus,
   Shield,
   Trash,
-  Trash2,
   User,
   X,
 } from "lucide-react";
 import { inter, rajdhani } from "@/app/font";
 import { useUser } from "@/hooks/useUserSocket";
-import { useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useServer } from "@/hooks/useServerSocket";
 import { socketSendUser } from "@/lib/socket";
 import { serverService } from "@/services/callback/server.service";
 import { inviteService } from "@/services/callback/invite.service";
+import { Role } from "@repo/types";
+import DragList from "@/components/ui/DragList";
 
 export default function ServerProfile({
   close,
@@ -31,6 +32,10 @@ export default function ServerProfile({
   const [serverName, setServerName] = useState("");
   const [roleName, setRoleName] = useState("");
   const [copyClipBoard, setCopyClipBoard] = useState(false);
+  const [roleList, setRoleList] = useState<Role[]>([]);
+  const [role, setRole] = useState<
+    { id: string; priority: string; label: string }[]
+  >([]);
   const { serverInfo, setServerInfo } = useServer();
   const { setServerList } = useUser();
   const t = useTranslations("toastMessages");
@@ -40,7 +45,7 @@ export default function ServerProfile({
   ) => {
     e.preventDefault();
     await serverService.updateServerData(serverId, {
-      name: serverName,
+      serverName,
     });
 
     setServerInfo(await serverService.getServer(serverId));
@@ -59,6 +64,48 @@ export default function ServerProfile({
     setServerList(await serverService.getUserServers());
     socketSendUser("global-server", "server_delete", { id: serverInfo?.id });
   };
+
+  const handleCreateRole = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    await serverService.createRole(serverInfo?.id ?? "", roleName);
+    handleSetItemsRole();
+    setRoleName("");
+  };
+
+  const handleDeleteRole = async (roleId: string) => {
+    await serverService.deleteRole(roleId);
+    setRoleList(await serverService.getRoleFromServer(serverInfo?.id ?? ""));
+  };
+
+  const handleSetItemsRole = async () => {
+    const rl = await serverService.getRoleFromServer(serverInfo?.id ?? "");
+    setRoleList(rl);
+
+    const transformedRoles = rl.map((item: Role) => ({
+      id: item.id,
+      priority: item.priority,
+      label: item.name,
+    }));
+
+    setRole(transformedRoles);
+  };
+
+  useEffect(() => {
+    const fetch = async () => {
+      const rl = await serverService.getRoleFromServer(serverInfo?.id ?? "");
+      setRoleList(rl);
+
+      const transformedRoles = rl.map((item: Role) => ({
+        id: item.id,
+        priority: item.priority,
+        label: item.name,
+      }));
+
+      setRole(transformedRoles);
+    };
+
+    fetch();
+  }, [serverInfo?.id]);
 
   return (
     <>
@@ -154,10 +201,10 @@ export default function ServerProfile({
                     <label
                       className={`${inter.className} text-[#f2f5f8] mb-2 font-semibold text-[.875rem] leading-5`}
                     >
-                      Rôle (1)
+                      Rôle ({roleList.length})
                     </label>
                     <form
-                      onSubmit={(e) => handleUpdateServerName(e)}
+                      onSubmit={(e) => handleCreateRole(e)}
                       className="flex gap-2 mb-2"
                     >
                       <input
@@ -173,28 +220,7 @@ export default function ServerProfile({
                         <Plus size={16} />
                       </button>
                     </form>
-                    <ul className="flex flex-col gap-2">
-                      <li className="flex gap-3 bg-[#262b40] py-2 px-3 border border-[#353a50] rounded-lg">
-                        <span
-                          className={`${inter.className} flex-1 text-[#f2f5f8] font-semibold text-sm`}
-                        >
-                          Admin
-                        </span>
-                        <button className="text-[#8a94a8] hover:text-[#ec5555] cursor-pointer">
-                          <Trash2 size={14} />
-                        </button>
-                      </li>
-                      <li className="flex gap-3 bg-[#262b40] py-2 px-3 border border-[#353a50] rounded-lg">
-                        <span
-                          className={`${inter.className} flex-1 text-[#f2f5f8] font-semibold text-sm`}
-                        >
-                          Admin
-                        </span>
-                        <button className="text-[#8a94a8] hover:text-[#ec5555] cursor-pointer">
-                          <Trash2 size={14} />
-                        </button>
-                      </li>
-                    </ul>
+                    <DragList items={role} setItems={setRole} />
                   </div>
                 </div>
               ) : (

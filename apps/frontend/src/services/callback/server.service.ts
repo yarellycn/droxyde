@@ -1,10 +1,26 @@
-import { Server } from "@repo/types";
+import { Role, Server } from "@repo/types";
 import { serverApi } from "@/api/server.api";
 
 export const serverService = {
   // TODO: Modifier la reception de la requete (a la base recevait string, maintenant reçoit objet)
   createServer: async (formData: FormData) => {
     return await serverApi.createServer(formData);
+  },
+
+  createRole: async (serverId: string, name: string) => {
+    return await serverApi.createRole(serverId, name);
+  },
+
+  addUserToRole: async (roleId: string, userId: string) => {
+    return await serverApi.addUserToRole(roleId, userId);
+  },
+
+  removeUserToRole: async (roleId: string, userId: string) => {
+    return await serverApi.removeUserToRole(roleId, userId);
+  },
+
+  getRoleFromServer: async (serverId: string) => {
+    return await serverApi.getRoleFromServer(serverId);
   },
 
   getLastUserServer: async () => {
@@ -31,6 +47,10 @@ export const serverService = {
     await serverApi.updateServerData(serverId, data);
   },
 
+  updateRoleData: async (roleId: string, data: Partial<Role>) => {
+    await serverApi.updateRoleData(roleId, data);
+  },
+
   joinServer: async (serverId: string) => {
     await serverApi.joinServer(serverId);
   },
@@ -45,6 +65,10 @@ export const serverService = {
     expireAt?: Date,
   ) => {
     await serverApi.banUserFromServer(userId, serverId, expireAt);
+  },
+
+  deleteRole: async (roleId: string) => {
+    await serverApi.deleteRole(roleId);
   },
 
   deleteServer: async (serverId: string) => {

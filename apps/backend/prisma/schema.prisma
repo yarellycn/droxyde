@@ -21,6 +21,8 @@ model User {
   accounts         Account[]
   servers          Server[]
   messages         Message[]
+  reactions        Reaction[]
+  privateMessageReactions PrivateMessageReaction[]
   notified         Notified[]
   roles            Role[]
 
@@ -150,7 +152,19 @@ model Message {
 
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   channel   Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+  reactions Reaction[]
 }
+
+model Reaction {
+  id        String  @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  @@unique([userId, messageId, emoji])
+}
+
 
 model Notified {
   id             String @id @default(cuid())
@@ -170,6 +184,17 @@ model PrivateMessage {
   message      String
   name         String
   createdAt    DateTime @default(now())
+  reactions    PrivateMessageReaction[]
+}
+
+model PrivateMessageReaction {
+  id        String         @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   PrivateMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  @@unique([userId, messageId, emoji])
 }
 
 model InviteLink {
@@ -184,7 +209,7 @@ model InviteLink {
 model Role {
   id       String @id @default(cuid())
   name     String
-  priority String
+  priority Int
 
   server   Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
   serverId String

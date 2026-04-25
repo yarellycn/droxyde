@@ -180,31 +180,56 @@ export class UserService {
     });
   }
 
-  // Ajouter un rôle à un utilisateur
-  async assignRole(userId: string, roleId: string) {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        roles: {
-          connect: {
-            id: roleId,
+  // Récupérer les rôles et les utilisateurs associés ainsi que les utilisateurs sans rôle
+  async getRoleAndUser(serverId: string) {
+    const roles = await this.prisma.role.findMany({
+      where: { serverId },
+      orderBy: { priority: 'asc' },
+      include: {
+        users: {
+          select: {
+            id: true,
+            name: true,
           },
         },
       },
     });
-  }
 
-  // Retirer un rôle à un utilisateur
-  async unassign(userId: string, roleId: string) {
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: {
-        roles: {
-          disconnect: {
-            id: roleId,
-          },
+    const users = await this.prisma.user.findMany({
+      where: {
+        servers: {
+          some: { id: serverId },
         },
       },
+      select: {
+        id: true,
+        name: true,
+      },
     });
+
+    const userAssigned = new Set<string>();
+
+    const filteredRoles = roles
+      .map((role) => {
+        const filteredUsers = role.users.filter((user) => {
+          if (userAssigned.has(user.id)) return false;
+
+          userAssigned.add(user.id);
+          return true;
+        });
+
+        return {
+          ...role,
+          users: filteredUsers,
+        };
+      })
+      .filter((role) => role.users.length > 0);
+
+    const usersWithoutRole = users.filter((user) => !userAssigned.has(user.id));
+
+    return {
+      roles: filteredRoles,
+      usersWithoutRole,
+    };
   }
 }

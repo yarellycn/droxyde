@@ -30,16 +30,24 @@ import { PrivateMessageController } from './privateMessage/privateMessage.contro
 import { PrivateMessageService } from './privateMessage/privateMessage.service';
 import { InviteLinkService } from './invite/invite.service';
 import { InviteLinkController } from './invite/invite.controller';
-import { RoleController, RolesController } from './role/role.controller';
 import { RoleService } from './role/role.service';
 import { ScheduleModule } from '@nestjs/schedule';
 import { BanController } from './ban/ban.controller';
 import { BanService } from './ban/ban.service';
 import { TypingService } from './service/typing';
 import { FilesModule } from './files/files.module';
+import { RolesController } from './role/role.controller';
+import { ReactionController } from './reaction/reaction.controller';
+import { ReactionService } from './reaction/reaction.service';
+import { PrivateReactionController } from './reaction/privateReaction.controller';
+import { PrivateReactionService } from './reaction/privateReaction.service';
 
 @Module({
-  imports: [AuthModule.forRoot({ auth }), ScheduleModule.forRoot(), FilesModule],
+  imports: [
+    AuthModule.forRoot({ auth }),
+    ScheduleModule.forRoot(),
+    FilesModule,
+  ],
   controllers: [
     AppController,
     InviteLinkController,
@@ -55,8 +63,9 @@ import { FilesModule } from './files/files.module';
     MessageController,
     CategoryController,
     RolesController,
-    RoleController,
     BanController,
+    ReactionController,
+    PrivateReactionController,
   ],
   providers: [
     AppService,
@@ -73,6 +82,8 @@ import { FilesModule } from './files/files.module';
     RoleService,
     BanService,
     TypingService,
+    ReactionService,
+    PrivateReactionService,
   ],
 })
 export class AppModule {}

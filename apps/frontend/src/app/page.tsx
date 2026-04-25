@@ -158,7 +158,6 @@ export default function Home() {
   };
 
   const handleSelectGif = async (gifUrl: string) => {
-    console.log("Selected GIF URL:", gifUrl);
     setShowGifPicker(false);
     if (!userData) return;
     try {

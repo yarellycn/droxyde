@@ -17,6 +17,7 @@ import {
   ServerContextType,
   SocketChannelType,
   SocketServerType,
+  UserRole,
   TypingUser,
   User,
 } from "@repo/types";
@@ -32,7 +33,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [roomChannel, setRoomChannel] = useState("");
   const [roomServer, setRoomServer] = useState("");
   const [channelList, setChannelList] = useState<Channel[]>([]);
-  const [userList, setUserList] = useState<Server[]>([]);
+  const [userList, setUserList] = useState<UserRole | null>(null);
   const [userData, setUserData] = useState<User>();
   const [rolePriority, setRolePriority] = useState<RolePriority[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);

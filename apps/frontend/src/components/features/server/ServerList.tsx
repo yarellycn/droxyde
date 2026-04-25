@@ -10,7 +10,6 @@ import { getInitials } from "@/services/initial.service";
 import { socketJoin, socketSendUser } from "@/lib/socket";
 import { friendApi } from "@/api/friend.api";
 import { authClient } from "@/lib/auth-client";
-import Image from "next/image";
 import { ConfigProvider, Dropdown } from "antd";
 
 export default function ServerList() {
@@ -89,7 +88,7 @@ export default function ServerList() {
                 placement="bottomRight"
               >
                 <div
-                  title={server.name}
+                  title={server.serverName}
                   className={`relative ${
                     select === server.id
                       ? "before:content-[''] before:absolute before:-left-0.5 before:top-1/2 before:-translate-y-1/2 before:w-0.75 before:h-3/5 before:rounded-tr-[3px] before:rounded-br-[3px] before:bg-[hsl(258_90%_66%)] before:[box-shadow:0_0_8px_hsl(258_90%_66%/.8)] border border-[#895af673] bg-[#895af633] text-[#895af6]"
@@ -106,19 +105,21 @@ export default function ServerList() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={`${API_URL}${server.imageUrl}`}
-                      alt={server.name}
+                      alt={server.serverName}
                       className="w-full h-full object-cover"
                       onError={(e) => {
                         // Sécurité : si l'image ne charge pas, on affiche les initiales
                         (e.target as HTMLImageElement).style.display = "none";
                         (
                           e.target as HTMLImageElement
-                        ).parentElement!.innerText = getInitials(server.name);
+                        ).parentElement!.innerText = getInitials(
+                          server.serverName,
+                        );
                       }}
                     />
                   ) : (
                     // Sinon, affichage des initiales (comportement par défaut)
-                    getInitials(server.name)
+                    getInitials(server.serverName)
                   )}
                 </div>
               </Dropdown>

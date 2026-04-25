@@ -93,12 +93,7 @@ export class ServersController {
     await this.channelService.addChannel(serverData.id, 'Welcome', true);
 
     // Ajout du créateur au serveur
-    const server = await this.serverService.addUserToServer(
-      serverData.id,
-      req.user.id,
-    );
-
-    return server;
+    return await this.serverService.addUserToServer(serverData.id, req.user.id);
   }
 
   @Get()

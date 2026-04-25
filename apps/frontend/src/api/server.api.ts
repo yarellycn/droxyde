@@ -1,4 +1,4 @@
-import { Server } from "@repo/types";
+import { Role, Server } from "@repo/types";
 import { api } from "@/api/axios";
 
 export const serverApi = {
@@ -9,15 +9,55 @@ export const serverApi = {
     return response.data;
   },
 
-  getUserServers: async () => {
-    const response = await api.get("/servers", { withCredentials: true });
+  createRole: async (serverId: string, name: string) => {
+    const response = await api.post(
+      `/role/${serverId}`,
+      { name },
+      {
+        withCredentials: true,
+      },
+    );
+    return response.data;
+  },
+
+  addUserToRole: async (roleId: string, userId: string) => {
+    const response = await api.patch(
+      `/role/add/${roleId}`,
+      { userId },
+      {
+        withCredentials: true,
+      },
+    );
+    return response.data;
+  },
+
+  removeUserToRole: async (roleId: string, userId: string) => {
+    const response = await api.patch(
+      `/role/remove/${roleId}`,
+      { userId },
+      {
+        withCredentials: true,
+      },
+    );
+    return response.data;
+  },
+
+  getRoleFromServer: async (serverId: string) => {
+    const response = await api.get(`/role/${serverId}`, {
+      withCredentials: true,
+    });
     return response.data;
   },
 
   getUsersFromServer: async (serverId: string) => {
-    const response = await api.get(`/servers/${serverId}/users`, {
+    const response = await api.get(`/users/role/${serverId}`, {
       withCredentials: true,
     });
+    return response.data;
+  },
+
+  getUserServers: async () => {
+    const response = await api.get("/servers", { withCredentials: true });
     return response.data;
   },
 
@@ -42,6 +82,10 @@ export const serverApi = {
     await api.patch(`/servers/${serverId}`, data, { withCredentials: true });
   },
 
+  updateRoleData: async (roleId: string, data: Partial<Role>) => {
+    await api.patch(`/role/update/${roleId}`, data, { withCredentials: true });
+  },
+
   joinServer: async (serverId: string) => {
     await api.post(`/servers/${serverId}/join`, {}, { withCredentials: true });
   },
@@ -60,6 +104,10 @@ export const serverApi = {
       { expireAt },
       { withCredentials: true },
     );
+  },
+
+  deleteRole: async (roleId: string) => {
+    await api.delete(`/role/${roleId}`, { withCredentials: true });
   },
 
   deleteServer: async (serverId: string) => {

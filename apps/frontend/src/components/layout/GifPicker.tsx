@@ -55,7 +55,6 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
         `https://api.klipy.com/api/v1/${KLIPY_API_KEY}/gifs/search?page=${pageNum}&per_page=24&q=${searchQuery}`,
       );
       const json = await res.json();
-      console.log("Klipy API response:", json);
       if (json.result && json.data) {
         setGifs((prev) =>
           pageNum === 1 ? json.data.data : [...prev, ...json.data.data],
@@ -103,7 +102,6 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
       clearTimeout(timerRef.current);
     }
     timerRef.current = setTimeout(() => {
-      console.log("Fetching gifs for query:", query);
       fetchGifs(query, 1);
     }, 200);
     return () => {
@@ -145,7 +143,7 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
       gif.file.sm?.gif?.url ||
       "";
     if (!gifUrl) {
-      console.log("No valid URL found for this gif:", gif);
+      console.error("No valid URL found for this gif:", gif);
     }
     return gifUrl;
   };
@@ -179,7 +177,6 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
                   onMouseDown={(e) => e.stopPropagation()}
                   onClick={() => {
                     onSelect(getGifUrl(gif));
-                    console.log("Selected GIF URL:", getGifUrl(gif));
                   }}
                 />
               </div>
@@ -197,7 +194,6 @@ export default function GifPicker({ onSelect, onClose }: GifPickerProps) {
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={() => {
                   onSelect(getGifUrl(gif));
-                  console.log("Selected GIF URL:", getGifUrl(gif));
                 }}
               />
             </div>
