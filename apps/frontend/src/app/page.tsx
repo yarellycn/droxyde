@@ -29,6 +29,7 @@ import { authClient } from "@/lib/auth-client";
 import { userService } from "@/services/callback/user.service";
 import { friendService } from "@/services/callback/friend.service";
 import { messageService } from "@/services/callback/message.service";
+import UserProfile from "@/components/features/profile/UserProfile";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -49,6 +50,7 @@ export default function Home() {
   const dmRoomId = getDmRoomId(localId, receiverId);
   const { onlineUsers } = useServer();
   const [showGifPicker, setShowGifPicker] = useState(false);
+  const [showUserProfile, setShowUserProfile] = useState(false);
 
   function getDmRoomId(userA: string, userB: string) {
     return [userA, userB].sort().join("_");
@@ -201,6 +203,9 @@ export default function Home() {
 
   return (
     <div className="flex">
+      {showUserProfile && (
+        <UserProfile onClose={() => setShowUserProfile(false)} />
+      )}
       {/* Amis */}
       <div className="flex flex-col justify-between border border-[#353a5080] bg-[#1d2434] h-screen w-[18rem] border-[1px solid #353a5080]">
         <div className="border-b border-[#353a5088] mb-4 pt-4 pb-2 pl-4 pr-4">
@@ -424,9 +429,12 @@ export default function Home() {
             )
           )}
         </div>
-        <div className="group flex items-center w-full h-14 gap-3 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080]">
+        <div
+          className="group flex items-center w-full h-14 gap-3 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] "
+          onClick={() => setShowUserProfile(true)}
+        >
           <div
-            className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+            className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl cursor-pointer`}
           >
             {getInitials(userData?.name ?? "??")}
             <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
