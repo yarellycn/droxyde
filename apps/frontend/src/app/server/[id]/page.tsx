@@ -31,6 +31,7 @@ import { ConfigProvider, Dropdown } from "antd";
 import { messageService } from "@/services/callback/message.service";
 import { channelService } from "@/services/callback/channel.service";
 import { serverService } from "@/services/callback/server.service";
+import { reputationService } from "@/services/reputation.service";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -166,6 +167,10 @@ export default function ServerPage() {
     } else {
       await serverService.banUserFromServer(userId, serverInfo?.id ?? "");
     }
+  };
+
+  const handleVote = async (toUserId: string, value: number) => {
+    await reputationService.vote(toUserId, value);
   };
 
   useEffect(() => {
@@ -528,6 +533,18 @@ export default function ServerPage() {
                           danger: true,
                           onClick: () => handlekick(user.id),
                         },
+                        {
+                          key: "8",
+                          label: "⬆️ Heroxydien",
+                          onClick: () => handleVote(user.id, 1),
+                        },
+                        {
+                          key: "9",
+                          label: "⬇️ Darkoxydien",
+                          danger: true,
+                          onClick: () => handleVote(user.id, -1),
+                        },
+                        { type: "divider" },
                       ],
                     }}
                     trigger={["contextMenu"]}
