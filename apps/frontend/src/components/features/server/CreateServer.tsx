@@ -12,6 +12,7 @@ import Image from "next/image";
 import { ImageCropper } from "@/components/layout/ImageCropper";
 import { extractToken } from "@/services/extractToken.service";
 import { inviteService } from "@/services/callback/invite.service";
+import { useTranslations } from "next-intl";
 
 export default function CreateServer({
   handleClose,
@@ -22,9 +23,9 @@ export default function CreateServer({
   const [description, setDescription] = useState<string>("");
   const [finalBlob, setFinalBlob] = useState<Blob | null>(null);
   const [linkJoin, setLinkJoin] = useState("");
-
   const { setServerList, setServerCounter } = useUser();
 
+  const t = useTranslations("toggleServer");
   const router = useRouter();
   const { file, setFile, error, handleFile } = useUpload(5, [
     ".jpg",
@@ -110,7 +111,7 @@ export default function CreateServer({
             <h1
               className={`${rajdhani.className} uppercase tracking-[.05em] font-bold text-[1.25rem] leading-7 m-0 text-[#f2f5f8]`}
             >
-              Créer un serveur
+              {t("server-create-title")}
             </h1>
           </div>
           {/* Affichage de l'image de server */}
@@ -138,7 +139,7 @@ export default function CreateServer({
               </div>
 
               <span className="text-[#8a94a8] text-[.75rem] leading-4 m-0 mt-2">
-                Icône du serveur
+                {t("server-create-img")}
               </span>
             </label>
             {error && <p className="text-red-500 text-xs mt-2">{error}</p>}
@@ -149,13 +150,13 @@ export default function CreateServer({
               <label
                 className={`${inter.className} text-[#8a94a8] tracking-[.05em] uppercase font-semibold text-[.75rem] leading-4 mb-2`}
               >
-                Nom du serveur *
+                {t("server-create-name")} *
               </label>
               <input
                 value={serverName}
                 onChange={(e) => setServerName(e.target.value)}
                 type="text"
-                placeholder="Mon super serveur"
+                placeholder={t("server-create-name-placeholder")}
                 required={true}
                 className={`${inter.className} w-full mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 pt-3 pb-3 pl-4 pr-4 border border-[#353a50] rounded-xl flex-1 focus:outline-none focus:ring-0 focus:border-[#895af6]`}
               />
@@ -164,10 +165,10 @@ export default function CreateServer({
               <label
                 className={`${inter.className} text-[#8a94a8] tracking-[.05em] uppercase font-semibold text-[.75rem] leading-4 mb-2`}
               >
-                Description
+                {t("server-create-desc")}
               </label>
               <textarea
-                placeholder="Décris ton serveur..."
+                placeholder={`${t("server-create-placeholder")}...`}
                 className={`${inter.className} w-full h-24 resize-none mb-2 bg-[#262b40] text-[#f2f5f8] text-[.875rem] leading-5 pt-3 pb-3 pl-4 pr-4 border border-[#353a50] rounded-xl focus:outline-none focus:ring-0 focus:border-[#895af6]`}
                 onChange={(e) => setDescription(e.target.value)}
               ></textarea>
@@ -179,7 +180,7 @@ export default function CreateServer({
                 onClick={(e) => handleCreateServer(e)}
                 className={`${rajdhani.className} ${serverName.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} font-bold w-full h-10 uppercase [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] [box-shadow:0_0_18px_hsl(258_90%_66%/.5),0_0_36px_hsl(258_90%_66%/.25)] bg-[#895af6] text-[white] text-[1rem] leading-5 tracking-[.05em] pt-2 pb-2 pl-4 pr-4 rounded-xl`}
               >
-                Créer
+                {t("server-create-button")}
               </button>
             </div>
           </form>
@@ -190,7 +191,7 @@ export default function CreateServer({
             <h1
               className={`${rajdhani.className} uppercase tracking-[.05em] font-bold text-[1.25rem] leading-7 m-0 text-[#f2f5f8]`}
             >
-              Rejoindre un serveur
+              {t("server-join-title")}
             </h1>
             <X
               size={20}
@@ -205,7 +206,7 @@ export default function CreateServer({
               <label
                 className={`${inter.className} text-[#8a94a8] tracking-[.05em] uppercase font-semibold text-[.75rem] leading-4 mb-2`}
               >
-                Lien d&apos;invitation *
+                {t("server-join-invite")} *
               </label>
               <input
                 value={linkJoin}
@@ -223,7 +224,7 @@ export default function CreateServer({
                 onClick={(e) => handleJoinLink(e)}
                 className={`${rajdhani.className} ${linkJoin.length === 0 ? "opacity-50 cursor-not-allowed" : "cursor-pointer"} font-bold w-full h-10 uppercase [clip-path:polygon(0_0,calc(100%-8px)_0,100%_8px,100%_100%,0_100%)] [box-shadow:0_0_18px_hsl(258_90%_66%/.5),0_0_36px_hsl(258_90%_66%/.25)] bg-[#895af6] text-[white] text-[1rem] leading-5 tracking-[.05em] pt-2 pb-2 pl-4 pr-4 rounded-xl`}
               >
-                rejoindre
+                {t("server-join-button")}
               </button>
             </div>
           </form>

@@ -41,6 +41,7 @@
     "server-profile-nav-ban-empty": "Aucun utilisateur banni",
     "server-profile-delete": "Supprimer",
     "server-invite": "Inviter sur le serveur",
+    "server-channel-name-placeholder": "nom-du-salon",
     "server-modify-message": "Modifier le message",
     "server-delete-message": "Supprimer le message"
   },
@@ -55,8 +56,7 @@
     "server-create-button": "Créer",
     "server-join-title": "Rejoindre un serveur",
     "server-join-invite": "Lien d'invitation",
-    "server-join-button": "Rejoindre",
-    "server-channel-name-placeholder": "nom-du-salon"
+    "server-join-button": "Rejoindre"
   },
 
   "contextMenu": {
