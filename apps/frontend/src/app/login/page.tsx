@@ -67,9 +67,9 @@ export default function LoginPage() {
             <div className="absolute right-10 bottom-0 w-70 h-70 bg-[#895af61a] rounded-full blur-3xl" />
             <div className="absolute left-10 bottom-8 w-70 h-70 bg-[#0ddff21a] rounded-full blur-3xl" />
             <h1
-              className={`${rajdhani.className} flex flex-col tracking-widest uppercase font-bold text-5xl m-0 mb-3`}
+              className={`${rajdhani.className} flex flex-col items-center tracking-widest uppercase font-bold text-5xl m-0 mb-3`}
             >
-              <span className="text-[#f2f5f8]">Retour sur</span>
+              <span className="text-[#f2f5f8]">Bon retour sur</span>
               <span className="text-[#895af6]">Droxyde</span>
             </h1>
             <p
