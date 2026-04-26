@@ -41,6 +41,8 @@ import { ReactionController } from './reaction/reaction.controller';
 import { ReactionService } from './reaction/reaction.service';
 import { PrivateReactionController } from './reaction/privateReaction.controller';
 import { PrivateReactionService } from './reaction/privateReaction.service';
+import { ReputationController } from './reputation/reputation.controller';
+import { ReputationService } from './reputation/reputation.service';
 
 @Module({
   imports: [
@@ -66,6 +68,7 @@ import { PrivateReactionService } from './reaction/privateReaction.service';
     BanController,
     ReactionController,
     PrivateReactionController,
+    ReputationController,
   ],
   providers: [
     AppService,
@@ -84,6 +87,7 @@ import { PrivateReactionService } from './reaction/privateReaction.service';
     TypingService,
     ReactionService,
     PrivateReactionService,
+    ReputationService,
   ],
 })
 export class AppModule {}

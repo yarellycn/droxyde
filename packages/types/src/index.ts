@@ -316,3 +316,9 @@ export interface Reaction {
   emoji: string;
   userId: string;
 }
+
+export interface Reputation {
+  score: number;
+  title: string;
+  votes: number;
+}

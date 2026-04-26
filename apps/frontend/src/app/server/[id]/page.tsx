@@ -29,10 +29,11 @@ import { messageService } from "@/services/callback/message.service";
 import { channelService } from "@/services/callback/channel.service";
 import { serverService } from "@/services/callback/server.service";
 import UserItem from "@/components/features/server/UserItem";
+import { reputationService } from "@/services/reputation.service";
 import { useLocale, useTranslations } from "next-intl";
-import Image from "next/image";
 import { handleChangeLocale } from "@/i18n/change-cookie";
 import { getInitials } from "@/services/initial.service";
+import Image from "next/image";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -185,6 +186,10 @@ export default function ServerPage() {
     await serverService.removeUserToRole(roleId, userId);
     setRoleList(await serverService.getRoleFromServer(roomServer));
     setUserList(await serverService.getUsersFromServer(roomServer));
+  };
+
+  const handleVote = async (toUserId: string, value: number) => {
+    await reputationService.vote(toUserId, value);
   };
 
   useEffect(() => {
