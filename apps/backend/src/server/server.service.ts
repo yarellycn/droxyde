@@ -3,12 +3,7 @@ import { PrismaService } from 'src/prisma/prisma.service';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import { UpdateServerRequeteDto } from './dto/update-server.dto';
 import { v4 as uuidv4 } from 'uuid';
-import { GetAllServersResponseDto } from './dto/get-servers.dto';
-import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
-import {
-  GetServerForUser,
-  PostServerForUser,
-} from './dto/get-ServerForUser2.dto';
+import { PostServerForUser } from './dto/get-ServerForUser2.dto';
 
 @Injectable()
 export class ServerService {
@@ -18,59 +13,53 @@ export class ServerService {
   async addServer(
     serverName: string,
     description: string | undefined,
+    name: string,
     imageUrl: string | null,
   ): Promise<PostServerForUser> {
     return await this.prisma.server.create({
       data: {
         id: uuidv4(),
-        name: serverName,
-        description: description, // Ajout de la description
-        imageUrl: imageUrl, // Ajout de l'URL de l'icône
+        serverName: serverName,
+        description: description,
+        owner: name,
+        imageUrl: imageUrl,
       },
       select: {
-        id: true, // On ne retourne que l'ID comme défini dans ton type
+        id: true,
       },
     });
   }
 
   // Récupérer tout les serveurs
-  async getAllServer(): Promise<GetAllServersResponseDto[]> {
+  async getAllServer() {
     return await this.prisma.server.findMany({
       select: {
         id: true,
-        name: true,
+        serverName: true,
         createdAt: true,
       },
     });
   }
 
   // Récupérer un serveur avec son id
-  async getServer(
-    getServerResponseDto: GetServerResponseDto,
-  ): Promise<GetServerResponseDto | null> {
-    const server = await this.prisma.server.findUnique({
+  async getServer(getServerResponseDto: GetServerResponseDto) {
+    return await this.prisma.server.findUnique({
       where: {
         id: getServerResponseDto.id,
       },
       select: {
         id: true,
-        name: true,
+        serverName: true,
         imageUrl: true,
         createdAt: true,
         users: true,
       },
     });
-
-    if (server == null) return null;
-
-    return server;
   }
 
   // Récupérer les utilisateurs d'un serveur
-  async getUsersToServer(
-    id: string,
-  ): Promise<GetUsersToServerResponseDto | null> {
-    const server = await this.prisma.server.findUnique({
+  async getUsersToServer(id: string) {
+    return await this.prisma.server.findUnique({
       where: { id },
 
       select: {
@@ -84,10 +73,6 @@ export class ServerService {
         },
       },
     });
-
-    if (server == null) return null;
-
-    return server;
   }
 
   // Ajouter un utilisateur à un serveur
@@ -101,7 +86,7 @@ export class ServerService {
       },
       select: {
         id: true,
-        name: true,
+        serverName: true,
         createdAt: true,
         imageUrl: true,
       },
@@ -109,7 +94,7 @@ export class ServerService {
   }
 
   // Retirer un utilisateur d'un serveur
-  async removeUserFromServer(serverId: string, userId: string) {
+  async leaveServer(serverId: string, userId: string) {
     return await this.prisma.server.update({
       where: { id: serverId },
       data: {
@@ -121,7 +106,7 @@ export class ServerService {
   }
 
   // Récupérer la liste des serveurs d'un utilisateur
-  async getUserServers(userId: string): Promise<GetServerForUser[]> {
+  async getUserServers(userId: string) {
     return await this.prisma.server.findMany({
       where: {
         users: {

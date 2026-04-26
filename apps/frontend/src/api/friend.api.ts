@@ -35,8 +35,13 @@ export const friendApi = {
   },
 
   declineFriendRequest: async (senderId: string) => {
-    await api.delete("/users/decline", {
-      data: { senderId },
+    await api.delete(`/users/decline/${senderId}`, {
+      withCredentials: true,
+    });
+  },
+
+  removeFriend: async (friendId: string) => {
+    await api.delete(`/users/remove/${friendId}`, {
       withCredentials: true,
     });
   },

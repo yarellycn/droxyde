@@ -1,42 +1,79 @@
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
+import { UpdateRole } from 'src/server/dto/get-servers.dto';
 
 @Injectable()
 export class RoleService {
   constructor(private prisma: PrismaService) {}
 
-  // Creer un rôle dans un serveur
-  async addRole(serverId: string, name: string, priority: string) {
-    return this.prisma.role.create({
+  // Creer un rôle
+  async createRole(serverId: string, name: string, priority: number) {
+    return await this.prisma.role.create({
       data: {
-        name: name,
-        priority: priority,
+        name,
+        priority,
         server: {
           connect: { id: serverId },
         },
       },
-      select: {
-        id: true,
-        name: true,
-        priority: true,
+    });
+  }
+
+  // Attribuer un utilisateur à un role
+  async addUserToRole(userId: string, roleId: string) {
+    await this.prisma.role.update({
+      where: { id: roleId },
+      data: {
+        users: {
+          connect: { id: userId },
+        },
       },
     });
   }
 
-  async updateRoles(roles: { id: string; priority: string }[]) {
-    return await this.prisma.$transaction(
-      roles.map((role) =>
-        this.prisma.role.update({
-          where: { id: role.id },
-          data: { priority: role.priority },
-        }),
-      ),
-    );
+  // Retirer un utilisateur à un role
+  async removeUserToRole(userId: string, roleId: string) {
+    await this.prisma.role.update({
+      where: { id: roleId },
+      data: {
+        users: {
+          disconnect: { id: userId },
+        },
+      },
+    });
   }
-  // Supprimer le role d'un utilisateur d'un serveur
-  async deleteRole(id: string) {
-    return await this.prisma.role.delete({
+
+  // Mettre à jour les données des rôles
+  async updateRoleData(id: string, data: Partial<UpdateRole>) {
+    await this.prisma.role.update({
       where: { id },
+      data,
+    });
+  }
+
+  // Récupérer les rôles d'un serveur
+  async getRoleFromServer(serverId: string) {
+    return await this.prisma.role.findMany({
+      where: { serverId },
+      orderBy: {
+        priority: 'asc',
+      },
+      select: {
+        id: true,
+        priority: true,
+        name: true,
+        users: {
+          select: {
+            id: true,
+          },
+        },
+      },
+    });
+  }
+
+  async deleteRole(roleId: string) {
+    return await this.prisma.role.delete({
+      where: { id: roleId },
     });
   }
 }

@@ -23,7 +23,7 @@ export interface Friend {
 export interface Server {
   flag: "role_toggle";
   id: string;
-  name: string;
+  serverName: string;
   imageUrl?: string | null;
   description?: string | null;
   channels?: Channel[];
@@ -31,6 +31,7 @@ export interface Server {
   users?: User[];
   roles?: Role[];
   data?: any;
+  owner: string;
 }
 
 export interface Category {
@@ -66,7 +67,7 @@ export interface Role {
   id: string;
   name: string;
   serverId: string;
-  priority: string;
+  priority: number;
   users: User[];
 }
 
@@ -160,7 +161,11 @@ export type SocketUserType =
   | UserPrivateMessage
   | TypingMessageUsers
   | {
-      flag: "user_send_notify" | "user_accept_notify" | "user_decline_notify";
+      flag:
+        | "user_send_notify"
+        | "user_accept_notify"
+        | "user_decline_notify"
+        | "user_remove_friend";
       room?: string;
     };
 
@@ -169,7 +174,7 @@ export type SocketServerType =
   | UserRole
   | RoleToggleEvent
   | RolePriorityUpdate
-  | { flag: "server_join" };
+  | { flag: "server_join" | "server_update_user" };
 
 export interface CouterNotify {
   waiting: number;
@@ -193,7 +198,7 @@ export type RoleChecked = {
 };
 
 export interface TypingMessageUsers {
-  flag: "typing_send" | "typing_stop";
+  flag: "typing_send" | "typing_stop" | "channel_load_typing_message";
   data: {
     userId: string;
     name: string;
@@ -214,6 +219,17 @@ export interface ServerDeleteSocket {
   data: {
     id: string;
   };
+}
+
+declare global {
+  interface Window {
+    electron?: {
+      version: string;
+      notify: (title: string, body: string) => void;
+      joinServer: (serverId: string) => void;
+      onNavigate: (callback: (path: string) => void) => void;
+    };
+  }
 }
 
 export interface TypingUser {
@@ -258,6 +274,10 @@ export interface UserContextType {
   setServerCounter: Setter<number>;
   typingUsers: TypingUser[];
   setTypingUsers: Setter<TypingUser[]>;
+  setReceiverId: Setter<string>;
+  receiverId: string;
+  setReceiverName: Setter<string>;
+  receiverName: string;
   socket: any;
 }
 
@@ -272,16 +292,33 @@ export interface ServerContextType {
   setHistoryChannelMessage: Setter<Message[]>;
   serverInfo: Server | null;
   setServerInfo: Setter<Server | null>;
-  userList: Server[];
-  setUserList: Setter<Server[]>;
+  userList: UserRole | null;
+  setUserList: Setter<UserRole | null>;
   rolePriority: RolePriority[];
   setRolePriority: Setter<RolePriority[]>;
   userData: User | undefined;
   setUserData: Setter<User | undefined>;
   typingUsers: TypingUser[];
   setTypingUsers: Setter<TypingUser[]>;
+  onlineUsers: string[];
+  setOnlineUsers: Setter<string[]>;
+}
+
+export interface UserRole {
+  roles: Role[];
+  usersWithoutRole: UserFromServerData[];
 }
 
 export interface AuthenticatedRequest extends Request {
   user: User;
+}
+export interface Reaction {
+  emoji: string;
+  userId: string;
+}
+
+export interface Reputation {
+  score: number;
+  title: string;
+  votes: number;
 }

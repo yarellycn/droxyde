@@ -1,175 +1,79 @@
 {
-  "login": {
-    "title": "Connexion",
-    "subtitle": "Connecte-toi pour retrouver ta communauté."
+  "dashBoard": {
+    "dashboard-welcome": "Bienvenu",
+    "dashboard-slogan": "Prêt à jouer ?",
+    "dashboard-sub-slogan": "Sélectionne un ami pour discuter ou rejoins un serveur.",
+    "dashboard-friend": "Amis",
+    "dashboard-server": "Serveurs",
+    "dashboard-no-friend": "Aucun ami pour l'instant",
+    "dashboard-redirect-friend": "Ajouter des amis",
+    "dashboard-no-wait-friend": "Aucune demande en attente",
+    "dashboard-add-friend-title": "Ajouter un ami",
+    "dashboard-add-friend-desc": "Entre le Pseudo#0000 de la personne à ajouter",
+    "dashboard-add-friend-placeholder": "Pseudo#1234",
+    "dashboard-add-friend-button": "Envoyer",
+    "dashboard-nav-all-friend": "Tous",
+    "dashboard-nav-wait-friend": "Attente",
+    "dashboard-nav-add-friend": "Ajouter",
+    "dashboard-friend-wait-status": "Envoyées",
+    "dashboard-friend-receive-status": "Reçu",
+    "dashboard-waiting-friend": "En attente",
+    "dashboard-sent-friend": "Demande reçue",
+    "dashboard-placeholder-privateMessage": "Message à"
   },
 
-  "loginForm": {
-    "identifier": "Nom d'utilisateur / adresse email",
-    "identifierPlaceholder": "Ex: SkyGamer, Lina_Art, Max42, exemple@mail.com",
-    "password": "Mot de passe",
-    "passwordPlaceholder": "Entre ton mot de passe.",
-    "submit": "Se connecter",
-    "loginSubtitle": "Pas encore de compte ?",
-    "login": "S'inscrire",
-    "error": "Une erreur est survenue lors de la connexion. Vérifie tes informations et réessaie."
+  "server": {
+    "server-members": "membres",
+    "server-chat-room": "Salon de discussion",
+    "server-input-placeholder": "Message dans",
+    "server-create-channel": "Ajouter un salon",
+    "server-profile-title": "Configuration",
+    "server-profile-nav-profile": "Profil",
+    "server-profile-nav-profile-serverName": "Nom du serveur",
+    "server-profile-nav-profile-desc": "Description",
+    "server-profile-nav-profile-button": "Sauvegarder",
+    "server-profile-nav-role": "Rôles",
+    "server-profile-nav-role-empty": "Aucun rôle créé",
+    "server-profile-nav-role-title": "Rôle",
+    "server-profile-nav-role-placeholder": "Nom du rôle",
+    "server-profile-nav-ban": "Bannis",
+    "server-profile-nav-ban-count": "Utilisateurs bannis",
+    "server-profile-nav-ban-empty": "Aucun utilisateur banni",
+    "server-profile-delete": "Supprimer",
+    "server-invite": "Inviter sur le serveur",
+    "server-channel-name-placeholder": "nom-du-salon",
+    "server-modify-message": "Modifier le message",
+    "server-delete-message": "Supprimer le message"
   },
 
-  "register": {
-    "title": "Viens discuter",
-    "subtitle": "Rejoins notre communauté en créant un compte."
+  "toggleServer": {
+    "server-create-title": "Créer un serveur",
+    "server-create-img": "Icône du serveur",
+    "server-create-name": "Nom du serveur",
+    "server-create-name-placeholder": "Mon super serveur",
+    "server-create-desc": "Description",
+    "server-create-placeholder": "Décris ton serveur",
+    "server-create-button": "Créer",
+    "server-join-title": "Rejoindre un serveur",
+    "server-join-invite": "Lien d'invitation",
+    "server-join-button": "Rejoindre"
   },
 
-  "registerForm": {
-    "username": "Nom d'utilisateur",
-    "email": "Adresse email",
-    "emailPlaceholder": "exemple@email.com",
-    "password": "Mot de passe",
-    "passwordPlaceholder": "8 caractères minimum.",
-    "scoreWords": "Très faible,Faible,Moyen,Fort,Très fort",
-    "shortScoreWord": "Mot de passe bidon...",
-    "confirmPassword": "Confirmer le mot de passe",
-    "confirmPasswordPlaceholder": "Entre à nouveau ton mot de passe.",
-    "submit": "S'inscrire",
-    "registerSubtitle": "T'as déjà un compte ?",
-    "register": "Se connecter",
-    "error": "Une erreur est survenue lors de l'inscription. Veuillez vérifier vos informations et réessayer."
+  "contextMenu": {
+    "contextmenu-role": "Rôles",
+    "contextmenu-ban": "Ban",
+    "contextmenu-kick": "Expulser",
+    "contextmenu-kick-day": "Jour",
+    "contextmenu-kick-week": "semaine",
+    "contextmenu-kick-month": "Mois",
+    "contextmenu-kick-definitely": "Définitivement",
+    "contextmenu-server-leave": "Quitter le serveur",
+    "contextmenu-friend-remove": "Retirer un ami"
   },
 
-  "toastMessages": {
-    "sessionExpired": "Session expirée. Recharge ton ki ! Ou la page...",
-    "unauthorized": "Action non autorisée. Tu n'as pas les permissions nécessaires pour faire ça. Vous ne passerez pas !",
-
-    "serverLoadingError": "Une erreur est survenue lors du chargement des serveurs. Recharge la page pour réessayer ! On a des serveuses sinon ?",
-    "serverCreationSuccess": "Serveur créé avec succès ! Le début de l'aventure du roi des streamers !",
-    "serverCreationError": "Une erreur est survenue lors de la création du serveur. Transformation en super sayain requis !",
-    "serverUpdateSuccess": "Serveur mis à jour avec succès ! Le serveur gagne +1000 Aura !",
-    "serverUpdateError": "Une erreur est survenue lors de la mise à jour du serveur. T'es sûr ton pote ne t'as pas kick ?",
-    "serverDeleteSuccess": "Serveur supprimé avec succès ! Un serveur de moins pour les trolls !",
-    "serverDeleteError": "Une erreur est survenue lors de la suppression du serveur.",
-    "serverJoinSuccess": "Rejoint le serveur avec succès ! Bienvenue chez les chti !",
-    "serverJoinError": "Une erreur est survenue lors de la tentative de rejoindre le serveur. Vérifie le code d'invitation et réessaye !",
-
-    "channelLoadingError": "Une erreur est survenue lors du chargement des channels. Les salons sont morts ce soir... AHOUUU !",
-    "channelCreationSuccess": "Channel créé avec succès ! À vos gifs et vos memes !",
-    "channelCreationError": "Une erreur est survenue lors de la création du channel. Transformation en super sayain requis !",
-    "channelUpdateSuccess": "Channel mis à jour avec succès ! Le channel gagne +1000 Aura !",
-    "channelUpdateError": "Une erreur est survenue lors de la mise à jour du channel. Tout le monde veut être le roi des streamers !",
-    "channelDeleteSuccess": "Channel supprimé avec succès ! Un channel de moins pour les trolls !",
-    "channelDeleteError": "Une erreur est survenue lors de la suppression du channel.",
-    "channelJoinSuccess": "Rejoint le channel avec succès ! Que la discussion commence !",
-    "channelJoinError": "Une erreur est survenue lors de la tentative de rejoindre le channel. Âge minimum requis pour entrer dans ce salon : 9000 ans !",
-
-    "friendRequestSuccess": "Demande d'ami envoyée avec succès ! Nouveau compagnon d'équipage en vue !",
-    "friendRequestError": "Aucun utilisateur trouvé avec cet identifiant. Vérifie les informations et réessaye !",
-    "friendRequestAccepted": "Demande d'ami acceptée ! Un nouvel allié rejoint ton équipage.",
-    "friendRequestDeclined": "Demande d'ami refusée. C'est un espion !",
-
-    "messageSendSuccess": "Message envoyé avec succès ! Que la discussion commence !",
-    "messageSendError": "Impossible d'envoyer ton message pour le moment. 1,2,3 Roi du silence ! ",
-
-    "userUpdateSuccess": "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
-    "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
-    "identifierFieldRequired": "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Sasuke_xX",
-
-    "usernameFieldRequired": "Un identifiant est requis. Entre ton nom d'utilisateur ou ton adresse email pour continuer !",
-    "emailFieldRequired": "Une adresse email est requise. Entre ton adresse email pour continuer !",
-    "passwordFieldRequired": "Un mot de passe est requis. Entre ton mot de passe pour continuer !",
-    "logoutSuccess": "Déconnexion réussie ! À bientôt pour de nouvelles aventures !",
-    "inviteCopySuccess": "Lien d'invitation copié pour rejoindre l'équipage !",
-    "inviteCopyError": "Impossible de récupérer le lien d'invitation. Dis lui qu'on est complet ce soir !",
-
-    "Event1": "Evenement",
-
-    "Label1": "Masquer les salons muets",
-    "Label2": "Créer un salon",
-    "Label3": "Créer une catégorie",
-    "Label4": "Inviter sur le serveur",
-    "Label5": "Supprimer le salon",
-    "Label6": "Modifier le salon",
-    "Recherche": "Recherche",
-    "Msg1": "Envoyer un message dans",
-    "Kick": "Expulser",
-    "serverProfile": "Profil du serveur",
-    "serverName": "Nom du serveur",
-    "editButton": "Modifier le profil du serveur",
-    "registerModif": "Enregistrer les modifications",
-    "backButton": "Retour"
-  },
-
-  "Home": {
-    "header": "Messages privés",
-    "friends": "Amis",
-    "online": "En ligne",
-    "all": "Tous",
-    "add": "Ajouter",
-    "searchOrStart": "Recherche ou lance une conversation",
-    "addaFriend": "Tu peux ajouter des amis grâce à leurs noms d'utilisateur Discord.",
-    "friendRequestSuccess": "Demande d'ami envoyée avec succès ! Nouveau compagnon d'équipage en vue !",
-    "friendRequestError": "Aucun utilisateur trouvé avec cet identifiant. Vérifie les informations et réessaye !",
-    "friendRequestAccepted": "Demande d'ami acceptée ! Un nouvel allié rejoint ton équipage.",
-    "friendRequestDeclined": "Demande d'ami refusée. C'est un espion !",
-    "serverJoinSuccess": "Rejoint le serveur avec succès ! Bienvenue chez les chti !",
-    "messageSendError": "Impossible d'envoyer ton message pour le moment. 1,2,3 Roi du silence ! ",
-    "kickass": "Vous avez été kick du serveur !!",
-    "kickassEscape": "Ouf pas loin du ban comportez vous bien la prochaine fois ..."
-  },
-
-  "actionServer": {
-    "title": "Crée ton serveur",
-    "subtitle": "Donne un nom et une icône à ton serveur pour commencer à discuter avec tes amis. Tu pourras les modifier plus tard.",
-    "serverName": "Nom du serveur",
-    "serverNamePlaceholder": "Ex: Le serveur de ",
-    "createButton": "Créer",
-    "invitationButton": "Tu as déjà une invitation ?",
-    "joinServer": "Rejoindre un serveur",
-    "backButton": "Retour",
-    "join": "Rejoindre",
-    "subtitle2": "Saisis un lien d'invitation ci-dessous pour rejoindre un serveur existant.",
-    "inviteLink": "Lien d'invitation",
-    "inviteLinkPlaceholder": "Ex: ABC123",
-    "joinButton": "Rejoindre le serveur",
-    "createServer": "Tu n'as pas de code d'invitation ?",
-    "createServerButton": "Créer un serveur",
-    "serverJoin": "Tu as rejoint le serveur avec succès !  a l'abordage !"
-  },
-  "configChannel": {
-    "createChannel": "Créer un salon",
-    "channelType": "Type de salon",
-    "textChannel": "Salon textuel",
-    "textChannelDescription": "Partage des images, des GIF, des émojis, des opinions et des blagues.",
-    "voiceChannel": "Salon vocal",
-    "voiceChannelDescription": "Rejoins tes amis en vocal, en vidéo et avec le partage d'écran.",
-    "channelName": "Nom du salon",
-    "createButton": "Créer le salon",
-    "Canceled": "Annuler",
-    "createButton1": "Créer le salon"
-  },
-  "messageList": {
-    "modifyMessage": "Modifier le message",
-    "deleteMessage": "Supprimer le message"
-  },
-  "serverMenu": {
-    "serverSettings": "Paramètres du serveur",
-    "manageChannels": "Gérer les salons",
-    "manageMembers": "Gérer les membres",
-    "invitePeople": "Inviter des personnes",
-    "createRole": "Créer un rôle",
-    "leaveServer": "Quitter le serveur",
-    "deleteServer": "Supprimer le serveur"
-  },
-
-  "userProfile": {
-    "title": "Mon profil",
-    "userName": "Nom d'utilisateur",
-    "email": "Adresse email",
-    "editButton2": "Modifier mon profil",
-    "logoutButton": "Se déconnecter",
-    "editButton": "Edit user profile",
-    "registerModif": "Save changes",
-    "backButton": "Retour",
-    "userUpdateSuccess": "Profil mis à jour avec succès ! Tu gagnes +1000 d'Aura !",
-    "userUpdateError": "Une erreur est survenue lors de la mise à jour du profil. Trop de monde à la boutique d'arme !",
-    "identifierFieldRequired": "Aucun changement effectué. Proposition de pseudo aléatoire Xx_Sasuke_xX"
+  "global": {
+    "user-status-online": "En ligne",
+    "user-status-offline": "Hors ligne",
+    "no-message": "Aucun message. Commencez la conversation !"
   }
 }

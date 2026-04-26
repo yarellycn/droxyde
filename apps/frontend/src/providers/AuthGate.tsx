@@ -1,5 +1,8 @@
 "use client";
 
+import ServerList from "@/components/features/server/ServerList";
+import { ServerProvider } from "@/hooks/useServerSocket";
+import { UserProvider } from "@/hooks/useUserSocket";
 import { authClient } from "@/lib/auth-client";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
@@ -32,5 +35,14 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+  return (
+    <UserProvider>
+      <ServerProvider>
+        <div className="flex">
+          {session && <ServerList />}
+          {children}
+        </div>
+      </ServerProvider>
+    </UserProvider>
+  );
 }

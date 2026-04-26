@@ -16,18 +16,23 @@ import {
   socketStopTyping,
   socketTyping,
 } from "@/lib/socket";
-import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useUser } from "@/hooks/useUserSocket";
 import { Channel, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { inter, rajdhani } from "@/app/font";
-import { channelService } from "@/services/channel.service";
-import { serverService } from "@/services/server.service";
-import { getInitials } from "@/services/initial.service";
 import MessageList from "@/components/layout/MessageList";
-import { messageService } from "@/services/message.service";
+import GifPicker from "@/components/layout/GifPicker";
 import ServerProfile from "@/components/features/profile/ServerProfile";
+import { messageService } from "@/services/callback/message.service";
+import { channelService } from "@/services/callback/channel.service";
+import { serverService } from "@/services/callback/server.service";
+import UserItem from "@/components/features/server/UserItem";
+import { useLocale, useTranslations } from "next-intl";
+import { handleChangeLocale } from "@/i18n/change-cookie";
+import { getInitials } from "@/services/initial.service";
+import Image from "next/image";
+import UserProfile from "@/components/features/profile/UserProfile";
+import { useToast } from "@/providers/ToastProvider";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -35,11 +40,15 @@ export default function ServerPage() {
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
   const [channelId, setChannelId] = useState("");
+  const [showUserProfile, setShowUserProfile] = useState(false);
+  const [banDate, setBanDate] = useState<Date>(new Date());
+  const { roleList, setRoleList } = useServer();
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
   }>({ id: "", name: "" });
-  const { userList, setUserList } = useServer();
+  const { userList, setUserList, onlineUsers } = useServer();
+  const [showGifPicker, setShowGifPicker] = useState(false);
 
   const { roomServer, setRoomServer, roomChannel, setRoomChannel } =
     useServer();
@@ -47,12 +56,16 @@ export default function ServerPage() {
   const { channelList, setChannelList } = useServer();
   const { serverInfo, setServerInfo } = useServer();
   const { setUserData } = useUser();
-  const { addToast } = useToast();
   const { setHistoryChannelMessage, historyChannelMessage } = useServer();
   const { userData } = useUser();
+  const { push } = useToast();
+
+  const locale = useLocale();
   const params = useParams();
   const inputRef = useRef<HTMLInputElement>(null);
   const firstChannel = useRef<HTMLLIElement>(null);
+  const t = useTranslations("server");
+  const tGlobal = useTranslations("global");
 
   const handleChannelSelect = async (
     channelId: string,
@@ -71,29 +84,75 @@ export default function ServerPage() {
   const handleCreateChannel = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const chlID = await channelService.createChannel(
-      roomServer,
-      channelName,
-      true,
-    );
-    setChannelList(await channelService.getChannelToServer(roomServer));
-    socketSendUser(roomServer, "server_channel_create", { id: roomServer });
-    setSelectChannel({ id: chlID.id, name: chlID.name });
-    setRoomChannel(chlID.id);
-    setChannelId(chlID.id);
-    setHistoryChannelMessage([]);
-    setChannelName("");
+    try {
+      const chlID = await channelService.createChannel(
+        roomServer,
+        channelName,
+        true,
+      );
+      setChannelList(await channelService.getChannelToServer(roomServer));
+      socketSendUser(roomServer, "server_channel_create", { id: roomServer });
+      setSelectChannel({ id: chlID.id, name: chlID.name });
+      setRoomChannel(chlID.id);
+      setChannelId(chlID.id);
+      setHistoryChannelMessage([]);
+      setChannelName("");
+
+      push({
+        tag: "Succès",
+        title: "Création d'un salon",
+        desc: "Vous avez créé un salon avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Création d'un salon",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#00e676" />,
+      });
+      console.error(e);
+    }
   };
 
   const handleChannelDelete = async (channelId: string) => {
-    if (channelList.length === 1) return;
-    firstChannel.current?.focus();
-    await channelService.deleteChannel(channelId);
-    setChannelList(
-      await channelService.getChannelToServer(serverInfo?.id ?? ""),
-    );
+    try {
+      if (channelList.length === 1) {
+        push({
+          tag: "Error",
+          title: "Suppression d'un salon",
+          desc: "Vous devez avoir au moins un salon dans votre serveur",
+          variant: "error",
+          icon: <Users size={20} color="#ff3d57" />,
+        });
+        return;
+      }
+      firstChannel.current?.focus();
+      await channelService.deleteChannel(channelId);
+      setChannelList(
+        await channelService.getChannelToServer(serverInfo?.id ?? ""),
+      );
 
-    socketSendUser(roomServer, "server_channel_delete");
+      socketSendUser(roomServer, "server_channel_delete");
+      push({
+        tag: "Succès",
+        title: "Suppression d'un salon",
+        desc: "Vous avez supprimé un salon avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Suppression d'un salon",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#00e676" />,
+      });
+      console.error(e);
+    }
   };
 
   const handleSendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -120,6 +179,22 @@ export default function ServerPage() {
     socketSendUser(channelId, "channel_message_delete", { id: channelId });
   };
 
+  const handleSelectGif = async (gifUrl: string) => {
+    setShowGifPicker(false);
+    try {
+      await messageService.sendChannelMessage(
+        roomChannel,
+        gifUrl,
+        userData?.name ?? "",
+      );
+      setHistoryChannelMessage(
+        await messageService.getChannelMessages(roomChannel),
+      );
+      socketSendUser(roomChannel, "channel_message", { id: userData?.id });
+    } catch (e) {
+      console.error(e);
+    }
+  };
   const handleTypingUser = (e: ChangeEvent<HTMLInputElement>) => {
     if (e.target.value !== "") {
       socketTyping(
@@ -132,6 +207,60 @@ export default function ServerPage() {
       socketStopTyping(channelId, userData?.id ?? "", "typing_stop");
     }
     setUserMessage(e.target.value);
+  };
+
+  const handlekick = (userId: string) => {
+    socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+    push({
+      tag: "Succès",
+      title: "Expulsion",
+      desc: "Vous avez expulsé un utilisateur avec succès",
+      variant: "success",
+      icon: <Users size={20} color="#00e676" />,
+    });
+  };
+
+  const handleBan = async (userId: string, date?: Date) => {
+    try {
+      socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+      if (date) {
+        await serverService.banUserFromServer(
+          userId,
+          serverInfo?.id ?? "",
+          date,
+        );
+      } else {
+        await serverService.banUserFromServer(userId, serverInfo?.id ?? "");
+      }
+      push({
+        tag: "Succès",
+        title: "Bannissement",
+        desc: "Vous avez banni un joueur avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Bannissement",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#ff3d57" />,
+      });
+      console.error(e);
+    }
+  };
+
+  const handleAddRoleToUser = async (roleId: string, userId: string) => {
+    await serverService.addUserToRole(roleId, userId);
+    setRoleList(await serverService.getRoleFromServer(roomServer));
+    setUserList(await serverService.getUsersFromServer(roomServer));
+  };
+
+  const handleRemoveRoleToUser = async (roleId: string, userId: string) => {
+    await serverService.removeUserToRole(roleId, userId);
+    setRoleList(await serverService.getRoleFromServer(roomServer));
+    setUserList(await serverService.getUsersFromServer(roomServer));
   };
 
   useEffect(() => {
@@ -147,10 +276,12 @@ export default function ServerPage() {
         const server = await serverService.getServer(room);
         const channels = await channelService.getChannelToServer(room);
         const users = await serverService.getUsersFromServer(room);
+        const roles = await serverService.getRoleFromServer(room);
 
         setServerInfo(server);
         setChannelList(channels);
         setUserList(users);
+        setRoleList(roles);
 
         if (channels.length > 0) {
           const first = channels[0];
@@ -166,18 +297,18 @@ export default function ServerPage() {
           inputRef.current?.focus();
         }
       } catch (e) {
-        addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
         console.error(e);
       }
     };
 
     fetcher();
   }, [
-    addToast,
     creatingChannel,
     params.id,
+    serverInfo?.id,
     setChannelList,
     setHistoryChannelMessage,
+    setRoleList,
     setRoomChannel,
     setRoomServer,
     setServerInfo,
@@ -187,6 +318,9 @@ export default function ServerPage() {
 
   return (
     <>
+      {showUserProfile && (
+        <UserProfile onClose={() => setShowUserProfile(false)} />
+      )}
       {showServerProfil && (
         <ServerProfile
           serverId={roomServer}
@@ -194,19 +328,23 @@ export default function ServerPage() {
         />
       )}
       <div className="flex">
-        {/* sidebar */}
         <div className="flex flex-col w-56 h-screen justify-between border border-[#353a5080] bg-[#1d2434] border-[1px solid #353a5080]">
           <div className="flex items-center justify-between bg-[linear-gradient(to_right,hsl(258_90%_66%/.1),transparent)] border-b border-[#353a5088] py-3 px-4">
             <div className="flex flex-col">
               <h1
                 className={`${rajdhani.className} text-[#f2f5f8] uppercase tracking-[.05em] font-bold text-[.875rem] leading-5 pr-2 m-0`}
               >
-                {serverInfo?.name}
+                {serverInfo?.serverName}
               </h1>
               <span
                 className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4 m-0`}
               >
-                {userList.length} membres
+                {userList &&
+                  userList.roles.reduce(
+                    (acc, role) => acc + role.users.length,
+                    0,
+                  ) + userList.usersWithoutRole.length}{" "}
+                {t("server-members")}
               </span>
             </div>
             <button
@@ -249,7 +387,7 @@ export default function ServerPage() {
                   }}
                   className="flex items-center gap-2 w-full cursor-pointer"
                 >
-                  <Plus size={12} /> Ajouter un salon
+                  <Plus size={12} /> {t("server-create-channel")}
                 </button>
               ) : (
                 <form onSubmit={(e) => handleCreateChannel(e)}>
@@ -259,13 +397,63 @@ export default function ServerPage() {
                     value={channelName}
                     onBlur={() => setCreatingChannel(false)}
                     onChange={(e) => setChannelName(e.target.value)}
-                    placeholder="nom-du-salon"
+                    placeholder={t("server-channel-name-placeholder")}
                     className={`${inter.className} text-[.75rem] text-[#f2f5f8] bg-[#262b40] w-full py-1 px-2 rounded-lg border border-[#0ddff266] focus:outline-none focus:ring-0 focus:border-[#0ddff266]`}
                   />
                 </form>
               )}
             </li>
           </ul>
+          <div className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080] cursor-pointer">
+            <div className="flex items-center gap-3">
+              <div
+                onClick={() => setShowUserProfile(true)}
+                className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+              >
+                {getInitials(userData?.name ?? "??")}
+                <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+              </div>
+
+              <div>
+                <p
+                  className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
+                >
+                  {userData?.name}
+                </p>
+
+                <div className="relative h-4 overflow-hidden">
+                  <div className="transition-transform duration-300 ease-out group-hover:-translate-y-4">
+                    <p
+                      className={`${inter.className} h-4 leading-4 text-[#26d971] text-[.75rem] m-0 whitespace-nowrap`}
+                    >
+                      {tGlobal("user-status-online")}
+                    </p>
+
+                    <p
+                      className={`${inter.className} h-4 leading-4 text-[#9aa4b2] text-[.75rem] m-0 whitespace-nowrap`}
+                    >
+                      {userData?.userIdentifier}
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button
+              className="cursor-pointer"
+              onClick={() => handleChangeLocale(locale === "fr" ? "en" : "fr")}
+            >
+              <Image
+                width={20}
+                height={15}
+                src={
+                  locale === "fr"
+                    ? "https://flagcdn.com/w20/fr.png"
+                    : "https://flagcdn.com/w20/us.png"
+                }
+                alt="FR"
+              />
+            </button>
+          </div>
         </div>
 
         {/* Contenu */}
@@ -285,12 +473,18 @@ export default function ServerPage() {
               <p
                 className={`${inter.className} text-[#8a94a8] text-[.75rem] leading-4`}
               >
-                Salon de discussion
+                {t("server-chat-room")}
               </p>
             </div>
             <div className="flex gap-1.5 text-[#8a94a8] text-[.75rem] leading-4">
               <Users size={14} />
-              <span>{userList.length}</span>
+              <span>
+                {userList &&
+                  userList.roles.reduce(
+                    (acc, role) => acc + role.users.length,
+                    0,
+                  ) + userList.usersWithoutRole.length}
+              </span>
             </div>
           </div>
 
@@ -310,7 +504,7 @@ export default function ServerPage() {
                 <p
                   className={`${inter.className} text-[#8a94a8] text-[.875rem] mt-3`}
                 >
-                  Aucun message. Commencez la conversation !
+                  {tGlobal("no-message")}
                 </p>
               </div>
             ) : (
@@ -336,24 +530,51 @@ export default function ServerPage() {
             className="w-full p-4 shrink-0"
             onSubmit={(e) => handleSendMessage(e)}
           >
-            {typingUsers.length > 0 && (
-              <span
-                className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
-              >
-                {typingUsers.map((user) => user.name).join(", ")}
-                {typingUsers.length === 1 ? " est" : " sont"} en train
-                d&apos;écrire
-              </span>
-            )}
-            <input
-              type="text"
-              value={userMessage}
-              onChange={(e) => handleTypingUser(e)}
-              placeholder={`Message dans #${selectChannel.name}`}
-              className={`${inter.className} ${
-                userMessage.length === 0 ? "text-[#8a94a899]" : "text-[#f2f5f8]"
-              } bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:outline-none focus:ring-0 focus:border-[#895af6]`}
-            />
+            <div className="relative">
+              {showGifPicker && (
+                <GifPicker
+                  onSelect={handleSelectGif}
+                  onClose={() => setShowGifPicker(false)}
+                />
+              )}
+              {typingUsers.length > 0 && (
+                <span
+                  className={`${inter.className} pl-3 text-[#8a94a8] text-[.75rem]`}
+                >
+                  {typingUsers.map((user) => user.name).join(", ")}
+                  {typingUsers.length === 1 ? " est" : " sont"} en train
+                  d&apos;écrire
+                </span>
+              )}
+              <div className="flex bg-[#262b40] w-full pt-3 pb-3 pl-4 pr-4 rounded-2xl border border-[#353a5099] focus:ring-0 focus:border-[#895af6] items-center place-content-between">
+                <input
+                  type="text"
+                  value={userMessage}
+                  onChange={(e) => handleTypingUser(e)}
+                  placeholder={`${t("server-input-placeholder")} #${selectChannel.name}`}
+                  className={`${inter.className} ${
+                    userMessage.length === 0
+                      ? "text-[#8a94a899]"
+                      : "text-[#f2f5f8]"
+                  } focus:outline-none w-full`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowGifPicker((v) => !v)}
+                  className="cursor-pointer"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    height="24px"
+                    viewBox="0 -960 960 960"
+                    width="24px"
+                    fill="#CCCCCC"
+                  >
+                    <path d="M200-120q-33 0-56.5-23.5T120-200v-560q0-33 23.5-56.5T200-840h560q33 0 56.5 23.5T840-760v560q0 33-23.5 56.5T760-120H200Zm0-80h560v-560H200v560Zm240-160h60v-240h-60v240Zm-160 0h80q17 0 28.5-11.5T400-400v-80h-60v60h-40v-120h100v-20q0-17-11.5-28.5T360-600h-80q-17 0-28.5 11.5T240-560v160q0 17 11.5 28.5T280-360Zm280 0h60v-80h80v-60h-80v-40h120v-60H560v240ZM200-200v-560 560Z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
           </form>
         </div>
 
@@ -362,39 +583,63 @@ export default function ServerPage() {
           <h1
             className={`${inter.className} flex gap-1 text-[#8a94a8] py-3 px-4 border-b border-[#353a5080] tracking-widest uppercase font-bold text-[.75rem] leading-4 m-0`}
           >
-            Membres
-            <span className="text-[#f2f5f8]">({userList.length})</span>
+            {t("server-members")}
+
+            {
+              <span className="text-[#f2f5f8]">
+                (
+                {userList &&
+                  userList.roles.reduce(
+                    (acc, role) => acc + role.users.length,
+                    0,
+                  ) + userList.usersWithoutRole.length}
+                )
+              </span>
+            }
           </h1>
           <div className="flex-1 p-2">
-            {userList.map((user: UserFromServerData) => (
-              <div
-                key={user.id}
-                className="group flex items-center w-full gap-3 hover:bg-[#242c3f] p-2 rounded-xl"
-              >
+            {userList?.roles.map((role) => (
+              <div key={role?.id}>
                 <div
-                  className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+                  className={`${inter.className} flex text-[#8a94a8] uppercase font-bold text-[10px] pt-3 pb-1 px-2 m-0 tracking-widest`}
                 >
-                  {getInitials(user.name)}
-                  <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>
+                  {role.name} - {role.users.length}
                 </div>
-
-                <div>
-                  <p
-                    className={`${inter.className} font-semibold text-[.75rem] leading-4 m-0 text-[#f2f5f8]`}
-                  >
-                    {user.name}
-                  </p>
-
-                  <div className="relative h-4 overflow-hidden">
-                    <p
-                      className={`${inter.className} h-4 leading-4 text-[#26d971] text-[10px] m-0 whitespace-nowrap`}
-                    >
-                      En ligne
-                    </p>
-                  </div>
-                </div>
+                {role.users.map((user: UserFromServerData) => (
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    roleList={roleList}
+                    onlineUsers={onlineUsers}
+                    handleAddRoleToUser={handleAddRoleToUser}
+                    handleRemoveRoleToUser={handleRemoveRoleToUser}
+                    handleBan={handleBan}
+                    handlekick={handlekick}
+                    banDate={banDate}
+                    setBanDate={setBanDate}
+                  />
+                ))}
               </div>
             ))}
+
+            {userList && userList?.usersWithoutRole.length > 0 && (
+              <div>
+                {userList?.usersWithoutRole.map((user) => (
+                  <UserItem
+                    key={user.id}
+                    user={user}
+                    roleList={roleList}
+                    onlineUsers={onlineUsers}
+                    handleAddRoleToUser={handleAddRoleToUser}
+                    handleRemoveRoleToUser={handleRemoveRoleToUser}
+                    handleBan={handleBan}
+                    handlekick={handlekick}
+                    banDate={banDate}
+                    setBanDate={setBanDate}
+                  />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>

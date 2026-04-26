@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthGate } from "@/providers/AuthGate";
-import { ToastProvider } from "@/components/ui/ToastContext";
-import { UserProvider } from "@/hooks/useUserSocket";
 import { NextIntlClientProvider } from "next-intl";
 import { cookies } from "next/headers";
 import { messages, AppLocale } from "@/messages";
-import { ServerProvider } from "@/hooks/useServerSocket";
-import ServerList from "@/components/features/server/ServerList";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 export const metadata: Metadata = {
   title: "Droxyde (pas un clone)",
@@ -31,14 +28,7 @@ export default async function RootLayout({
         <NextIntlClientProvider locale={locale} messages={messages[locale]}>
           <ToastProvider>
             <AuthGate>
-              <ServerProvider>
-                <UserProvider>
-                  <div className="flex">
-                    <ServerList />
-                    <div className="flex-1">{children}</div>
-                  </div>
-                </UserProvider>
-              </ServerProvider>
+              <div className="flex-1">{children}</div>
             </AuthGate>
           </ToastProvider>
         </NextIntlClientProvider>

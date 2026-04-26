@@ -23,11 +23,17 @@ import {
   User,
   UserContextType,
 } from "@repo/types";
-import { getSocket, socketJoin, socketSendUser } from "@/lib/socket";
+import {
+  getSocket,
+  socketJoin,
+  socketSendUser,
+  socketUserOnline,
+} from "@/lib/socket";
 import { type Socket } from "socket.io-client";
-import { friendService } from "@/services/friend.service";
-import { serverService } from "@/services/server.service";
-import { messageService } from "@/services/message.service";
+import { friendService } from "@/services/callback/friend.service";
+import { serverService } from "@/services/callback/server.service";
+import { messageService } from "@/services/callback/message.service";
+import { userService } from "@/services/callback/user.service";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
@@ -41,6 +47,8 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
   const [pendingFriend, setPendingFriend] = useState<Friend[]>([]);
   const [serverCounter, setServerCounter] = useState(0);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
+  const [receiverId, setReceiverId] = useState("");
+  const [receiverName, setReceiverName] = useState("");
   const router = useRouter();
   const pathname = usePathname();
   const [historyPrivateMessage, setHistoryPrivateMessage] = useState<
@@ -73,6 +81,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         const user = await api.get("/me", { withCredentials: true });
         setUserData(user.data);
         socketJoin(user.data.id);
+        socketUserOnline(user.data.id);
       } catch (error) {
         console.error("Failed to fetch initial user data:", error);
       }
@@ -86,25 +95,12 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
       async (el: SocketTypes<SocketUserType>) => {
         switch (el.flag) {
           case "user_kick": {
-            // Suppression de l'utilisateur au serveur
-            await api.post(
-              `/servers/${el.data.id}/leave`,
-              {},
-              { withCredentials: true },
-            );
-
-            // Mise à jour de la liste des serveurs de l'utilisateur kick
-            setServerList((prev) =>
-              prev.filter((prv) => prv.id !== el.data.id),
-            );
-
-            // Redirection vers le dashboard
-            if (el.data.url == `/server/${el.data.id}`) {
-              router.push(`/?state=${el.data.state}`);
+            await serverService.leaveServer(el.data.id);
+            setServerList(await serverService.getUserServers());
+            if (pathname === `/server/${el.data.id}`) {
+              router.push("/");
             }
-
-            // Actualisation de la liste des utilisateurs du serveur après la suppression de l'utilisateur kick
-            socketSendUser(el.data.id, "role_priority_update");
+            socketSendUser(el.data.id, "server_update_user");
             break;
           }
 
@@ -145,6 +141,15 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
+          case "user_remove_friend": {
+            setFriend(await friendService.getFriend());
+            if (receiverId) {
+              setReceiverId("");
+              setReceiverName("");
+            }
+            break;
+          }
+
           case "typing_send": {
             setTypingUsers((prev) => [...prev, el.data]);
             break;
@@ -157,7 +162,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
           }
         }
       },
-      [router],
+      [pathname, receiverId, router],
     ),
     userData,
   );
@@ -173,6 +178,10 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
               router.push("/");
             }
             break;
+          }
+
+          case "global_update_userData": {
+            setUserData(await userService.getCurrentUser());
           }
         }
       },
@@ -204,6 +213,10 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
         setServerCounter,
         typingUsers,
         setTypingUsers,
+        setReceiverId,
+        receiverId,
+        setReceiverName,
+        receiverName,
       }}
     >
       {children}

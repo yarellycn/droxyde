@@ -17,14 +17,16 @@ import {
   ServerContextType,
   SocketChannelType,
   SocketServerType,
+  UserRole,
   TypingUser,
   User,
+  Role,
 } from "@repo/types";
 import { api } from "../api/axios";
-import { socketJoin } from "@/lib/socket";
-import { messageService } from "@/services/message.service";
-import { channelService } from "@/services/channel.service";
-import { serverService } from "@/services/server.service";
+import { socketJoin, socketTypingGet, getSocket } from "@/lib/socket";
+import { channelService } from "@/services/callback/channel.service";
+import { serverService } from "@/services/callback/server.service";
+import { messageService } from "@/services/callback/message.service";
 
 const ServerContext = createContext<ServerContextType | undefined>(undefined);
 
@@ -32,7 +34,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [roomChannel, setRoomChannel] = useState("");
   const [roomServer, setRoomServer] = useState("");
   const [channelList, setChannelList] = useState<Channel[]>([]);
-  const [userList, setUserList] = useState<Server[]>([]);
+  const [userList, setUserList] = useState<UserRole | null>(null);
+  const [roleList, setRoleList] = useState<Role[]>([]);
   const [userData, setUserData] = useState<User>();
   const [rolePriority, setRolePriority] = useState<RolePriority[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
@@ -40,6 +43,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [historyChannelMessage, setHistoryChannelMessage] = useState<Message[]>(
     [],
   );
+  const [onlineUsers, setOnlineUsers] = useState<string[]>([]);
 
   useEffect(() => {
     const fetcherServer = async () => {
@@ -48,6 +52,15 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
       setUserData(user.data);
 
       socketJoin("global-server");
+
+      const socket = getSocket();
+      socket.on("online_users", (users: string[]) => {
+        setOnlineUsers(users);
+      });
+
+      return () => {
+        socket.off("online_users");
+      };
     };
     fetcherServer();
   }, [setUserData]);
@@ -62,6 +75,11 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
+          case "server_update_user": {
+            setUserList(await serverService.getUsersFromServer(roomServer));
+            break;
+          }
+
           case "server_channel_delete": {
             setChannelList(await channelService.getChannelToServer(roomServer));
             break;
@@ -69,6 +87,10 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
 
           case "server_join": {
             setUserList(await serverService.getUsersFromServer(roomServer));
+          }
+
+          case "server_create_role": {
+            setRoleList(await serverService.getRoleFromServer(roomServer));
           }
         }
       },
@@ -102,21 +124,17 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
             break;
           }
 
-          case "typing_send": {
-            if (el.data.userId !== userData?.id) {
-              setTypingUsers((prev) => [...prev, el.data]);
-            }
+          case "channel_load_typing_message": {
+            socketTypingGet(roomChannel).then((res) => {
+              if (res.ok) {
+                setTypingUsers(res.payload);
+              }
+            });
             break;
-          }
-
-          case "typing_stop": {
-            setTypingUsers((prev) =>
-              prev.filter((prv) => prv.userId !== el.data.userId),
-            );
           }
         }
       },
-      [userData?.id],
+      [roomChannel],
     ),
     userData,
   );
@@ -136,12 +154,16 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
         setServerInfo,
         userList,
         setUserList,
+        roleList,
+        setRoleList,
         rolePriority,
         setRolePriority,
         userData,
         setUserData,
         typingUsers,
         setTypingUsers,
+        onlineUsers,
+        setOnlineUsers,
       }}
     >
       {children}

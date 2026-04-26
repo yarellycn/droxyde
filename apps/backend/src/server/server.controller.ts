@@ -13,23 +13,18 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ServerService } from './server.service';
-import {
-  GetAllServersResponseDto,
-  GetUsersFromServer,
-} from './dto/get-servers.dto';
+import { GetUsersFromServer } from './dto/get-servers.dto';
 import { GetServerResponseDto } from './dto/get-server.dto';
 import {
   UpdateServerParamDto,
   UpdateServerRequeteDto,
 } from './dto/update-server.dto';
 import { AddServerRequeteDto } from './dto/add-servers.dto';
-import { GetServerForUser } from './dto/get-ServerForUser2.dto';
 import { AddUserToServerRequeteDto } from './dto/add-UserToServerRequeteDto.dto';
 import { GetUsersToServerResponseDto } from './dto/get-usersToServer.dto';
 import { DeleteServerParamDto } from './dto/delete-servers.dto';
 import type { AuthenticatedRequest } from '@repo/types';
 import { ParamRoleDto } from 'src/role/dto/add-role.dto';
-import { UserService } from 'src/user/user.service';
 import { ChannelService } from 'src/channel/channel.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { diskStorage } from 'multer';
@@ -42,9 +37,7 @@ export class ServerController {
   constructor(private readonly serverService: ServerService) {}
 
   @Get(':id')
-  async getServer(
-    @Param() params: GetServerResponseDto,
-  ): Promise<GetServerResponseDto | null> {
+  async getServer(@Param() params: GetServerResponseDto) {
     return await this.serverService.getServer(params);
   }
 }
@@ -53,7 +46,6 @@ export class ServerController {
 export class ServersController {
   constructor(
     private readonly serverService: ServerService,
-    private readonly userService: UserService,
     private readonly channelService: ChannelService,
   ) {}
 
@@ -93,6 +85,7 @@ export class ServersController {
     const serverData = await this.serverService.addServer(
       body.name,
       body.description,
+      body.name,
       imageUrl,
     );
 
@@ -100,18 +93,11 @@ export class ServersController {
     await this.channelService.addChannel(serverData.id, 'Welcome', true);
 
     // Ajout du créateur au serveur
-    const server = await this.serverService.addUserToServer(
-      serverData.id,
-      req.user.id,
-    );
-
-    return server;
+    return await this.serverService.addUserToServer(serverData.id, req.user.id);
   }
 
   @Get()
-  async getUserServers(
-    @Req() req: AuthenticatedRequest,
-  ): Promise<GetServerForUser[]> {
+  async getUserServers(@Req() req: AuthenticatedRequest) {
     return await this.serverService.getUserServers(req.user.id);
   }
 
@@ -126,7 +112,7 @@ export class ServersController {
   }
 
   @Get('all')
-  async getAllServers(): Promise<GetAllServersResponseDto[]> {
+  async getAllServers() {
     return await this.serverService.getAllServer();
   }
 
@@ -156,22 +142,11 @@ export class ServersController {
   }
 
   @Post(':serverId/leave')
-  async removeUserFromServer(
+  async leaveServer(
     @Param() params: AddUserToServerRequeteDto,
     @Req() req: AuthenticatedRequest,
   ) {
-    const roleList = await this.serverService.getRolesOfServer(params.serverId);
-
-    for (const prev of roleList) {
-      for (const prv of prev.roles) {
-        await this.userService.unassign(req.user.id, prv.id);
-      }
-    }
-
-    return await this.serverService.removeUserFromServer(
-      params.serverId,
-      req.user.id,
-    );
+    return await this.serverService.leaveServer(params.serverId, req.user.id);
   }
 
   @Get('/roles/:serverId')
@@ -180,9 +155,7 @@ export class ServersController {
   }
 
   @Get(':id')
-  async getUsersToServer(
-    @Param() params: GetUsersToServerResponseDto,
-  ): Promise<GetUsersToServerResponseDto | null> {
+  async getUsersToServer(@Param() params: GetUsersToServerResponseDto) {
     return await this.serverService.getUsersToServer(params.id);
   }
 

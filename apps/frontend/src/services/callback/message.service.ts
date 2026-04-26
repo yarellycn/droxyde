@@ -1,4 +1,4 @@
-import { messageApi } from "../api/message.api";
+import { messageApi } from "../../api/message.api";
 
 export const messageService = {
   sendPrivateMessage: async (

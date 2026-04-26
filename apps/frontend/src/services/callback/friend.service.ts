@@ -1,4 +1,4 @@
-import { friendApi } from "../api/friend.api";
+import { friendApi } from "../../api/friend.api";
 
 export const friendService = {
   getFriend: async () => {
@@ -23,5 +23,9 @@ export const friendService = {
 
   declineFriendRequest: async (senderId: string) => {
     await friendApi.declineFriendRequest(senderId);
+  },
+
+  removeFriend: async (friendId: string) => {
+    await friendApi.removeFriend(friendId);
   },
 };

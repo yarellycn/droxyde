@@ -21,11 +21,15 @@ model User {
   accounts         Account[]
   servers          Server[]
   messages         Message[]
+  reactions        Reaction[]
+  privateMessageReactions PrivateMessageReaction[]
   notified         Notified[]
   roles            Role[]
 
   sentRequests     Friend[] @relation("FriendSender")
   receivedRequests Friend[] @relation("FriendReceiver")
+  reputationGiven    Reputation[] @relation("ReputationFrom")
+  reputationReceived Reputation[] @relation("ReputationTo")
 
   username         String?
   displayUsername  String?
@@ -89,17 +93,18 @@ model Verification {
 }
 
 model Server {
-  id         String   @id @default(cuid())
-  name       String
-  imageUrl   String?
+  id          String   @id @default(cuid())
+  serverName  String
+  imageUrl    String?
   description String? 
-  createdAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  owner       String
 
-  channels   Channel[]
-  categories Category[]
-  users      User[]
-  roles      Role[]
-  bans       Ban[]
+  channels    Channel[]
+  categories  Category[]
+  users       User[]
+  roles       Role[]
+  bans        Ban[]
 }
 
 model Channel {
@@ -149,7 +154,19 @@ model Message {
 
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   channel   Channel @relation(fields: [idChannel], references: [id], onDelete: Cascade)
+  reactions Reaction[]
 }
+
+model Reaction {
+  id        String  @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  @@unique([userId, messageId, emoji])
+}
+
 
 model Notified {
   id             String @id @default(cuid())
@@ -169,21 +186,32 @@ model PrivateMessage {
   message      String
   name         String
   createdAt    DateTime @default(now())
+  reactions    PrivateMessageReaction[]
+}
+
+model PrivateMessageReaction {
+  id        String         @id @default(cuid())
+  emoji     String
+  userId    String
+  messageId String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   PrivateMessage @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  @@unique([userId, messageId, emoji])
 }
 
 model InviteLink {
-  id    String @id @default(cuid())
-  token String
-  link  String
+  id        String @id @default(cuid())
+  token     String
+  serverId  String
 
-  @@unique([link])
+  @@unique([serverId])
   @@unique([token])
 }
 
 model Role {
   id       String @id @default(cuid())
   name     String
-  priority String
+  priority Int
 
   server   Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
   serverId String
@@ -199,4 +227,15 @@ model Ban {
   expiresAt DateTime?
   
   server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}
+
+model Reputation {
+  id         String   @id @default(cuid())
+  fromUserId String
+  toUserId   String
+  value      Int      // +1 = Heroxydien, -1 = Darkoxydien
+  createdAt  DateTime @default(now())
+  fromUser   User     @relation("ReputationFrom", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser     User     @relation("ReputationTo", fields: [toUserId], references: [id], onDelete: Cascade)
+  @@unique([fromUserId, toUserId])
 }

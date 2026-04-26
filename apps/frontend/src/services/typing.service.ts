@@ -1,10 +1,5 @@
 import { TypingUser } from "@repo/types";
 
-// interface RoomTypingUsers {
-//   roomId: string;
-//   users: TypingUser[];
-// }
-
 // Permet que les données restents persistantes dans le navigateur
 const typingUsers = new Map<string, TypingUser[]>();
 
@@ -23,8 +18,6 @@ export function addTypingUser(roomId: string, userId: string, name: string) {
 
   // Met à jour la room dans le store
   typingUsers.set(roomId, users);
-
-  console.log("current typing users", users);
 }
 
 export function removeTypingUser(roomId: string, userId: string) {

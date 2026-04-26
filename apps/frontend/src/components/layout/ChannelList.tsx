@@ -1,14 +1,12 @@
 import { useEffect, useState } from "react";
 import { api } from "../../api/axios";
 import { ChevronDown, Plus } from "lucide-react";
-import { useToast } from "@/components/ui/ToastContext";
-import { Channel } from "../../../../backend/src/prisma/generated/client"; // Utilisation du backend prisma (mauvaise pratique => changez pour package prisma)
+import { Channel } from "../../../../backend/src/prisma/generated/client";
 
 export default function ChannelList({ name }: { name: string }) {
   const [list, setList] = useState<Channel[]>([]);
   const [showChannels, setShowChannels] = useState(true);
   const [rotate, setRotate] = useState(false);
-  const { addToast } = useToast();
 
   useEffect(() => {
     const channels = async () => {
@@ -16,7 +14,7 @@ export default function ChannelList({ name }: { name: string }) {
       setList(response.data);
     };
     channels();
-  }, [addToast]);
+  }, []);
 
   const handleShow = () => {
     setShowChannels(!showChannels);

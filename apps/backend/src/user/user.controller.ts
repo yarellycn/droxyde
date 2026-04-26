@@ -14,7 +14,7 @@ import { PostFriendParamDto } from './dto/post-friend.dto';
 import { PostResponseFriendParamDto } from './dto/response-friend.dto';
 import { GetUserIdentifierDto, GetUserParamDto } from './dto/get-user.dto';
 import type { AuthenticatedRequest } from '@repo/types';
-import { RoleRequestDTO } from './dto/delete-user.dto';
+import { GetUsersFromServer } from 'src/server/dto/get-servers.dto';
 
 // Controller permettant la vérification des données avant le traitement
 @Controller('me')
@@ -40,22 +40,6 @@ export class UserController {
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
-  @Post('role/assign/:roleId/:userId')
-  async assignRole(
-    @Req() req: AuthenticatedRequest,
-    @Param() params: RoleRequestDTO,
-  ) {
-    await this.userService.assignRole(params.userId, params.roleId);
-  }
-
-  @Post('role/unassign/:roleId/:userId')
-  async unassign(
-    @Req() req: AuthenticatedRequest,
-    @Param() params: RoleRequestDTO,
-  ) {
-    await this.userService.unassign(params.userId, params.roleId);
-  }
-
   @Get()
   async getFriend(@Req() req: AuthenticatedRequest) {
     return await this.userService.getFriend(req.user.id);
@@ -80,6 +64,11 @@ export class UsersController {
     return await this.userService.getUser(params.userId);
   }
 
+  @Get('role/:serverId')
+  async getRoleAndUser(@Param() params: GetUsersFromServer) {
+    return await this.userService.getRoleAndUser(params.serverId);
+  }
+
   @Post('send')
   async sendFriendRequest(
     @Body() params: PostFriendParamDto,
@@ -102,11 +91,19 @@ export class UsersController {
     await this.userService.responseFriendRequest(req.user.id, params.senderId);
   }
 
-  @Delete('decline')
+  @Delete('decline/:senderId')
   async declineFriendRequest(
-    @Body() params: PostResponseFriendParamDto,
+    @Param() params: PostResponseFriendParamDto,
     @Req() req: AuthenticatedRequest,
   ) {
     await this.userService.declineFriendRequest(req.user.id, params.senderId);
+  }
+
+  @Delete('remove/:senderId')
+  async removeFriend(
+    @Param() params: PostResponseFriendParamDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    await this.userService.removeFriend(req.user.id, params.senderId);
   }
 }
