@@ -11,6 +11,8 @@ import { reputationService } from "@/services/reputation.service";
 import { Reputation } from "@repo/types";
 import { useUser } from "@/hooks/useUserSocket";
 import { useToast } from "@/providers/ToastProvider";
+import { userService } from "@/services/callback/user.service";
+import { socketSendUser } from "@/lib/socket";
 
 interface UserProfileProps {
   onClose: () => void;
@@ -22,7 +24,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const [email, setEmail] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
-  const { userData } = useUser();
+  const { setUserData, userData } = useUser();
   const { push } = useToast();
   const t = useTranslations("userProfile");
   const [reputation, setReputation] = useState<Reputation | null>(null);
@@ -57,6 +59,9 @@ export default function UserProfile({ onClose }: UserProfileProps) {
           newEmail: email,
         });
       }
+
+      setUserData(await userService.getCurrentUser());
+      socketSendUser("global", "global_update_userData");
 
       push({
         tag: "Succès",

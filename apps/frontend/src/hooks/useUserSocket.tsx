@@ -33,6 +33,7 @@ import { type Socket } from "socket.io-client";
 import { friendService } from "@/services/callback/friend.service";
 import { serverService } from "@/services/callback/server.service";
 import { messageService } from "@/services/callback/message.service";
+import { userService } from "@/services/callback/user.service";
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
@@ -177,6 +178,10 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
               router.push("/");
             }
             break;
+          }
+
+          case "global_update_userData": {
+            setUserData(await userService.getCurrentUser());
           }
         }
       },

@@ -20,13 +20,17 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { serverService } from "@/services/callback/server.service";
 import { useServer } from "@/hooks/useServerSocket";
-import { inter } from "@/app/font";
+import { Trash2 } from "lucide-react";
 
-// --- Type ---
 type Item = { id: string; priority: string; label: string };
 
-// --- Élément individuel ---
-function SortableItem({ item }: { item: Item }) {
+function SortableItem({
+  item,
+  handleDeleteRole,
+}: {
+  item: Item;
+  handleDeleteRole: (roleId: string) => void;
+}) {
   const {
     attributes,
     listeners,
@@ -48,27 +52,34 @@ function SortableItem({ item }: { item: Item }) {
       ref={setNodeRef}
       style={style}
       {...attributes}
-      {...listeners}
-      className="flex gap-3 items-center overflow-y-auto py-2.5 px-3 bg-[#262b40] border border-[#353a50] rounded-lg select-none hover:border-[#895af6] transition-colors"
+      className="flex gap-3 items-center py-2.5 px-3 bg-[#262b40] border border-[#353a50] rounded-lg"
     >
-      <span
-        className={`${inter.className} font-semibold text-sm flex-1 text-[#f2f5f8]`}
+      <div {...listeners} className="cursor-grab text-[#8a94a8]">
+        ⠿
+      </div>
+
+      <span className="flex-1 text-[#f2f5f8]">{item.label}</span>
+
+      <button
+        className="cursor-pointer"
+        onClick={() => handleDeleteRole(item.id)}
       >
-        {item.label}
-      </span>
+        <Trash2 size={16} color="#8a94a8" />
+      </button>
     </li>
   );
 }
 
-// --- Liste principale ---
 export default function DragList({
   items,
   setItems,
+  handleDeleteRole,
 }: {
   items: { id: string; priority: string; label: string }[];
   setItems: Dispatch<
     SetStateAction<{ id: string; priority: string; label: string }[]>
   >;
+  handleDeleteRole: (roleId: string) => void;
 }) {
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -127,7 +138,11 @@ export default function DragList({
         >
           <ul className="flex flex-col gap-2 w-full max-w-md">
             {items.map((item) => (
-              <SortableItem key={item.priority} item={item} />
+              <SortableItem
+                key={item.priority}
+                item={item}
+                handleDeleteRole={() => handleDeleteRole(item.id)}
+              />
             ))}
           </ul>
         </SortableContext>

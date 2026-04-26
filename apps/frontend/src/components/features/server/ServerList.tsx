@@ -3,9 +3,9 @@
 import { rajdhani } from "@/app/font";
 import { useUser } from "@/hooks/useUserSocket";
 import { Gamepad2, House, LogOut, Plus, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import CreateServer from "@/components/features/server/CreateServer";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { getInitials } from "@/services/initial.service";
 import { socketJoin, socketSendUser } from "@/lib/socket";
 import { friendApi } from "@/api/friend.api";
@@ -15,7 +15,9 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/providers/ToastProvider";
 
 export default function ServerList() {
-  const [select, setSelect] = useState("home");
+  const params = useParams();
+  const room = Array.isArray(params.id) ? params.id[0] : params.id;
+  const [select, setSelect] = useState(room);
   const [openCreateServer, setOpenCreateServer] = useState(false);
   const router = useRouter();
   const { serverList } = useUser();

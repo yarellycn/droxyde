@@ -34,11 +34,12 @@ export default function ServerProfile({
   const [serverName, setServerName] = useState("");
   const [roleName, setRoleName] = useState("");
   const [copyClipBoard, setCopyClipBoard] = useState(false);
-  const [roleList, setRoleList] = useState<Role[]>([]);
+  const { roleList, setRoleList } = useServer();
   const [role, setRole] = useState<
     { id: string; priority: string; label: string }[]
   >([]);
   const { serverInfo, setServerInfo } = useServer();
+  const { setUserList } = useServer();
   const { setServerList } = useUser();
   const t = useTranslations("server");
   const { push } = useToast();
@@ -89,6 +90,8 @@ export default function ServerProfile({
   const handleCreateRole = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     await serverService.createRole(serverInfo?.id ?? "", roleName);
+    setRoleList(await serverService.getRoleFromServer(serverInfo?.id ?? ""));
+    socketSendUser(serverInfo?.id ?? "", "server_create_role");
     handleSetItemsRole();
     setRoleName("");
   };
@@ -96,6 +99,10 @@ export default function ServerProfile({
   const handleDeleteRole = async (roleId: string) => {
     await serverService.deleteRole(roleId);
     setRoleList(await serverService.getRoleFromServer(serverInfo?.id ?? ""));
+    setUserList(await serverService.getUsersFromServer(serverInfo?.id ?? ""));
+    socketSendUser(serverInfo?.id ?? "", "server_create_role");
+    socketSendUser(serverInfo?.id ?? "", "server_update_user");
+    handleSetItemsRole();
   };
 
   const handleSetItemsRole = async () => {
@@ -126,7 +133,7 @@ export default function ServerProfile({
     };
 
     fetch();
-  }, [serverInfo?.id]);
+  }, [serverInfo?.id, setRoleList]);
 
   return (
     <>
@@ -241,7 +248,11 @@ export default function ServerProfile({
                         <Plus size={16} />
                       </button>
                     </form>
-                    <DragList items={role} setItems={setRole} />
+                    <DragList
+                      items={role}
+                      setItems={setRole}
+                      handleDeleteRole={handleDeleteRole}
+                    />
                   </div>
                 </div>
               ) : (

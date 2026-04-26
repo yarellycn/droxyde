@@ -20,6 +20,7 @@ import {
   UserRole,
   TypingUser,
   User,
+  Role,
 } from "@repo/types";
 import { api } from "../api/axios";
 import { socketJoin, socketTypingGet, getSocket } from "@/lib/socket";
@@ -34,6 +35,7 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
   const [roomServer, setRoomServer] = useState("");
   const [channelList, setChannelList] = useState<Channel[]>([]);
   const [userList, setUserList] = useState<UserRole | null>(null);
+  const [roleList, setRoleList] = useState<Role[]>([]);
   const [userData, setUserData] = useState<User>();
   const [rolePriority, setRolePriority] = useState<RolePriority[]>([]);
   const [typingUsers, setTypingUsers] = useState<TypingUser[]>([]);
@@ -85,6 +87,10 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
 
           case "server_join": {
             setUserList(await serverService.getUsersFromServer(roomServer));
+          }
+
+          case "server_create_role": {
+            setRoleList(await serverService.getRoleFromServer(roomServer));
           }
         }
       },
@@ -148,6 +154,8 @@ export const ServerProvider = ({ children }: PropsWithChildren) => {
         setServerInfo,
         userList,
         setUserList,
+        roleList,
+        setRoleList,
         rolePriority,
         setRolePriority,
         userData,

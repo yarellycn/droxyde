@@ -17,7 +17,7 @@ import {
   socketTyping,
 } from "@/lib/socket";
 import { useUser } from "@/hooks/useUserSocket";
-import { Channel, Role, UserFromServerData } from "@repo/types";
+import { Channel, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
 import { inter, rajdhani } from "@/app/font";
 import MessageList from "@/components/layout/MessageList";
@@ -27,7 +27,6 @@ import { messageService } from "@/services/callback/message.service";
 import { channelService } from "@/services/callback/channel.service";
 import { serverService } from "@/services/callback/server.service";
 import UserItem from "@/components/features/server/UserItem";
-import { reputationService } from "@/services/reputation.service";
 import { useLocale, useTranslations } from "next-intl";
 import { handleChangeLocale } from "@/i18n/change-cookie";
 import { getInitials } from "@/services/initial.service";
@@ -43,7 +42,7 @@ export default function ServerPage() {
   const [channelId, setChannelId] = useState("");
   const [showUserProfile, setShowUserProfile] = useState(false);
   const [banDate, setBanDate] = useState<Date>(new Date());
-  const [roleList, setRoleList] = useState<Role[]>([]);
+  const { roleList, setRoleList } = useServer();
   const [selectChannel, setSelectChannel] = useState<{
     id: string;
     name: string;
@@ -309,6 +308,7 @@ export default function ServerPage() {
     serverInfo?.id,
     setChannelList,
     setHistoryChannelMessage,
+    setRoleList,
     setRoomChannel,
     setRoomServer,
     setServerInfo,
