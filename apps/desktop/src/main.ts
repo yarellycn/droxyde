@@ -9,6 +9,7 @@ function createWindow(): void {
     width: 1280,
     height: 800,
     title: "Droxyde",
+    icon: join(__dirname, "../../resources/icon.ico"),
     webPreferences: {
       preload: join(__dirname, "preload.js"),
       contextIsolation: true,

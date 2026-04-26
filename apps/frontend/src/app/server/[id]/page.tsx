@@ -264,10 +264,6 @@ export default function ServerPage() {
     setUserList(await serverService.getUsersFromServer(roomServer));
   };
 
-  const handleVote = async (toUserId: string, value: number) => {
-    await reputationService.vote(toUserId, value);
-  };
-
   useEffect(() => {
     const room = Array.isArray(params.id) ? params.id[0] : params.id;
 
