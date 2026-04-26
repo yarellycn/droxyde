@@ -7,7 +7,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { loginSchema, LoginValues } from "./schemas";
+import { loginSchema, LoginValues } from "../../lib/schemas";
 import Link from "next/link";
 import { Eye, EyeOff } from "lucide-react";
 import { useTranslations } from "next-intl";
