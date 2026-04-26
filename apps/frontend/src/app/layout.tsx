@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthGate } from "@/providers/AuthGate";
-import { ToastProvider } from "@/components/ui/ToastContext";
 import { NextIntlClientProvider } from "next-intl";
 import { cookies } from "next/headers";
 import { messages, AppLocale } from "@/messages";
+import { ToastProvider } from "@/providers/ToastProvider";
 
 export const metadata: Metadata = {
   title: "Droxyde (pas un clone)",

@@ -16,8 +16,6 @@ import {
   socketStopTyping,
   socketTyping,
 } from "@/lib/socket";
-import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
 import { useUser } from "@/hooks/useUserSocket";
 import { Channel, Role, UserFromServerData } from "@repo/types";
 import { useServer } from "@/hooks/useServerSocket";
@@ -35,6 +33,7 @@ import { handleChangeLocale } from "@/i18n/change-cookie";
 import { getInitials } from "@/services/initial.service";
 import Image from "next/image";
 import UserProfile from "@/components/features/profile/UserProfile";
+import { useToast } from "@/providers/ToastProvider";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -58,9 +57,9 @@ export default function ServerPage() {
   const { channelList, setChannelList } = useServer();
   const { serverInfo, setServerInfo } = useServer();
   const { setUserData } = useUser();
-  const { addToast } = useToast();
   const { setHistoryChannelMessage, historyChannelMessage } = useServer();
   const { userData } = useUser();
+  const { push } = useToast();
 
   const locale = useLocale();
   const params = useParams();
@@ -86,29 +85,75 @@ export default function ServerPage() {
   const handleCreateChannel = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    const chlID = await channelService.createChannel(
-      roomServer,
-      channelName,
-      true,
-    );
-    setChannelList(await channelService.getChannelToServer(roomServer));
-    socketSendUser(roomServer, "server_channel_create", { id: roomServer });
-    setSelectChannel({ id: chlID.id, name: chlID.name });
-    setRoomChannel(chlID.id);
-    setChannelId(chlID.id);
-    setHistoryChannelMessage([]);
-    setChannelName("");
+    try {
+      const chlID = await channelService.createChannel(
+        roomServer,
+        channelName,
+        true,
+      );
+      setChannelList(await channelService.getChannelToServer(roomServer));
+      socketSendUser(roomServer, "server_channel_create", { id: roomServer });
+      setSelectChannel({ id: chlID.id, name: chlID.name });
+      setRoomChannel(chlID.id);
+      setChannelId(chlID.id);
+      setHistoryChannelMessage([]);
+      setChannelName("");
+
+      push({
+        tag: "Succès",
+        title: "Création d'un salon",
+        desc: "Vous avez créé un salon avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Création d'un salon",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#00e676" />,
+      });
+      console.error(e);
+    }
   };
 
   const handleChannelDelete = async (channelId: string) => {
-    if (channelList.length === 1) return;
-    firstChannel.current?.focus();
-    await channelService.deleteChannel(channelId);
-    setChannelList(
-      await channelService.getChannelToServer(serverInfo?.id ?? ""),
-    );
+    try {
+      if (channelList.length === 1) {
+        push({
+          tag: "Error",
+          title: "Suppression d'un salon",
+          desc: "Vous devez avoir au moins un salon dans votre serveur",
+          variant: "error",
+          icon: <Users size={20} color="#ff3d57" />,
+        });
+        return;
+      }
+      firstChannel.current?.focus();
+      await channelService.deleteChannel(channelId);
+      setChannelList(
+        await channelService.getChannelToServer(serverInfo?.id ?? ""),
+      );
 
-    socketSendUser(roomServer, "server_channel_delete");
+      socketSendUser(roomServer, "server_channel_delete");
+      push({
+        tag: "Succès",
+        title: "Suppression d'un salon",
+        desc: "Vous avez supprimé un salon avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Suppression d'un salon",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#00e676" />,
+      });
+      console.error(e);
+    }
   };
 
   const handleSendMessage = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -167,14 +212,43 @@ export default function ServerPage() {
 
   const handlekick = (userId: string) => {
     socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+    push({
+      tag: "Succès",
+      title: "Expulsion",
+      desc: "Vous avez expulsé un utilisateur avec succès",
+      variant: "success",
+      icon: <Users size={20} color="#00e676" />,
+    });
   };
 
   const handleBan = async (userId: string, date?: Date) => {
-    socketSendUser(userId, "user_kick", { id: serverInfo?.id });
-    if (date) {
-      await serverService.banUserFromServer(userId, serverInfo?.id ?? "", date);
-    } else {
-      await serverService.banUserFromServer(userId, serverInfo?.id ?? "");
+    try {
+      socketSendUser(userId, "user_kick", { id: serverInfo?.id });
+      if (date) {
+        await serverService.banUserFromServer(
+          userId,
+          serverInfo?.id ?? "",
+          date,
+        );
+      } else {
+        await serverService.banUserFromServer(userId, serverInfo?.id ?? "");
+      }
+      push({
+        tag: "Succès",
+        title: "Bannissement",
+        desc: "Vous avez banni un joueur avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Bannissement",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#ff3d57" />,
+      });
+      console.error(e);
     }
   };
 
@@ -228,14 +302,12 @@ export default function ServerPage() {
           inputRef.current?.focus();
         }
       } catch (e) {
-        addToast(TOAST_MESSAGES.SERVER_LOAD_ERROR, "error");
         console.error(e);
       }
     };
 
     fetcher();
   }, [
-    addToast,
     creatingChannel,
     params.id,
     serverInfo?.id,
@@ -336,12 +408,10 @@ export default function ServerPage() {
               )}
             </li>
           </ul>
-          <div
-            className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080] cursor-pointer"
-            onClick={() => setShowUserProfile(true)}
-          >
+          <div className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080] cursor-pointer">
             <div className="flex items-center gap-3">
               <div
+                onClick={() => setShowUserProfile(true)}
                 className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
               >
                 {getInitials(userData?.name ?? "??")}

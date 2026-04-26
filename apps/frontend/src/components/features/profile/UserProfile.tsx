@@ -1,16 +1,16 @@
 "use client";
 
-import { Pencil, LogOut, Check, X } from "lucide-react";
+import { Pencil, LogOut, Check, X, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/components/ui/ToastContext";
 import { useTranslations } from "next-intl";
 import { inter, rajdhani } from "@/app/font";
 import { getInitials } from "@/services/initial.service";
 import { reputationService } from "@/services/reputation.service";
 import { Reputation } from "@repo/types";
 import { useUser } from "@/hooks/useUserSocket";
+import { useToast } from "@/providers/ToastProvider";
 
 interface UserProfileProps {
   onClose: () => void;
@@ -22,8 +22,8 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const [email, setEmail] = useState("");
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
-  const { addToast } = useToast();
   const { userData } = useUser();
+  const { push } = useToast();
   const t = useTranslations("userProfile");
   const [reputation, setReputation] = useState<Reputation | null>(null);
 
@@ -44,7 +44,6 @@ export default function UserProfile({ onClose }: UserProfileProps) {
     e.preventDefault();
 
     if (!username || !email) {
-      addToast(t("identifierFieldRequired"), "error");
       return;
     }
 
@@ -58,10 +57,24 @@ export default function UserProfile({ onClose }: UserProfileProps) {
           newEmail: email,
         });
       }
-      addToast(t("userUpdateSuccess"), "success");
+
+      push({
+        tag: "Succès",
+        title: "Profil utilisateur",
+        desc: "Votre profil à été modifié avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+
       setIsEditing(false);
     } catch (e) {
-      addToast(t("userUpdateError"), "error");
+      push({
+        tag: "Error",
+        title: "Demande d'ami",
+        desc: "La demande d'ami à échoué",
+        variant: "error",
+        icon: <Users size={20} color="#ff3d57" />,
+      });
       console.error(e);
     }
   };

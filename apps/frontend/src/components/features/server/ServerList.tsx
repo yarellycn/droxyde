@@ -2,7 +2,7 @@
 
 import { rajdhani } from "@/app/font";
 import { useUser } from "@/hooks/useUserSocket";
-import { Gamepad2, House, LogOut, Plus } from "lucide-react";
+import { Gamepad2, House, LogOut, Plus, Users } from "lucide-react";
 import { useState } from "react";
 import CreateServer from "@/components/features/server/CreateServer";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { friendApi } from "@/api/friend.api";
 import { authClient } from "@/lib/auth-client";
 import { ConfigProvider, Dropdown } from "antd";
 import { useTranslations } from "next-intl";
+import { useToast } from "@/providers/ToastProvider";
 
 export default function ServerList() {
   const [select, setSelect] = useState("home");
@@ -19,6 +20,7 @@ export default function ServerList() {
   const router = useRouter();
   const { serverList } = useUser();
   const { userData } = useUser();
+  const { push } = useToast();
   const t = useTranslations("contextMenu");
 
   const API_URL = (
@@ -78,6 +80,24 @@ export default function ServerList() {
                       key: "1",
                       label: t("contextmenu-server-leave"),
                       onClick: () => {
+                        try {
+                          push({
+                            tag: "Succès",
+                            title: "Quitter Serveur",
+                            desc: "Vous avez quitté le serveur avec succès",
+                            variant: "success",
+                            icon: <Users size={20} color="#00e676" />,
+                          });
+                        } catch (e) {
+                          push({
+                            tag: "Error",
+                            title: "Quitter Serveur",
+                            desc: "Une erreur est survenu veuillez contacter le support",
+                            variant: "error",
+                            icon: <Users size={20} color="#ff3d57" />,
+                          });
+                          console.error(e);
+                        }
                         socketSendUser(userData?.id ?? "", "user_kick", {
                           id: server.id,
                         });

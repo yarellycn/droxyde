@@ -9,6 +9,7 @@ import {
   Shield,
   Trash,
   User,
+  Users,
   X,
 } from "lucide-react";
 import { inter, rajdhani } from "@/app/font";
@@ -20,6 +21,7 @@ import { serverService } from "@/services/callback/server.service";
 import { inviteService } from "@/services/callback/invite.service";
 import { Role } from "@repo/types";
 import DragList from "@/components/ui/DragList";
+import { useToast } from "@/providers/ToastProvider";
 
 export default function ServerProfile({
   close,
@@ -39,6 +41,7 @@ export default function ServerProfile({
   const { serverInfo, setServerInfo } = useServer();
   const { setServerList } = useUser();
   const t = useTranslations("server");
+  const { push } = useToast();
 
   const handleUpdateServerName = async (
     e: React.FormEvent<HTMLFormElement>,
@@ -60,9 +63,27 @@ export default function ServerProfile({
   };
 
   const handleDeleteServer = async () => {
-    await serverService.deleteServer(serverInfo?.id ?? "");
-    setServerList(await serverService.getUserServers());
-    socketSendUser("global-server", "server_delete", { id: serverInfo?.id });
+    try {
+      await serverService.deleteServer(serverInfo?.id ?? "");
+      setServerList(await serverService.getUserServers());
+      socketSendUser("global-server", "server_delete", { id: serverInfo?.id });
+      push({
+        tag: "Succès",
+        title: "Suppression du serveur",
+        desc: "Vous avez supprimé le serveur avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
+    } catch (e) {
+      push({
+        tag: "Error",
+        title: "Création d'un salon",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#ff3d57" />,
+      });
+      console.error(e);
+    }
   };
 
   const handleCreateRole = async (e: FormEvent<HTMLFormElement>) => {

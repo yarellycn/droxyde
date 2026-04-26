@@ -16,7 +16,6 @@ import {
   socketTyping,
   socketStopTyping,
 } from "@/lib/socket";
-import { useToast } from "@/components/ui/ToastContext";
 import { useLocale, useTranslations } from "next-intl";
 import { useUser } from "@/hooks/useUserSocket";
 import { Friend } from "@repo/types";
@@ -33,6 +32,7 @@ import UserProfile from "@/components/features/profile/UserProfile";
 import { inter, rajdhani } from "./font";
 import Image from "next/image";
 import { handleChangeLocale } from "@/i18n/change-cookie";
+import { useToast } from "@/providers/ToastProvider";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -42,6 +42,7 @@ export default function Home() {
   const [userMessage, setUserMessage] = useState("");
   const [localId, setLocalId] = useState("");
   const [showGifPicker, setShowGifPicker] = useState(false);
+  const [showUserProfile, setShowUserProfile] = useState(false);
   const { serverCounter } = useUser();
   const { historyPrivateMessage, setHistoryPrivateMessage } = useUser();
   const { userData } = useUser();
@@ -51,7 +52,7 @@ export default function Home() {
   const { setTypingUsers, typingUsers } = useUser();
   const { data: session } = authClient.useSession();
   const { onlineUsers } = useServer();
-  const [showUserProfile, setShowUserProfile] = useState(false);
+  const { push } = useToast();
 
   const t = useTranslations("dashBoard");
   const tContextMenu = useTranslations("contextMenu");
@@ -86,7 +87,6 @@ export default function Home() {
     };
   }, [localId, receiverId]);
 
-  // Toaster/Alerte de notification d'erreur ou de succès pour les envois de demandes d'amis
   const handleFriendRequest = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
@@ -97,7 +97,21 @@ export default function Home() {
 
       socketSendUser(targetUser.id, "user_send_notify");
       setIdentifier("");
+      push({
+        tag: "Succès",
+        title: "Demande d'ami",
+        desc: "Une demande d'ami à été envoyé avec succès",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
     } catch (e) {
+      push({
+        tag: "Error",
+        title: "Demande d'ami",
+        desc: "La demande d'ami à échoué",
+        variant: "error",
+        icon: <Users size={20} color="#ff3d57" />,
+      });
       console.error(e);
     }
   };
@@ -113,7 +127,21 @@ export default function Home() {
       setFriend(await friendService.getFriend());
 
       socketSendUser(senderId, "user_accept_notify");
+      push({
+        tag: "Succès",
+        title: "Réponse ami",
+        desc: "Vous avez accepté la demande d'ami",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
     } catch (e) {
+      push({
+        tag: "Error",
+        title: "Réponse ami",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#00e676" />,
+      });
       console.error(e);
     }
   };
@@ -128,7 +156,21 @@ export default function Home() {
       setPendingFriend(await friendService.getPendingFriendRequest());
 
       socketSendUser(senderId, "user_decline_notify");
+      push({
+        tag: "Succès",
+        title: "Réponse ami",
+        desc: "Vous avez décliné la demande d'ami",
+        variant: "success",
+        icon: <Users size={20} color="#00e676" />,
+      });
     } catch (e) {
+      push({
+        tag: "Error",
+        title: "Réponse ami",
+        desc: "Une erreur est survenu veuillez contacter le support",
+        variant: "error",
+        icon: <Users size={20} color="#00e676" />,
+      });
       console.error(e);
     }
   };
@@ -463,13 +505,11 @@ export default function Home() {
             )
           )}
         </div>
-        <div
-          className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080] cursor-pointer"
-          onClick={() => setShowUserProfile(true)}
-        >
+        <div className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080] cursor-pointer">
           <div className="flex items-center gap-3">
             <div
               className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}
+              onClick={() => setShowUserProfile(true)}
             >
               {getInitials(userData?.name ?? "??")}
               <span className="absolute -right-0.5 -bottom-0.5 w-2.5 h-2.5 bg-[#26d971] border-2 border-[#151823] rounded-[100%]"></span>

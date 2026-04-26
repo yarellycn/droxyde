@@ -4,14 +4,11 @@ import { api } from "../../../api/axios";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
-import { useToast } from "@/components/ui/ToastContext";
-import { TOAST_MESSAGES } from "@/constant/Toast";
 import { socketSendUser } from "@/lib/socket";
 
 export default function InviteToken() {
   const router = useRouter();
   const params = useParams();
-  const { addToast } = useToast();
 
   const token = Array.isArray(params.token) ? params.token[0] : params.token;
 
@@ -37,16 +34,13 @@ export default function InviteToken() {
           );
 
           // redirection vers le serveur
-          addToast(TOAST_MESSAGES.SERVER_JOIN_SUCCESS, "success");
           router.push(`/server/${findServer.data.link}`);
           socketSendUser(findServer.data.link, "role_priority_update");
           socketSendUser(findServer.data.link, "server_join");
         } else {
-          addToast(TOAST_MESSAGES.SERVER_BAN_ERROR, "error");
           router.push("/");
         }
       } catch (e) {
-        addToast(TOAST_MESSAGES.SERVER_JOIN_ERROR, "error");
         router.push("/");
         console.error(e);
       }
@@ -55,6 +49,6 @@ export default function InviteToken() {
     if (token) {
       redirect();
     }
-  }, [token, router, addToast]);
+  }, [token, router]);
   return null;
 }
