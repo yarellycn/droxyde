@@ -14,7 +14,7 @@ export class PrivateReactionController {
     @Param('emoji') emoji: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.privateReactionService.addReaction(
+    return await this.privateReactionService.addReaction(
       messageId,
       req.user.id,
       emoji,
@@ -27,7 +27,7 @@ export class PrivateReactionController {
     @Param('emoji') emoji: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.privateReactionService.removeReaction(
+    return await this.privateReactionService.removeReaction(
       messageId,
       req.user.id,
       emoji,
@@ -36,6 +36,6 @@ export class PrivateReactionController {
 
   @Get(':messageId/reactions')
   async getReactions(@Param('messageId') messageId: string) {
-    return this.privateReactionService.getReactions(messageId);
+    return await this.privateReactionService.getReactions(messageId);
   }
 }

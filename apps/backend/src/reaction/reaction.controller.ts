@@ -12,7 +12,11 @@ export class ReactionController {
     @Param('emoji') emoji: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.reactionService.addReaction(messageId, req.user.id, emoji);
+    return await this.reactionService.addReaction(
+      messageId,
+      req.user.id,
+      emoji,
+    );
   }
 
   @Delete(':messageId/reactions/:emoji')
@@ -21,11 +25,15 @@ export class ReactionController {
     @Param('emoji') emoji: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.reactionService.removeReaction(messageId, req.user.id, emoji);
+    return await this.reactionService.removeReaction(
+      messageId,
+      req.user.id,
+      emoji,
+    );
   }
 
   @Get(':messageId/reactions')
   async getReactions(@Param('messageId') messageId: string) {
-    return this.reactionService.getReactions(messageId);
+    return await this.reactionService.getReactions(messageId);
   }
 }

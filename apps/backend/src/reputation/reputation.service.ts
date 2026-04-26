@@ -6,7 +6,7 @@ export class ReputationService {
   constructor(private prisma: PrismaService) {}
 
   async vote(fromUserId: string, toUserId: string, value: number) {
-    return this.prisma.reputation.upsert({
+    return await this.prisma.reputation.upsert({
       where: { fromUserId_toUserId: { fromUserId, toUserId } },
       create: { fromUserId, toUserId, value },
       update: { value },
@@ -27,7 +27,7 @@ export class ReputationService {
   }
 
   async getMyVote(fromUserId: string, toUserId: string) {
-    return this.prisma.reputation.findUnique({
+    return await this.prisma.reputation.findUnique({
       where: { fromUserId_toUserId: { fromUserId, toUserId } },
       select: { value: true },
     });

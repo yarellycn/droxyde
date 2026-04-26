@@ -10,6 +10,7 @@ import { inter, rajdhani } from "@/app/font";
 import { getInitials } from "@/services/initial.service";
 import { reputationService } from "@/services/reputation.service";
 import { Reputation } from "@repo/types";
+import { useUser } from "@/hooks/useUserSocket";
 
 interface UserProfileProps {
   onClose: () => void;
@@ -22,6 +23,7 @@ export default function UserProfile({ onClose }: UserProfileProps) {
   const [isEditing, setIsEditing] = useState(false);
   const { data: session } = authClient.useSession();
   const { addToast } = useToast();
+  const { userData } = useUser();
   const t = useTranslations("userProfile");
   const [reputation, setReputation] = useState<Reputation | null>(null);
 
@@ -49,10 +51,13 @@ export default function UserProfile({ onClose }: UserProfileProps) {
     try {
       await authClient.updateUser({
         username,
+        name: username,
       });
-      await authClient.changeEmail({
-        newEmail: email,
-      });
+      if (email !== userData?.email) {
+        await authClient.changeEmail({
+          newEmail: email,
+        });
+      }
       addToast(t("userUpdateSuccess"), "success");
       setIsEditing(false);
     } catch (e) {

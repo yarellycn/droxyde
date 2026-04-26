@@ -34,6 +34,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { handleChangeLocale } from "@/i18n/change-cookie";
 import { getInitials } from "@/services/initial.service";
 import Image from "next/image";
+import UserProfile from "@/components/features/profile/UserProfile";
 
 export default function ServerPage() {
   const [showServerProfil, setShowServerProfil] = useState(false);
@@ -41,6 +42,7 @@ export default function ServerPage() {
   const [creatingChannel, setCreatingChannel] = useState(false);
   const [channelName, setChannelName] = useState("");
   const [channelId, setChannelId] = useState("");
+  const [showUserProfile, setShowUserProfile] = useState(false);
   const [banDate, setBanDate] = useState<Date>(new Date());
   const [roleList, setRoleList] = useState<Role[]>([]);
   const [selectChannel, setSelectChannel] = useState<{
@@ -248,6 +250,9 @@ export default function ServerPage() {
 
   return (
     <>
+      {showUserProfile && (
+        <UserProfile onClose={() => setShowUserProfile(false)} />
+      )}
       {showServerProfil && (
         <ServerProfile
           serverId={roomServer}
@@ -255,7 +260,6 @@ export default function ServerPage() {
         />
       )}
       <div className="flex">
-        {/* sidebar */}
         <div className="flex flex-col w-56 h-screen justify-between border border-[#353a5080] bg-[#1d2434] border-[1px solid #353a5080]">
           <div className="flex items-center justify-between bg-[linear-gradient(to_right,hsl(258_90%_66%/.1),transparent)] border-b border-[#353a5088] py-3 px-4">
             <div className="flex flex-col">
@@ -332,7 +336,10 @@ export default function ServerPage() {
               )}
             </li>
           </ul>
-          <div className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080]">
+          <div
+            className="group flex items-center justify-between w-full h-14 pl-3 pr-3 border-t border-[#353a5080] bg-[#151823] border-t-[1px_solid_#353a5080] cursor-pointer"
+            onClick={() => setShowUserProfile(true)}
+          >
             <div className="flex items-center gap-3">
               <div
                 className={`flex ${rajdhani.className} relative items-center justify-center w-8 h-8 text-[#895af6] font-bold text-[.75rem] leading-4 bg-[linear-gradient(to_bottom_right,hsl(258_90%_66%/.4),hsl(185_90%_50%/.2))] border border-[#895af64d] rounded-xl`}

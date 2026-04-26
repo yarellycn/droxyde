@@ -12,7 +12,7 @@ export class ReputationController {
     @Body() body: { value: number },
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.reputationService.vote(req.user.id, toUserId, body.value);
+    return await this.reputationService.vote(req.user.id, toUserId, body.value);
   }
 
   @Get(':userId')
@@ -25,6 +25,6 @@ export class ReputationController {
     @Param('toUserId') toUserId: string,
     @Req() req: AuthenticatedRequest,
   ) {
-    return this.reputationService.getMyVote(req.user.id, toUserId);
+    return await this.reputationService.getMyVote(req.user.id, toUserId);
   }
 }
