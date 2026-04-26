@@ -53,8 +53,8 @@ export default function Home() {
   const { onlineUsers } = useServer();
   const [showUserProfile, setShowUserProfile] = useState(false);
 
-  const t = useTranslations("dashboard");
-  const tContextMenu = useTranslations("contextmenu");
+  const t = useTranslations("dashBoard");
+  const tContextMenu = useTranslations("contextMenu");
   const tGlobal = useTranslations("global");
   const locale = useLocale();
 
