@@ -29,9 +29,10 @@ import { userService } from "@/services/callback/user.service";
 import { friendService } from "@/services/callback/friend.service";
 import { messageService } from "@/services/callback/message.service";
 import { ConfigProvider, Dropdown } from "antd";
-import { handleChangeLocale } from "@/i18n/change-cookie";
-import Image from "next/image";
+import UserProfile from "@/components/features/profile/UserProfile";
 import { inter, rajdhani } from "./font";
+import Image from "next/image";
+import { handleChangeLocale } from "@/i18n/change-cookie";
 
 export default function Home() {
   const [selectFriend, setSelectFriend] = useState("all");
@@ -50,13 +51,12 @@ export default function Home() {
   const { setTypingUsers, typingUsers } = useUser();
   const { data: session } = authClient.useSession();
   const { onlineUsers } = useServer();
-  const { addToast } = useToast();
+  const [showUserProfile, setShowUserProfile] = useState(false);
 
-  const dmRoomId = getDmRoomId(localId, receiverId);
-  const locale = useLocale();
   const t = useTranslations("dashBoard");
-  const tGlobal = useTranslations("global");
   const tContextMenu = useTranslations("contextMenu");
+  const tGlobal = useTranslations("global");
+  const locale = useLocale();
 
   function getDmRoomId(userA: string, userB: string) {
     return [userA, userB].sort().join("_");
@@ -214,6 +214,9 @@ export default function Home() {
 
   return (
     <div className="flex">
+      {showUserProfile && (
+        <UserProfile onClose={() => setShowUserProfile(false)} />
+      )}
       {/* Amis */}
       <div className="flex flex-col justify-between border border-[#353a5080] bg-[#1d2434] h-screen w-[18rem] border-[1px solid #353a5080]">
         <div className="border-b border-[#353a5088] mb-4 pt-4 pb-2 pl-4 pr-4">

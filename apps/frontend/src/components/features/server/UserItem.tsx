@@ -3,6 +3,7 @@ import { getInitials } from "@/services/initial.service";
 import { Role, UserFromServerData } from "@repo/types";
 import { ConfigProvider, Dropdown } from "antd";
 import { Check, Send } from "lucide-react";
+import { reputationService } from "@/services/reputation.service";
 import { useTranslations } from "next-intl";
 
 export default function UserItem({
@@ -75,7 +76,17 @@ export default function UserItem({
             },
 
             { type: "divider" },
-
+            {
+              key: "hero",
+              label: "✨ Heroxydien",
+              onClick: () => reputationService.vote(user.id, 1),
+            },
+            {
+              key: "dark",
+              label: "💀 Darkoxydien",
+              danger: true,
+              onClick: () => reputationService.vote(user.id, -1),
+            },
             {
               key: "ban",
               label: `${t("contextmenu-ban")} .${user.name}`,
