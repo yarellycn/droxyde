@@ -10,22 +10,31 @@ export const loginSchema = z.object({
     .min(8, "Le mot de passe doit faire au moins 8 caractères"),
 });
 
-// Schéma de validation pour signup
 export const signUpSchema = z
   .object({
     username: z
       .string()
-      .min(3, "Le nom d'utilisateur doit faire au moins 3 caractères")
-      .max(20, "Le nom d'utilisateur est trop long"),
-    email: z.email("Adresse email invalide"),
+      .min(4, "Le pseudo doit faire au moins 4 caractères")
+      .max(15, "Le pseudo ne peut pas dépasser 15 caractères")
+      .regex(/^[a-zA-Z0-9_]+$/, "Uniquement lettres, chiffres et _"),
+    email: z.string().email("Adresse email invalide"),
     password: z
       .string()
       .min(8, "Le mot de passe doit faire au moins 8 caractères"),
-    passwordConfirm: z.string().min(8, "La confirmation est requise"),
+    passwordConfirm: z.string(),
   })
-  .refine((data) => data.password === data.passwordConfirm, {
-    message: "Les mots de passe ne correspondent pas",
-    path: ["passwordConfirm"],
+  .superRefine((data, ctx) => {
+    if (data.password.length < 8) return;
+
+    if (!data.passwordConfirm) return;
+
+    if (data.password !== data.passwordConfirm) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Les mots de passe ne correspondent pas",
+        path: ["passwordConfirm"],
+      });
+    }
   });
 
 // Envoie au login/signup
