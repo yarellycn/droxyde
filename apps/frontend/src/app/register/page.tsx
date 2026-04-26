@@ -201,6 +201,7 @@ export default function RegisterPage() {
           <p className="text-[#8a94a8] text-sm text-center">
             Déjà un compte ?{" "}
             <button
+              type="button"
               onClick={() => router.push("/login")}
               className={`${inter.className} text-[#895af6] font-semibold cursor-pointer`}
             >
